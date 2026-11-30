@@ -59,6 +59,7 @@
     $("anEtape").textContent = "Étape " + (pas + 1) + " / " + E.length + " : " + s.t;
     $("anTexte").textContent = s.d;
     $("anVue").innerHTML = s.h;
+    if ($("anProg")) $("anProg").style.width = (100 * (pas + 1) / E.length) + "%";
     $("anPrec").disabled = pas === 0;
     $("anSuiv").disabled = pas === E.length - 1;
     document.querySelectorAll("#anCouples button").forEach((b, i) => b.setAttribute("aria-pressed", i === couple ? "true" : "false"));
