@@ -113,7 +113,7 @@
     const W = r.width, H = r.height, L = 30, B = 22, T = 8, Rr = 10;
     const nb = Math.max(R.generations.length - 1, 1), yMax = 45;
     const x = t => L + t / nb * (W - L - Rr), y = v => T + (1 - v / yMax) * (H - T - B);
-    c.clearRect(0, 0, W, H); c.font = "11px system-ui,sans-serif"; c.fillStyle = col("--muted"); c.strokeStyle = col("--border"); c.lineWidth = 1;
+    c.clearRect(0, 0, W, H); c.font = "11px ui-sans-serif,system-ui,sans-serif"; c.fillStyle = col("--muted"); c.strokeStyle = col("--border"); c.lineWidth = 1;
     c.textAlign = "right"; c.textBaseline = "middle";
     for (let v = 0; v <= 45; v += 15) { c.beginPath(); c.moveTo(L, y(v)); c.lineTo(W - Rr, y(v)); c.stroke(); c.fillText(v, L - 5, y(v)); }
     c.textAlign = "center"; c.textBaseline = "top";
@@ -122,8 +122,17 @@
     const hor = (v, k) => { c.setLineDash([5, 4]); c.strokeStyle = col(k); c.lineWidth = 1.3; c.beginPath(); c.moveTo(L, y(v)); c.lineTo(W - Rr, y(v)); c.stroke(); c.setLineDash([]); };
     hor(ex.f, "--vert"); hor(gl.f, "--bleu");
     const tr = (k, cl, ep) => { c.strokeStyle = col(cl); c.lineWidth = ep; c.beginPath(); R.generations.slice(0, cur + 1).forEach((g, t) => t ? c.lineTo(x(t), y(g[k])) : c.moveTo(x(t), y(g[k]))); c.stroke(); };
+    // Aire sous la meilleure fitness, en dégradé de la couleur d'accent
+    const pts = R.generations.slice(0, cur + 1);
+    if (pts.length > 1) {
+      const gr = c.createLinearGradient(0, T, 0, H - B), ac = col("--accent");
+      gr.addColorStop(0, ac + "40"); gr.addColorStop(1, ac + "00");
+      c.fillStyle = gr; c.beginPath(); c.moveTo(x(0), y(0));
+      pts.forEach((g, t) => c.lineTo(x(t), y(g.best))); c.lineTo(x(cur), y(0)); c.closePath(); c.fill();
+    }
+    c.lineJoin = "round"; c.lineCap = "round";
     tr("moyenne", "--muted", 1.5); tr("best", "--accent", 2.5);
-    c.fillStyle = col("--accent"); c.beginPath(); c.arc(x(cur), y(R.generations[cur].best), 4, 0, 7); c.fill();
+    c.fillStyle = col("--surface"); c.strokeStyle = col("--accent"); c.lineWidth = 2.5; c.beginPath(); c.arc(x(cur), y(R.generations[cur].best), 5, 0, 7); c.fill(); c.stroke();
   }
   function arreterAuto() { if (auto) { clearInterval(auto); auto = null; $("bAuto").textContent = "Lecture auto"; } }
   $("bSuiv").onclick = () => { if (cur < R.generations.length - 1) { cur++; rendre(); } };

@@ -19,6 +19,8 @@
     $("dfChrom").innerHTML = '<span class="chrom">' + g.map(x => "<i" + (x ? ' class="u"' : "") + ">" + x + "</i>").join("") + "</span>";
     $("dfPoids").textContent = p + " / " + PB.C + " kg";
     $("dfPoids").classList.toggle("df-trop", p > PB.C);
+    const j = $("dfJauge");
+    if (j) { j.style.width = Math.min(100, 100 * p / PB.C) + "%"; j.classList.toggle("trop", p > PB.C); j.classList.toggle("plein", p === PB.C); }
     $("dfVal").textContent = v + " pts";
     let m;
     if (p > PB.C) m = "Trop lourd de " + (p - PB.C) + " kg : l'algorithme réparerait ce sac en retirant d'abord l'objet de plus petit rapport utilité/poids.";

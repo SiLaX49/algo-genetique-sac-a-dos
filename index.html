@@ -5,37 +5,88 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sac à dos génétique</title>
 <meta name="description" content="Support de cours vivant : algorithme génétique sur le problème du sac à dos en nombres binaires (ESAIP, IRA4, sujet 7).">
+<meta name="theme-color" content="#f7f7f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c0e13" media="(prefers-color-scheme: dark)">
+<script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")d.dataset.theme=t;}catch(e){}})();</script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="wrap">
-<header class="hero">
-  <p class="sur">Programmation linéaire avancée, IRA4 ESAIP, classe renversée, sujet 7</p>
-  <h1>Quand 16 kg décident de tout : un algorithme génétique pour charger un drone de secours</h1>
-  <p class="acc">Un randonneur est bloqué en montagne. Le drone n'emporte que 16 kg et sept équipements attendent sur la dalle. Lesquels charger ? On écrit chaque chargement possible en 0 et en 1, puis on laisse ces solutions se croiser et muter pendant quelques générations.</p>
+<header class="topbar">
+  <div class="bar">
+    <a class="brand" href="#haut" aria-label="Sac à dos génétique, haut de page">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i class="o"></i><i class="o"></i><i></i><i class="o"></i><i></i><i class="o"></i><i></i></span>
+      <span>Sac à dos génétique<small>IRA4 ESAIP, sujet 7</small></span>
+    </a>
+    <nav class="top-links" aria-label="Pages">
+      <a href="index.html" aria-current="page" class="opt">Cours</a>
+      <a href="labo.html">Labo</a>
+      <a href="memo.html">Fiche mémo</a>
+      <button class="theme-btn" type="button" data-theme-toggle aria-label="Changer de thème">
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </nav>
+  </div>
+  <nav class="som" aria-label="Sommaire"><div>
+    <a href="#probleme">Problème</a><a href="#phases">Les phases</a><a href="#cycle">Un cycle à la main</a><a href="#animation">Animation</a><a href="#simulateur">Simulateur</a><a href="#defi">Défi</a><a href="#bilan">Bilan</a><a href="#exercice">Exercice</a><a href="#pieges">Trouve l'erreur</a><a href="#auto-eval">Quiz</a><a href="#refs">Références</a>
+  </div></nav>
 </header>
+
+<div class="hero" id="haut">
+  <div class="wrap">
+    <div>
+      <p class="pill"><b>Sujet 7</b> Programmation linéaire avancée, classe renversée</p>
+      <h1>Quand 16 kg décident de tout : <span class="grad">un algorithme génétique</span> pour charger un drone de secours</h1>
+      <p class="acc">Un randonneur est bloqué en montagne. Le drone n'emporte que 16 kg et sept équipements attendent sur la dalle. Lesquels charger ? On écrit chaque chargement possible en 0 et en 1, puis on laisse ces solutions se croiser et muter pendant quelques générations.</p>
+      <div class="cta">
+        <a class="btn p" href="#simulateur"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10.3-6.5a1 1 0 0 0 0-1.8L9.5 4.6A1 1 0 0 0 8 5.5z"/></svg>Lancer le simulateur</a>
+        <a class="btn" href="#defi">Relever le défi</a>
+        <a class="btn" href="memo.html">Fiche mémo</a>
+      </div>
+    </div>
+    <div class="hero-card reveal" aria-label="Aperçu du meilleur chargement">
+      <div class="hc-top"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span>Meilleur chargement</span></div>
+      <p class="hc-label">Chromosome, gènes A à G</p>
+      <div class="hc-chrom" id="hChrom"></div>
+      <div class="jauge-h">
+        <div class="lbl"><span>Poids chargé</span><span id="hPoids"></span></div>
+        <div class="jauge"><i id="hJauge" class="plein"></i></div>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><b id="hTotal">128</b><span>chargements possibles</span></div>
+        <div class="kpi"><b id="hReal">84</b><span>respectent la capacité</span></div>
+        <div class="kpi hl"><b id="hOpt">40</b><span>utilité optimale</span></div>
+        <div class="kpi"><b id="hGl">39</b><span>score du glouton</span></div>
+      </div>
+    </div>
+  </div>
 </div>
-<nav class="som"><div>
-  <a href="#probleme">Problème</a><a href="#phases">Les phases</a><a href="#cycle">Un cycle à la main</a><a href="#animation">Animation</a><a href="#simulateur">Simulateur</a><a href="#defi">Défi</a><a href="#bilan">Bilan</a><a href="#exercice">Exercice</a><a href="#pieges">Trouve l'erreur</a><a href="#auto-eval">Quiz</a><a href="#refs">Références</a><a href="labo.html">Labo</a><a href="memo.html">Fiche mémo</a>
-</div></nav>
+
 <main class="wrap">
 
-<section id="probleme">
-  <h2>Le problème</h2>
-  <p>Chaque équipement a un poids et une utilité (une note sur le terrain). Il faut maximiser l'utilité totale sans dépasser la capacité. Un objet est pris ou laissé, jamais à moitié : c'est un programme linéaire en nombres binaires.</p>
-  <pre class="algo">max  14x_A + 7x_B + 3x_C + 15x_D + 3x_E + 6x_F + 16x_G
+<section id="probleme" class="reveal">
+  <p class="eyebrow" data-n="01">Le problème</p>
+  <h2>Maximiser l'utilité sans dépasser 16 kg</h2>
+  <p class="lead">Chaque équipement a un poids et une utilité (une note sur le terrain). Il faut maximiser l'utilité totale sans dépasser la capacité. Un objet est pris ou laissé, jamais à moitié : c'est un programme linéaire en nombres binaires.</p>
+  <pre class="algo" data-titre="Modèle">max  14x_A + 7x_B + 3x_C + 15x_D + 3x_E + 6x_F + 16x_G
 s.c. 5x_A + 3x_B + 2x_C + 6x_D + 1x_E + 4x_F + 7x_G ≤ 16
      x_i ∈ {0, 1}</pre>
   <div class="tab" id="tObjets"></div>
   <p>Avec 7 objets, on a 2<sup>7</sup> = 128 chargements possibles, dont <b id="nbReal"></b> respectent les 16 kg. Ici, on peut encore tout tester. À 60 objets, on passe à plus de 10<sup>18</sup> combinaisons, et une métaheuristique comme l'algorithme génétique devient utile. Le petit exemple permet de suivre chaque calcul et de vérifier le résultat par énumération.</p>
-  <h3>Le codage génétique</h3>
-  <p>Une solution est un <b>chromosome</b> : une chaîne de 7 bits, un <b>gène</b> par objet, dans l'ordre A à G. 1 veut dire « l'objet est pris ». Exemple : <span class="chrom" data-g="1100000"></span> = trousse + radio, soit 8 kg et 21 points. Une <b>population</b> est un ensemble de chromosomes, et la <b>fitness</b> mesure la qualité de chacun.</p>
+  <div class="card feature">
+    <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 3c0 6 10 6 10 12s-10 6-10 6M17 3c0 6-10 6-10 12s10 6 10 6M8 7h8M8 17h8"/></svg></span>
+    <div>
+      <h3>Le codage génétique</h3>
+      <p>Une solution est un <b>chromosome</b> : une chaîne de 7 bits, un <b>gène</b> par objet, dans l'ordre A à G. 1 veut dire « l'objet est pris ». Exemple : <span class="chrom" data-g="1100000"></span> = trousse + radio, soit 8 kg et 21 points. Une <b>population</b> est un ensemble de chromosomes, et la <b>fitness</b> mesure la qualité de chacun.</p>
+    </div>
+  </div>
 </section>
 
-<section id="phases">
+<section id="phases" class="reveal">
+  <p class="eyebrow" data-n="02">Les phases</p>
   <h2>Les phases, et pourquoi ces choix</h2>
-  <p>Il existe des dizaines de variantes. Nous en avons fixé une, la même sur ce site, dans le support Word et dans les exercices. Chaque phase s'ouvre sur notre choix, la raison de ce choix et les alternatives.</p>
-  <pre class="algo">t ← 0 ; stagnation ← 0
+  <p class="lead">Il existe des dizaines de variantes. Nous en avons fixé une, la même sur ce site, dans le support Word et dans les exercices. Chaque phase s'ouvre sur notre choix, la raison de ce choix et les alternatives.</p>
+  <pre class="algo" data-titre="Pseudo-code">t ← 0 ; stagnation ← 0
 P ← N chromosomes aléatoires, réparés et évalués
 TANT QUE t &lt; Gmax ET stagnation &lt; Smax
     calculer les probabilités de la roulette
@@ -48,116 +99,143 @@ TANT QUE t &lt; Gmax ET stagnation &lt; Smax
     SI le record est battu : stagnation ← 0 SINON stagnation ← stagnation + 1
 RENVOYER le meilleur chromosome rencontré</pre>
 
-  <details open><summary>1. Initialisation : N = 6, tirage uniforme</summary>
-    <p><span class="choix">Choix :</span> 6 chromosomes, chaque gène vaut 1 si le tirage est inférieur à 0,5. <b>Domaine de définition :</b> l'espace de recherche est {0,1}<sup>7</sup>, 128 points ; le domaine réalisable est le sous-ensemble où le poids reste ≤ 16 kg, 84 points.</p>
-    <p><span class="choix">Pourquoi :</span> 6 reste faisable à la main tout en gardant plusieurs couples et de la diversité. N doit être pair car chaque couple donne deux enfants. Le tirage uniforme ne favorise aucune région de l'espace.</p>
+  <div class="phases">
+  <details open><summary>Initialisation : N = 6, tirage uniforme</summary>
+    <p><span class="choix">Choix</span> 6 chromosomes, chaque gène vaut 1 si le tirage est inférieur à 0,5. <b>Domaine de définition :</b> l'espace de recherche est {0,1}<sup>7</sup>, 128 points ; le domaine réalisable est le sous-ensemble où le poids reste ≤ 16 kg, 84 points.</p>
+    <p><span class="choix">Pourquoi</span> 6 reste faisable à la main tout en gardant plusieurs couples et de la diversité. N doit être pair car chaque couple donne deux enfants. Le tirage uniforme ne favorise aucune région de l'espace.</p>
     <ul><li>Grande population (50 et plus) : meilleure exploration, mais chaque génération coûte plus cher et devient impossible à suivre à la main.</li><li>Population amorcée avec le glouton : démarre fort, mais risque de converger trop vite autour de cette solution.</li></ul>
   </details>
-  <details><summary>2. Fitness et débordement : réparation</summary>
-    <p><span class="choix">Choix :</span> la fitness est l'utilité totale du sac. Si le sac dépasse 16 kg, on retire d'abord l'objet de plus petit rapport utilité/poids, et on recommence jusqu'à respecter la capacité. Ordre de retrait : C (1,50), F (1,50), G (2,29), B (2,33), D (2,50), A (2,80), E (3,00). À égalité, la lettre la plus basse part en premier.</p>
-    <p><span class="choix">Pourquoi :</span> tous les individus restent réalisables, donc chaque fitness est une vraie valeur de sac, et le calcul à la main reste simple.</p>
+  <details><summary>Fitness et débordement : réparation</summary>
+    <p><span class="choix">Choix</span> la fitness est l'utilité totale du sac. Si le sac dépasse 16 kg, on retire d'abord l'objet de plus petit rapport utilité/poids, et on recommence jusqu'à respecter la capacité. Ordre de retrait : C (1,50), F (1,50), G (2,29), B (2,33), D (2,50), A (2,80), E (3,00). À égalité, la lettre la plus basse part en premier.</p>
+    <p><span class="choix">Pourquoi</span> tous les individus restent réalisables, donc chaque fitness est une vraie valeur de sac, et le calcul à la main reste simple.</p>
     <ul><li>Pénalité (on soustrait un terme lié au dépassement) : très simple à coder et garde des gènes utiles dans des solutions interdites, mais le coefficient est délicat à régler et l'algorithme peut rendre une solution non réalisable.</li><li>Rejet (on jette le chromosome et on en tire un autre) : aucun réglage, mais on gaspille des tirages quand la capacité est serrée.</li></ul>
   </details>
-  <details><summary>3. Sélection : roulette</summary>
-    <p><span class="choix">Choix :</span> un individu est tiré avec la probabilité P<sub>i</sub> = f<sub>i</sub> / Σf. On calcule les probabilités cumulées et on prend le premier individu dont le cumul dépasse strictement le tirage.</p>
-    <p><span class="choix">Pourquoi :</span> les bons sont favorisés sans éliminer les autres, et le calcul montre bien le lien entre fitness et reproduction.</p>
+  <details><summary>Sélection : roulette</summary>
+    <p><span class="choix">Choix</span> un individu est tiré avec la probabilité P<sub>i</sub> = f<sub>i</sub> / Σf. On calcule les probabilités cumulées et on prend le premier individu dont le cumul dépasse strictement le tirage.</p>
+    <p><span class="choix">Pourquoi</span> les bons sont favorisés sans éliminer les autres, et le calcul montre bien le lien entre fitness et reproduction.</p>
     <ul><li>Tournoi : pas de calcul de somme et pression réglable par la taille, mais moins parlant sur une feuille.</li><li>Rang : évite qu'un super-individu écrase les autres, mais demande un tri à chaque génération.</li></ul>
   </details>
-  <details><summary>4. Croisement : 1 point, pc = 0,8</summary>
-    <p><span class="choix">Choix :</span> pour chaque couple, le croisement a lieu si le tirage est inférieur à 0,8. Le point de coupure vaut alors ⌊r × 6⌋ + 1, donc entre 1 et 6, et les enfants échangent les queues de chromosome. Sinon, les enfants sont des copies des parents.</p>
-    <p><span class="choix">Pourquoi :</span> c'est l'opérateur le plus lisible, et il garde ensemble des objets voisins. 0,8 assure beaucoup de brassage tout en laissant passer quelques bons parents intacts.</p>
+  <details><summary>Croisement : 1 point, pc = 0,8</summary>
+    <p><span class="choix">Choix</span> pour chaque couple, le croisement a lieu si le tirage est inférieur à 0,8. Le point de coupure vaut alors ⌊r × 6⌋ + 1, donc entre 1 et 6, et les enfants échangent les queues de chromosome. Sinon, les enfants sont des copies des parents.</p>
+    <p><span class="choix">Pourquoi</span> c'est l'opérateur le plus lisible, et il garde ensemble des objets voisins. 0,8 assure beaucoup de brassage tout en laissant passer quelques bons parents intacts.</p>
     <ul><li>2 points : mélange plus le milieu du chromosome, mais demande un tirage de plus.</li><li>Uniforme : ne dépend pas de l'ordre des objets, mais casse davantage les bonnes associations.</li></ul>
   </details>
-  <details><summary>5. Mutation : pm = 0,10 par gène</summary>
-    <p><span class="choix">Choix :</span> chaque gène de chaque enfant bascule (0 ↔ 1) si son tirage est inférieur à 0,10.</p>
-    <p><span class="choix">Pourquoi :</span> la mutation ramène de la diversité. La référence classique est 1/n ≈ 0,14 ; 0,10 donne en moyenne 4 mutations par génération ici, ce qui reste suivable et suffit à ne pas se bloquer.</p>
+  <details><summary>Mutation : pm = 0,10 par gène</summary>
+    <p><span class="choix">Choix</span> chaque gène de chaque enfant bascule (0 ↔ 1) si son tirage est inférieur à 0,10.</p>
+    <p><span class="choix">Pourquoi</span> la mutation ramène de la diversité. La référence classique est 1/n ≈ 0,14 ; 0,10 donne en moyenne 4 mutations par génération ici, ce qui reste suivable et suffit à ne pas se bloquer.</p>
     <ul><li>pm trop faible : un gène perdu dans toute la population ne revient jamais.</li><li>pm trop forte : l'algorithme ressemble à un tirage au hasard.</li><li>Échange de deux gènes : garde le nombre d'objets constant, mais ne peut pas changer ce nombre seul.</li></ul>
   </details>
-  <details><summary>6. Remplacement : générationnel avec élitisme</summary>
-    <p><span class="choix">Choix :</span> les enfants remplacent les parents. Si le meilleur parent est strictement meilleur que le meilleur enfant, il prend la place du pire enfant.</p>
-    <p><span class="choix">Pourquoi :</span> la population garde sa taille et le meilleur niveau ne recule jamais, avec une seule comparaison à faire.</p>
+  <details><summary>Remplacement : générationnel avec élitisme</summary>
+    <p><span class="choix">Choix</span> les enfants remplacent les parents. Si le meilleur parent est strictement meilleur que le meilleur enfant, il prend la place du pire enfant.</p>
+    <p><span class="choix">Pourquoi</span> la population garde sa taille et le meilleur niveau ne recule jamais, avec une seule comparaison à faire.</p>
     <ul><li>Sans élitisme : plus de diversité, mais la meilleure solution peut disparaître de la population.</li><li>Élitisme fort : converge vite, souvent trop vite.</li></ul>
   </details>
-  <details><summary>7. Test de boucle et arrêt : Gmax = 30, Smax = 10</summary>
-    <p><span class="choix">Choix :</span> on continue tant que t &lt; 30 et que le record a été battu il y a moins de 10 générations. Deux raisons de s'arrêter : budget épuisé ou stagnation. On renvoie le meilleur chromosome vu depuis le début.</p>
-    <p><span class="choix">Pourquoi :</span> Gmax garantit que l'algorithme se termine, et Smax évite de calculer dans le vide.</p>
+  <details><summary>Test de boucle et arrêt : Gmax = 30, Smax = 10</summary>
+    <p><span class="choix">Choix</span> on continue tant que t &lt; 30 et que le record a été battu il y a moins de 10 générations. Deux raisons de s'arrêter : budget épuisé ou stagnation. On renvoie le meilleur chromosome vu depuis le début.</p>
+    <p><span class="choix">Pourquoi</span> Gmax garantit que l'algorithme se termine, et Smax évite de calculer dans le vide.</p>
     <ul><li>Valeur cible : arrêt immédiat quand on l'atteint, mais on connaît rarement l'optimum.</li><li>Diversité minimale : arrêt quand la population a convergé, mais c'est un calcul de plus.</li></ul>
     <p class="note">Quand l'algorithme s'arrête, on sait seulement que le record n'a pas bougé depuis Smax générations. Un algorithme génétique ne prouve jamais qu'il tient l'optimum.</p>
   </details>
+  </div>
 </section>
 
-<section id="cycle">
+<section id="cycle" class="reveal">
+  <p class="eyebrow" data-n="03">Un cycle à la main</p>
   <h2>Un cycle complet, à la main</h2>
-  <p>Graine 1814, tirages à 3 décimales. Tous les nombres ci-dessous sortent du même moteur que le simulateur, et un script Python indépendant les recalcule.</p>
-  <h3>Étape 1 : population initiale, réparation et fitness</h3>
-  <div class="tab" id="tInit"></div>
-  <p id="txtInit"></p>
-  <h3>Étape 2 : sélection par roulette</h3>
-  <div class="tab" id="tCouples"></div>
-  <h3>Étape 3 : croisement</h3>
-  <div class="tab" id="tCrois"></div>
-  <h3>Étape 4 : mutation, puis réparation</h3>
-  <p class="note">Tirages gène par gène pour chaque enfant ; une case entourée a muté (tirage &lt; 0,10).</p>
-  <div class="tab" id="tMut"></div>
-  <h3>Étape 5 : élitisme et test de boucle</h3>
-  <p id="txtFin"></p>
+  <p class="lead">Graine 1814, tirages à 3 décimales. Tous les nombres ci-dessous sortent du même moteur que le simulateur, et un script Python indépendant les recalcule.</p>
+  <div class="etapes">
+    <div class="etape" data-n="1">
+      <h3>Population initiale, réparation et fitness</h3>
+      <div class="tab" id="tInit"></div>
+      <p id="txtInit" class="note"></p>
+    </div>
+    <div class="etape" data-n="2">
+      <h3>Sélection par roulette</h3>
+      <div class="tab" id="tCouples"></div>
+    </div>
+    <div class="etape" data-n="3">
+      <h3>Croisement</h3>
+      <div class="tab" id="tCrois"></div>
+    </div>
+    <div class="etape" data-n="4">
+      <h3>Mutation, puis réparation</h3>
+      <p class="note">Tirages gène par gène pour chaque enfant ; une case entourée a muté (tirage &lt; 0,10).</p>
+      <div class="tab" id="tMut"></div>
+    </div>
+    <div class="etape" data-n="5">
+      <h3>Élitisme et test de boucle</h3>
+      <p id="txtFin"></p>
+    </div>
+  </div>
 </section>
 
-<section id="animation">
+<section id="animation" class="reveal">
+  <p class="eyebrow" data-n="04">Animation</p>
   <h2>Croisement et mutation au ralenti</h2>
-  <p>Le tableau du cycle donne tout d'un coup. Ici, on rejoue un couple du cycle 1 étape par étape, avec les mêmes tirages. Le trait sous chaque gène indique son parent d'origine : orange pour le parent 1, vert pour le parent 2. Une case entourée a muté, une case barrée est retirée par la réparation.</p>
-  <div class="card">
+  <p class="lead">Le tableau du cycle donne tout d'un coup. Ici, on rejoue un couple du cycle 1 étape par étape, avec les mêmes tirages.</p>
+  <p class="note">Le trait sous chaque gène indique son parent d'origine : orange pour le parent 1, vert pour le parent 2. Une case entourée a muté, une case barrée est retirée par la réparation.</p>
+  <div class="card elev">
     <div class="btns" id="anCouples" role="group" aria-label="Choix du couple"></div>
+    <div class="prog" aria-hidden="true"><i id="anProg"></i></div>
     <p id="anEtape" aria-live="polite"></p>
     <p id="anTexte" class="note"></p>
     <div id="anVue"></div>
     <div class="btns">
-      <button id="anPrec" type="button">Étape précédente</button>
-      <button id="anSuiv" type="button" class="p">Étape suivante</button>
+      <button id="anPrec" type="button">← Étape précédente</button>
+      <button id="anSuiv" type="button" class="p">Étape suivante →</button>
     </div>
   </div>
   <p class="note">Le couple 1 ne croise pas (tirage ≥ 0,8), mais son premier enfant mute deux fois puis passe par la réparation. Le couple 2 montre un croisement au point 5.</p>
 </section>
 
-<section id="simulateur">
+<section id="simulateur" class="reveal">
+  <p class="eyebrow" data-n="05">Simulateur</p>
   <h2>Simulateur du fil rouge</h2>
-  <p>Avec les réglages par défaut, il rejoue exactement le cycle ci-dessus, puis la suite jusqu'à l'arrêt. Change la graine ou le taux de mutation pour voir ce qui bouge.</p>
-  <div class="card">
-    <div class="reg">
-      <div><label for="sN">Population N (pair)</label><input id="sN" type="number" min="2" max="60" step="2"></div>
-      <div><label for="sPc">Croisement pc</label><input id="sPc" type="number" min="0" max="1" step="0.05"></div>
-      <div><label for="sPm">Mutation pm</label><input id="sPm" type="number" min="0" max="1" step="0.01"></div>
-      <div><label for="sG">Gmax</label><input id="sG" type="number" min="1" max="500"></div>
-      <div><label for="sS">Smax</label><input id="sS" type="number" min="1" max="500"></div>
-      <div><label for="sGr">Graine</label><input id="sGr" type="number"></div>
+  <p class="lead">Avec les réglages par défaut, il rejoue exactement le cycle ci-dessus, puis la suite jusqu'à l'arrêt. Change la graine ou le taux de mutation pour voir ce qui bouge.</p>
+  <div class="card elev sim">
+    <div class="sim-side">
+      <p class="panel-title">Réglages</p>
+      <div class="reg">
+        <div><label for="sN">Population N (pair)</label><input id="sN" type="number" min="2" max="60" step="2"></div>
+        <div><label for="sPc">Croisement pc</label><input id="sPc" type="number" min="0" max="1" step="0.05"></div>
+        <div><label for="sPm">Mutation pm</label><input id="sPm" type="number" min="0" max="1" step="0.01"></div>
+        <div><label for="sG">Gmax</label><input id="sG" type="number" min="1" max="500"></div>
+        <div><label for="sS">Smax</label><input id="sS" type="number" min="1" max="500"></div>
+        <div><label for="sGr">Graine</label><input id="sGr" type="number"></div>
+      </div>
+      <div class="btns">
+        <button id="bPrec">← Précédente</button>
+        <button id="bSuiv" class="p">Suivante →</button>
+        <button id="bAuto">Lecture auto</button>
+        <button id="bFil">Fil rouge</button>
+      </div>
+      <p class="note">« Fil rouge » remet les réglages du cours (graine 1814) et rejoue depuis la génération 0.</p>
     </div>
-    <div class="btns">
-      <button id="bPrec">Génération précédente</button>
-      <button id="bSuiv" class="p">Génération suivante</button>
-      <button id="bAuto">Lecture auto</button>
-      <button id="bFil">Rejouer le fil rouge</button>
+    <div class="sim-main">
+      <div class="stats" style="margin-top:0">
+        <div class="stat"><b id="vT"></b><span>génération</span></div>
+        <div class="stat"><b id="vB"></b><span>meilleure fitness de la génération</span></div>
+        <div class="stat"><b id="vM"></b><span>fitness moyenne</span></div>
+        <div class="stat"><b id="vR"></b><span>record (gén. de découverte)</span></div>
+        <div class="stat"><b id="vS"></b><span>stagnation</span></div>
+      </div>
+      <div class="chart"><canvas id="courbe" role="img" aria-label="Évolution de la meilleure fitness et de la fitness moyenne par génération"></canvas></div>
+      <div class="leg"><span style="--c:var(--accent)">Meilleure fitness</span><span style="--c:var(--muted)">Fitness moyenne</span><span style="--c:var(--vert)">Optimum exact : 40</span><span style="--c:var(--bleu)">Glouton : 39</span></div>
+      <p id="vArret" class="note"></p>
+      <div class="tab" id="tPop"></div>
     </div>
-    <div class="stats">
-      <div class="stat"><b id="vT"></b><span>génération</span></div>
-      <div class="stat"><b id="vB"></b><span>meilleure fitness de la génération</span></div>
-      <div class="stat"><b id="vM"></b><span>fitness moyenne</span></div>
-      <div class="stat"><b id="vR"></b><span>record (gén. de découverte)</span></div>
-      <div class="stat"><b id="vS"></b><span>stagnation</span></div>
-    </div>
-    <p id="vArret" class="note"></p>
-    <div class="tab" id="tPop"></div>
-    <div class="chart"><canvas id="courbe" role="img" aria-label="Évolution de la meilleure fitness et de la fitness moyenne par génération"></canvas></div>
-    <div class="leg"><span style="--c:var(--accent)">Meilleure fitness</span><span style="--c:var(--muted)">Fitness moyenne</span><span style="--c:var(--vert)">Optimum exact : 40</span><span style="--c:var(--bleu)">Glouton : 39</span></div>
   </div>
-  <p class="note">Tu veux des instances plus grosses et les alternatives (tournoi, pénalité, 2 points) ? Passe par le <a href="labo.html">labo</a>.</p>
+  <p class="callout">Tu veux des instances plus grosses et les alternatives (tournoi, pénalité, 2 points) ? Passe par le <a href="labo.html">labo</a>.</p>
 </section>
 
-<section id="defi">
+<section id="defi" class="reveal">
+  <p class="eyebrow" data-n="06">Défi</p>
   <h2>Défi : charge le drone mieux que l'algorithme</h2>
-  <p id="dfRef"></p>
+  <p id="dfRef" class="lead"></p>
   <p>Clique sur un objet pour le mettre dans le sac ou l'en sortir. Le chromosome se construit en même temps, gène par gène, dans l'ordre A à G.</p>
-  <div class="card">
+  <div class="card elev">
     <div class="df-grille" id="dfObjets" role="group" aria-label="Objets à charger"></div>
+    <div class="jauge" aria-hidden="true"><i id="dfJauge"></i></div>
     <div class="stats">
       <div class="stat"><b id="dfChrom"></b><span>chromosome</span></div>
       <div class="stat"><b id="dfPoids"></b><span>poids</span></div>
@@ -170,44 +248,53 @@ RENVOYER le meilleur chromosome rencontré</pre>
   <p class="note">Avec 7 objets, on trouve l'optimum à la main en quelques essais. À 60 objets, il y aurait plus de 10<sup>18</sup> sacs possibles, et l'algorithme génétique sert justement à ce genre de taille.</p>
 </section>
 
-<section id="bilan">
+<section id="bilan" class="reveal">
+  <p class="eyebrow" data-n="07">Bilan</p>
   <h2>Bilan : qui gagne ?</h2>
   <div class="tab" id="tBilan"></div>
   <p>Le glouton prend les objets par rapport utilité/poids décroissant : E, A, D, B. Il tombe à 15 kg et le dernier kilo ne sert à rien. L'algorithme génétique trouve mieux en remplaçant l'eau par l'oxygène, ce que le tri par rapport ne voit pas. Ce résultat dépend de la graine : avec nos réglages, 620 graines sur 1000 (graines 1 à 1000) atteignent 40. Avec la même méthode de comptage, N = 10 en donne 763 et N = 20 en donne 940. Le simulateur permet de changer N et la graine pour le constater.</p>
-  <h3>Vérification avec un outil en ligne</h3>
-  <p>L'outil <a href="https://web-apps.thecoatlessprofessor.com/optimization/knapsack-app/" target="_blank" rel="noopener">0/1 Knapsack Problem Solver</a> résout le problème par programmation dynamique, avec un mode pas à pas. Saisis une capacité de 16 et les 7 couples (poids, valeur). Il confirme 40 avec les objets 1, 2, 5 et 7, soit A, B, E et G. Cette méthode exacte sert de référence pour contrôler notre résultat. L'outil ne simule aucun algorithme génétique.</p>
-  <figure><img src="images/outil_en_ligne.png" alt="Résultat de l'outil en ligne : valeur maximale 40, poids total 16, objets 1, 2, 5 et 7" loading="lazy" width="900"><figcaption>Capture du 06/11/2026, données du fil rouge.</figcaption></figure>
+  <div class="card">
+    <h3 style="margin-top:0">Vérification avec un outil en ligne</h3>
+    <p>L'outil <a href="https://web-apps.thecoatlessprofessor.com/optimization/knapsack-app/" target="_blank" rel="noopener">0/1 Knapsack Problem Solver</a> résout le problème par programmation dynamique, avec un mode pas à pas. Saisis une capacité de 16 et les 7 couples (poids, valeur). Il confirme 40 avec les objets 1, 2, 5 et 7, soit A, B, E et G. Cette méthode exacte sert de référence pour contrôler notre résultat. L'outil ne simule aucun algorithme génétique.</p>
+    <figure><img src="images/outil_en_ligne.png" alt="Résultat de l'outil en ligne : valeur maximale 40, poids total 16, objets 1, 2, 5 et 7" loading="lazy" width="900"><figcaption>Capture du 06/11/2026, données du fil rouge.</figcaption></figure>
+  </div>
 </section>
 
-<section id="exercice">
+<section id="exercice" class="reveal">
+  <p class="eyebrow" data-n="08">Exercice</p>
   <h2>Exercice : la mallette du technicien réseau (15 min)</h2>
   <div class="tab" id="tExo"></div>
   <p>Capacité : 10 kg. Mêmes choix que le cours (réparation, roulette, 1 point, pc = 0,8, pm = 0,10, élitisme), N = 4. Réalise un cycle complet avec cette population et ces tirages :</p>
-  <div class="tab" id="tExoPop"></div>
-  <ul id="lExoTir"></ul>
+  <div class="grid-2">
+    <div class="tab" id="tExoPop" style="margin:0"></div>
+    <div class="card" style="margin:0"><p class="panel-title">Tirages</p><ul id="lExoTir" style="margin:0"></ul></div>
+  </div>
   <p>Questions : (1) réparer et évaluer ; (2) calculer P<sub>i</sub> et les cumuls ; (3) identifier les couples ; (4) croiser ; (5) muter et réparer ; (6) appliquer l'élitisme et donner la nouvelle population ; (7) comparer au glouton et à l'optimum.</p>
   <details><summary>Voir la correction</summary><div id="exoCorr"></div></details>
 </section>
 
-<section id="pieges">
+<section id="pieges" class="reveal">
+  <p class="eyebrow" data-n="09">Trouve l'erreur</p>
   <h2>Trouve l'erreur</h2>
-  <p>Chaque calcul ci-dessous reprend le fil rouge, et une seule ligne est fausse. Clique sur celle que tu soupçonnes : la correction s'affiche avec les vrais chiffres. Ce sont les erreurs qu'on voit le plus souvent quand on déroule un cycle à la main.</p>
+  <p class="lead">Chaque calcul ci-dessous reprend le fil rouge, et une seule ligne est fausse. Clique sur celle que tu soupçonnes : la correction s'affiche avec les vrais chiffres. Ce sont les erreurs qu'on voit le plus souvent quand on déroule un cycle à la main.</p>
   <div id="pgListe"></div>
   <div class="btns"><button id="pgReset" type="button">Recommencer</button></div>
-  <p id="pgScore" class="note" aria-live="polite"></p>
+  <p id="pgScore" class="note score" aria-live="polite"></p>
 </section>
 
-<section id="auto-eval">
+<section id="auto-eval" class="reveal">
+  <p class="eyebrow" data-n="10">Quiz</p>
   <h2>Quiz : est-ce que j'ai compris ?</h2>
-  <p>Huit questions sur le fil rouge, avec les vrais chiffres du cycle 1. Clique sur une réponse pour voir la correction. Les réponses ne sont enregistrées nulle part.</p>
+  <p class="lead">Huit questions sur le fil rouge, avec les vrais chiffres du cycle 1. Clique sur une réponse pour voir la correction. Les réponses ne sont enregistrées nulle part.</p>
   <div id="quiz"></div>
   <div class="btns"><button id="quizReset" type="button">Recommencer</button></div>
-  <p id="quizScore" class="note" aria-live="polite"></p>
+  <p id="quizScore" class="note score" aria-live="polite"></p>
 </section>
 
-<section id="refs">
+<section id="refs" class="reveal">
+  <p class="eyebrow" data-n="11">Références</p>
   <h2>Références</h2>
-  <ul>
+  <ul class="refs">
     <li><a href="https://fr.wikipedia.org/wiki/Algorithme_g%C3%A9n%C3%A9tique">Wikipédia : Algorithme génétique</a></li>
     <li><a href="https://fr.wikipedia.org/wiki/Probl%C3%A8me_du_sac_%C3%A0_dos">Wikipédia : Problème du sac à dos</a></li>
     <li>J. H. Holland, <i>Adaptation in Natural and Artificial Systems</i>, University of Michigan Press, 1975.</li>
@@ -217,12 +304,19 @@ RENVOYER le meilleur chromosome rencontré</pre>
   </ul>
 </section>
 </main>
-<div class="wrap"><footer>Site statique, sans dépendance. Fil rouge et exercice originaux, recalculés à chaque mise à jour par <code>verification/verifier.py</code>.</footer></div>
+
+<footer class="pied">
+  <div class="wrap">
+    <p>Site statique, sans dépendance. Fil rouge et exercice originaux, recalculés à chaque mise à jour par <code>verification/verifier.py</code>.</p>
+    <nav aria-label="Pied de page"><a href="#haut">Haut de page</a><a href="labo.html">Labo</a><a href="memo.html">Fiche mémo</a><a href="https://github.com/SiLaX49/algo-genetique-sac-a-dos">Code source</a></nav>
+  </div>
+</footer>
 <script src="js/ag.js"></script>
 <script src="js/donnees.js"></script>
 <script src="js/site.js"></script>
 <script src="js/interactif.js"></script>
 <script src="js/defi.js"></script>
 <script src="js/pieges.js"></script>
+<script src="js/ui.js"></script>
 </body>
 </html>
