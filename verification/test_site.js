@@ -17,9 +17,24 @@ const R = require("./resultats.json");
     if (t < J.generations.length - 1) await p.click("#bSuiv");
   }
   check((await p.innerText("#vArret")).includes("40 points"), "arrêt");
-  // Principe : 6 étapes, la roulette a 6 parts et 6 tirages, la boucle revient à l'étape 1
-  const nE = await p.evaluate(() => window.__PRINCIPE.etapes.length);
+  // Le cours renvoie vers la page animée
+  check(!!(await p.$('#principe a[href="principe.html"]')), "cours : lien vers la page Principe");
+  // Page Principe : la lecture démarre seule et passe d'elle-même à l'étape 2
+  const pp = await b.newPage({ viewport: { width: 1200, height: 900 } });
+  pp.on("pageerror", e => check(false, "JS principe " + e.message));
+  await pp.goto("http://localhost:8123/principe.html", { waitUntil: "load" });
+  check(await pp.evaluate(() => window.__PRINCIPE.lecture()), "principe : lecture automatique au chargement");
+  check((await pp.innerText("#prAuto")).includes("Pause"), "principe : bouton en mode pause");
+  await pp.waitForFunction(() => window.__PRINCIPE.cur() === 1, null, { timeout: 10000 });
+  await pp.click("#prAuto");
+  check(!(await pp.evaluate(() => window.__PRINCIPE.lecture())), "principe : pause");
+  await pp.click("#prAuto");
+  check(await pp.evaluate(() => window.__PRINCIPE.lecture()) && (await pp.$$("#prVue .pr-sac i.eteint")).length > 0, "principe : relance immédiate de l'étape");
+  await pp.click("#prAuto");
+  // 6 étapes, la roulette a 6 parts et tire les couples du moteur, la boucle revient à l'étape 1
+  const nE = await pp.evaluate(() => window.__PRINCIPE.etapes.length);
   check(nE === 6, "principe : 6 étapes");
+  { const p = pp;
   await p.click('#prBoucle .pr-noeud[data-i="2"]');
   check((await p.$$("#prVue .pr-parts path")).length === 6 && (await p.$$("#prVue .pr-couples li")).length === 3, "principe : roulette");
   await p.waitForFunction(() => document.querySelectorAll("#prVue .pr-couples li.ok").length === 3, null, { timeout: 15000 });
@@ -29,6 +44,7 @@ const R = require("./resultats.json");
   check((await p.innerText("#prVue")).includes(String(J.meilleur.f)), "principe : record final");
   await p.click("#prSuiv");
   check((await p.evaluate(() => window.__PRINCIPE.cur())) === 0, "principe : la boucle repart");
+  await p.close(); }
   // Animation : la dernière étape de chaque couple doit afficher les enfants finaux du cycle 1
   const C1 = J.generations[1].pop;
   for (let k = 0; k < 3; k++) {
@@ -78,7 +94,7 @@ const R = require("./resultats.json");
   check(nbPages === 1, "mémo imprimé sur " + nbPages + " page(s)");
   await p.goto("http://localhost:8123/labo.html", { waitUntil: "load" });
   await p.click("#btnStep");
-  for (const [w, u] of [[390, "index.html"], [390, "labo.html"], [390, "memo.html"]]) {
+  for (const [w, u] of [[390, "index.html"], [390, "labo.html"], [390, "memo.html"], [390, "principe.html"]]) {
     const m = await b.newPage({ viewport: { width: w, height: 800 } });
     m.on("pageerror", e => check(false, "JS mobile " + e.message));
     await m.goto("http://localhost:8123/" + u, { waitUntil: "load" });
