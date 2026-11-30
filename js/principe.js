@@ -7,7 +7,7 @@
   const $ = id => document.getElementById(id);
   if (!$("prBoucle")) return;
   const { FIL_ROUGE: PB, REGLAGES: REG } = DONNEES;
-  const run = window.__AG_SITE.run, c0 = run.cycles[0], P0 = run.generations[0].pop, G1 = run.generations[1];
+  const run = AG.executer(DONNEES.FIL_ROUGE, DONNEES.REGLAGES), c0 = run.cycles[0], P0 = run.generations[0].pop, G1 = run.generations[1];
   const virg = (x, d) => x.toFixed(d).replace(".", ",");
   const O = PB.objets, L = i => O[i].id, C = PB.C;
   const maxF = Math.max(...P0.map(x => x.f), ...G1.pop.map(x => x.f));
@@ -288,7 +288,7 @@
     '<div class="pr-centre"><span>Génération</span><b id="prGen">0</b><small>tant que t &lt; ' + REG.Gmax + "<br>et stagnation &lt; " + REG.Smax + "</small></div>" +
     ETAPES.map((e, i) => { const [x, y] = pos(i); return '<button type="button" class="pr-noeud" data-i="' + i + '" style="left:' + x + "%;top:" + y + '%" aria-pressed="false"><span class="pr-ic" aria-hidden="true">' + ICONES[i] + "</span><span>" + e.t + "</span></button>"; }).join("");
 
-  let cur = 0, tour = 0, lecture = false, suivant = null, touche = false;
+  let cur = 0, tour = 0, lecture = false, suivant = null;
   function rendre() {
     annuler(); clearTimeout(suivant);
     const e = ETAPES[cur];
@@ -318,29 +318,30 @@
     if (i >= n) { i = 0; tour++; }
     cur = Math.max(0, i); rendre();
   }
+  // Lecture : démarre tout de suite en rejouant l'étape affichée, puis enchaîne les étapes.
+  // Pause : l'animation en cours se termine, mais on ne passe plus à l'étape suivante.
   function lire(on) {
     lecture = on;
     $("prAuto").textContent = on ? "❚❚ Pause" : "▶ Lecture";
     $("prAuto").setAttribute("aria-pressed", on ? "true" : "false");
+    $("prAuto").classList.toggle("p", !on);
     clearTimeout(suivant);
-    if (on) suivant = setTimeout(() => aller(cur + 1), ETAPES[cur].vue.duree + 1800);
+    if (on) rendre();
   }
-  const main = fn => () => { touche = true; fn(); };
-  document.querySelectorAll("#prBoucle .pr-noeud").forEach(b => { b.onclick = main(() => { lire(false); aller(+b.dataset.i); }); });
-  $("prPrec").onclick = main(() => { lire(false); if (cur > 0) aller(cur - 1); });
-  $("prSuiv").onclick = main(() => { lire(false); aller(cur + 1); });
-  $("prRejouer").onclick = main(() => rendre());
-  $("prAuto").onclick = main(() => lire(!lecture));
+  // Clic sur une étape ou sur précédent / suivant : on y va, en gardant la lecture si elle tourne
+  document.querySelectorAll("#prBoucle .pr-noeud").forEach(b => { b.onclick = () => aller(+b.dataset.i); });
+  $("prPrec").onclick = () => { if (cur > 0) aller(cur - 1); };
+  $("prSuiv").onclick = () => aller(cur + 1);
+  $("prRejouer").onclick = () => rendre();
+  $("prAuto").onclick = () => lire(!lecture);
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, select, textarea")) return;
+    if (e.key === " " && !e.target.closest("button")) { e.preventDefault(); lire(!lecture); }
+    else if (e.key === "ArrowRight") aller(cur + 1);
+    else if (e.key === "ArrowLeft" && cur > 0) aller(cur - 1);
+  });
 
-  // Lecture automatique la première fois que la section est bien visible
-  if ("IntersectionObserver" in window && !reduit) {
-    let lance = false;
-    const io = new IntersectionObserver(es => es.forEach(en => {
-      if (en.isIntersecting && !lance && !touche) { lance = true; lire(true); rendre(); }
-      if (!en.isIntersecting && lecture) lire(false);
-    }), { threshold: 0.45 });
-    io.observe(document.querySelector("#principe .pr"));
-  }
-  rendre();
-  window.__PRINCIPE = { etapes: ETAPES, cur: () => cur };
+  // La page est faite pour ça : la lecture démarre dès l'ouverture (sauf animations réduites)
+  if (reduit) { lire(false); rendre(); } else lire(true);
+  window.__PRINCIPE = { etapes: ETAPES, cur: () => cur, lecture: () => lecture, run };
 })();

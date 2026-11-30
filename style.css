@@ -83,7 +83,7 @@ li{margin:4px 0}
 .top-links a[aria-current="page"]{color:var(--text);background:var(--surface-2)}
 @media (max-width:560px){.top-links a.opt{display:none}.brand small{display:none}.top-links a{padding:7px 7px;font-size:.86rem}.topbar .bar{gap:6px;padding:0 12px}.theme-btn{width:34px;height:34px}}
 @media (max-width:430px){.brand>span:last-child{font-size:.9rem}.top-links{gap:0}}
-@media (max-width:370px){.brand>span:last-child{display:none}}
+@media (max-width:420px){.brand>span:last-child{display:none}.top-links{margin-left:auto}}
 .theme-btn{display:inline-grid;place-items:center;width:38px;height:38px;min-height:0;padding:0;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--muted);cursor:pointer}
 .theme-btn:hover{color:var(--text);border-color:var(--border-strong)}
 .theme-btn svg{width:18px;height:18px}
@@ -437,6 +437,39 @@ footer.pied p{margin:0;max-width:56ch}
 .pr-spark text{font:700 10px var(--sans);fill:var(--vert)}
 .pr-spark text.ax{fill:var(--faint);font-weight:600}
 .pr-panneau .btns button:first-child{min-width:46px}
+
+/* Page « Principe » dédiée */
+@media (max-width:480px){.top-links a.opt2{display:none}}
+.principe-page{padding-top:18px}
+.pp-tete{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}
+.pp-tete .eyebrow{margin:0}
+.pp-tete h1{font-size:clamp(1.45rem,3vw,2rem);letter-spacing:-.03em;line-height:1.1;margin:0;font-weight:760}
+.pp-tete .lead{flex-basis:100%;max-width:none;font-size:.95rem;margin:6px 0 0}
+.page-principe .pr{margin-top:14px;padding:18px}
+.page-principe .pr-boucle{max-width:330px}
+@media (min-width:1000px){.page-principe .pr{grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:32px;padding:24px}.page-principe .pr-boucle{max-width:430px;position:sticky;top:80px}}
+.page-principe .pr-vue{min-height:330px;margin-top:10px}
+.page-principe #prTexte{margin:0;font-size:.95rem}
+.page-principe .pr-bio{margin:0 0 6px}
+.pr-titre{margin:4px 0 4px;font-size:1.6rem}
+.pr-cmd button{min-width:46px}
+.pr-cmd #prAuto{min-width:130px}
+.pr-clavier{margin:6px 0 0;font-size:.8rem}
+.pp-suite{display:grid;gap:12px;margin-top:22px}
+@media (min-width:760px){.pp-suite{grid-template-columns:repeat(3,1fr)}}
+.pp-lien{display:flex;flex-direction:column;gap:4px;margin:0;text-decoration:none;color:var(--text);transition:border-color .15s,transform .15s}
+.pp-lien:hover{border-color:var(--accent);transform:translateY(-2px)}
+.pp-lien b{color:var(--accent)}.pp-lien span{font-size:.88rem;color:var(--muted)}
+/* Encart du cours qui renvoie vers la page animée */
+.pr-teaser{display:grid;gap:16px;align-items:center;text-decoration:none;color:var(--text);transition:border-color .2s,transform .2s,box-shadow .2s}
+@media (min-width:860px){.pr-teaser{grid-template-columns:auto minmax(0,1fr) auto}}
+.pr-teaser:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.pr-teaser-etapes{display:flex;flex-wrap:wrap;gap:6px;max-width:340px}
+.pr-teaser-etapes i{font-style:normal;font-size:.76rem;font-weight:650;padding:4px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);animation:prTeaser 6s infinite;animation-delay:calc(var(--n) * 1s)}
+.pr-teaser-etapes i:nth-child(1){--n:0}.pr-teaser-etapes i:nth-child(2){--n:1}.pr-teaser-etapes i:nth-child(3){--n:2}.pr-teaser-etapes i:nth-child(4){--n:3}.pr-teaser-etapes i:nth-child(5){--n:4}.pr-teaser-etapes i:nth-child(6){--n:5}
+@keyframes prTeaser{0%,14%{background:var(--accent);color:#fff}18%,100%{background:var(--accent-soft);color:var(--accent)}}
+.pr-teaser-txt{display:flex;flex-direction:column;gap:4px}
+.pr-teaser-txt b{font-size:1.1rem}.pr-teaser-txt span{color:var(--muted);font-size:.92rem}
 @media print{#principe .btns{display:none}.pr-vue{animation:none}}
 
 /* ---------- Apparition au défilement ---------- */
