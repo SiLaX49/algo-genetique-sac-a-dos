@@ -28,7 +28,7 @@
     </nav>
   </div>
   <nav class="som" aria-label="Sommaire"><div>
-    <a href="#probleme">Problème</a><a href="#phases">Les phases</a><a href="#cycle">Un cycle à la main</a><a href="#animation">Animation</a><a href="#simulateur">Simulateur</a><a href="#defi">Défi</a><a href="#bilan">Bilan</a><a href="#exercice">Exercice</a><a href="#pieges">Trouve l'erreur</a><a href="#auto-eval">Quiz</a><a href="#refs">Références</a>
+    <a href="#probleme">Problème</a><a href="#principe">Principe</a><a href="#phases">Les phases</a><a href="#cycle">Un cycle à la main</a><a href="#animation">Animation</a><a href="#simulateur">Simulateur</a><a href="#defi">Défi</a><a href="#bilan">Bilan</a><a href="#exercice">Exercice</a><a href="#pieges">Trouve l'erreur</a><a href="#auto-eval">Quiz</a><a href="#refs">Références</a>
   </div></nav>
 </header>
 
@@ -40,6 +40,7 @@
       <p class="acc">Un randonneur est bloqué en montagne. Le drone n'emporte que 16 kg et sept équipements attendent sur la dalle. Lesquels charger ? On écrit chaque chargement possible en 0 et en 1, puis on laisse ces solutions se croiser et muter pendant quelques générations.</p>
       <div class="cta">
         <a class="btn p" href="#simulateur"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10.3-6.5a1 1 0 0 0 0-1.8L9.5 4.6A1 1 0 0 0 8 5.5z"/></svg>Lancer le simulateur</a>
+        <a class="btn" href="#principe">Comprendre en 1 minute</a>
         <a class="btn" href="#defi">Relever le défi</a>
         <a class="btn" href="memo.html">Fiche mémo</a>
       </div>
@@ -82,8 +83,30 @@ s.c. 5x_A + 3x_B + 2x_C + 6x_D + 1x_E + 4x_F + 7x_G ≤ 16
   </div>
 </section>
 
+<section id="principe" class="reveal">
+  <p class="eyebrow" data-n="02">Le principe</p>
+  <h2>Le principe en un coup d'œil</h2>
+  <p class="lead">Un algorithme génétique imite l'évolution : une population de solutions se reproduit, les meilleures transmettent leurs gènes, et à chaque tour de boucle le chargement s'améliore. La boucle se joue toute seule quand tu arrives ici : la roulette tourne, les chromosomes se coupent et mutent sous tes yeux, avec les vrais chiffres du cycle 1. Clique sur une étape du cercle pour la revoir.</p>
+  <div class="card elev pr">
+    <div class="pr-boucle" id="prBoucle"></div>
+    <div class="pr-panneau">
+      <div class="pr-haut"><p class="pr-num" id="prNum"></p><button id="prRejouer" type="button" class="pr-rejouer" aria-label="Rejouer l'animation de l'étape">↺ Rejouer</button></div>
+      <div class="prog pr-prog" aria-hidden="true"><i id="prBarre"></i></div>
+      <h3 id="prTitre" aria-live="polite"></h3>
+      <p class="pr-bio"><span aria-hidden="true">🧬</span> <span id="prBio"></span></p>
+      <p id="prTexte"></p>
+      <div class="pr-vue" id="prVue"></div>
+      <div class="btns">
+        <button id="prPrec" type="button">←</button>
+        <button id="prSuiv" type="button" class="p">Étape suivante →</button>
+        <button id="prAuto" type="button">▶ Lecture</button>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section id="phases" class="reveal">
-  <p class="eyebrow" data-n="02">Les phases</p>
+  <p class="eyebrow" data-n="03">Les phases</p>
   <h2>Les phases, et pourquoi ces choix</h2>
   <p class="lead">Il existe des dizaines de variantes. Nous en avons fixé une, la même sur ce site, dans le support Word et dans les exercices. Chaque phase s'ouvre sur notre choix, la raison de ce choix et les alternatives.</p>
   <pre class="algo" data-titre="Pseudo-code">t ← 0 ; stagnation ← 0
@@ -140,7 +163,7 @@ RENVOYER le meilleur chromosome rencontré</pre>
 </section>
 
 <section id="cycle" class="reveal">
-  <p class="eyebrow" data-n="03">Un cycle à la main</p>
+  <p class="eyebrow" data-n="04">Un cycle à la main</p>
   <h2>Un cycle complet, à la main</h2>
   <p class="lead">Graine 1814, tirages à 3 décimales. Tous les nombres ci-dessous sortent du même moteur que le simulateur, et un script Python indépendant les recalcule.</p>
   <div class="etapes">
@@ -170,7 +193,7 @@ RENVOYER le meilleur chromosome rencontré</pre>
 </section>
 
 <section id="animation" class="reveal">
-  <p class="eyebrow" data-n="04">Animation</p>
+  <p class="eyebrow" data-n="05">Animation</p>
   <h2>Croisement et mutation au ralenti</h2>
   <p class="lead">Le tableau du cycle donne tout d'un coup. Ici, on rejoue un couple du cycle 1 étape par étape, avec les mêmes tirages.</p>
   <p class="note">Le trait sous chaque gène indique son parent d'origine : orange pour le parent 1, vert pour le parent 2. Une case entourée a muté, une case barrée est retirée par la réparation.</p>
@@ -189,7 +212,7 @@ RENVOYER le meilleur chromosome rencontré</pre>
 </section>
 
 <section id="simulateur" class="reveal">
-  <p class="eyebrow" data-n="05">Simulateur</p>
+  <p class="eyebrow" data-n="06">Simulateur</p>
   <h2>Simulateur du fil rouge</h2>
   <p class="lead">Avec les réglages par défaut, il rejoue exactement le cycle ci-dessus, puis la suite jusqu'à l'arrêt. Change la graine ou le taux de mutation pour voir ce qui bouge.</p>
   <div class="card elev sim">
@@ -229,7 +252,7 @@ RENVOYER le meilleur chromosome rencontré</pre>
 </section>
 
 <section id="defi" class="reveal">
-  <p class="eyebrow" data-n="06">Défi</p>
+  <p class="eyebrow" data-n="07">Défi</p>
   <h2>Défi : charge le drone mieux que l'algorithme</h2>
   <p id="dfRef" class="lead"></p>
   <p>Clique sur un objet pour le mettre dans le sac ou l'en sortir. Le chromosome se construit en même temps, gène par gène, dans l'ordre A à G.</p>
@@ -249,7 +272,7 @@ RENVOYER le meilleur chromosome rencontré</pre>
 </section>
 
 <section id="bilan" class="reveal">
-  <p class="eyebrow" data-n="07">Bilan</p>
+  <p class="eyebrow" data-n="08">Bilan</p>
   <h2>Bilan : qui gagne ?</h2>
   <div class="tab" id="tBilan"></div>
   <p>Le glouton prend les objets par rapport utilité/poids décroissant : E, A, D, B. Il tombe à 15 kg et le dernier kilo ne sert à rien. L'algorithme génétique trouve mieux en remplaçant l'eau par l'oxygène, ce que le tri par rapport ne voit pas. Ce résultat dépend de la graine : avec nos réglages, 620 graines sur 1000 (graines 1 à 1000) atteignent 40. Avec la même méthode de comptage, N = 10 en donne 763 et N = 20 en donne 940. Le simulateur permet de changer N et la graine pour le constater.</p>
@@ -261,7 +284,7 @@ RENVOYER le meilleur chromosome rencontré</pre>
 </section>
 
 <section id="exercice" class="reveal">
-  <p class="eyebrow" data-n="08">Exercice</p>
+  <p class="eyebrow" data-n="09">Exercice</p>
   <h2>Exercice : la mallette du technicien réseau (15 min)</h2>
   <div class="tab" id="tExo"></div>
   <p>Capacité : 10 kg. Mêmes choix que le cours (réparation, roulette, 1 point, pc = 0,8, pm = 0,10, élitisme), N = 4. Réalise un cycle complet avec cette population et ces tirages :</p>
@@ -274,7 +297,7 @@ RENVOYER le meilleur chromosome rencontré</pre>
 </section>
 
 <section id="pieges" class="reveal">
-  <p class="eyebrow" data-n="09">Trouve l'erreur</p>
+  <p class="eyebrow" data-n="10">Trouve l'erreur</p>
   <h2>Trouve l'erreur</h2>
   <p class="lead">Chaque calcul ci-dessous reprend le fil rouge, et une seule ligne est fausse. Clique sur celle que tu soupçonnes : la correction s'affiche avec les vrais chiffres. Ce sont les erreurs qu'on voit le plus souvent quand on déroule un cycle à la main.</p>
   <div id="pgListe"></div>
@@ -283,7 +306,7 @@ RENVOYER le meilleur chromosome rencontré</pre>
 </section>
 
 <section id="auto-eval" class="reveal">
-  <p class="eyebrow" data-n="10">Quiz</p>
+  <p class="eyebrow" data-n="11">Quiz</p>
   <h2>Quiz : est-ce que j'ai compris ?</h2>
   <p class="lead">Huit questions sur le fil rouge, avec les vrais chiffres du cycle 1. Clique sur une réponse pour voir la correction. Les réponses ne sont enregistrées nulle part.</p>
   <div id="quiz"></div>
@@ -292,7 +315,7 @@ RENVOYER le meilleur chromosome rencontré</pre>
 </section>
 
 <section id="refs" class="reveal">
-  <p class="eyebrow" data-n="11">Références</p>
+  <p class="eyebrow" data-n="12">Références</p>
   <h2>Références</h2>
   <ul class="refs">
     <li><a href="https://fr.wikipedia.org/wiki/Algorithme_g%C3%A9n%C3%A9tique">Wikipédia : Algorithme génétique</a></li>
@@ -314,6 +337,7 @@ RENVOYER le meilleur chromosome rencontré</pre>
 <script src="js/ag.js"></script>
 <script src="js/donnees.js"></script>
 <script src="js/site.js"></script>
+<script src="js/principe.js"></script>
 <script src="js/interactif.js"></script>
 <script src="js/defi.js"></script>
 <script src="js/pieges.js"></script>
