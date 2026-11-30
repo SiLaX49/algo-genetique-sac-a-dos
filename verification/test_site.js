@@ -17,6 +17,18 @@ const R = require("./resultats.json");
     if (t < J.generations.length - 1) await p.click("#bSuiv");
   }
   check((await p.innerText("#vArret")).includes("40 points"), "arrêt");
+  // Principe : 6 étapes, la roulette a 6 parts et 6 tirages, la boucle revient à l'étape 1
+  const nE = await p.evaluate(() => window.__PRINCIPE.etapes.length);
+  check(nE === 6, "principe : 6 étapes");
+  await p.click('#prBoucle .pr-noeud[data-i="2"]');
+  check((await p.$$("#prVue .pr-parts path")).length === 6 && (await p.$$("#prVue .pr-couples li")).length === 3, "principe : roulette");
+  await p.waitForFunction(() => document.querySelectorAll("#prVue .pr-couples li.ok").length === 3, null, { timeout: 15000 });
+  const cpl = (await p.innerText("#prVue .pr-couples")).replace(/\s/g, "");
+  check(R.filRouge.run.cycles[0].couples.every((k, j) => cpl.includes("Couple" + (j + 1) + ":#" + (k.i1 + 1) + "×#" + (k.i2 + 1))), "principe : couples tirés par la roulette");
+  await p.click('#prBoucle .pr-noeud[data-i="5"]');
+  check((await p.innerText("#prVue")).includes(String(J.meilleur.f)), "principe : record final");
+  await p.click("#prSuiv");
+  check((await p.evaluate(() => window.__PRINCIPE.cur())) === 0, "principe : la boucle repart");
   // Animation : la dernière étape de chaque couple doit afficher les enfants finaux du cycle 1
   const C1 = J.generations[1].pop;
   for (let k = 0; k < 3; k++) {
