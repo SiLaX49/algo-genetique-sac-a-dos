@@ -470,6 +470,8 @@ footer.pied p{margin:0;max-width:56ch}
 @keyframes prTeaser{0%,14%{background:var(--accent);color:#fff}18%,100%{background:var(--accent-soft);color:var(--accent)}}
 .pr-teaser-txt{display:flex;flex-direction:column;gap:4px}
 .pr-teaser-txt b{font-size:1.1rem}.pr-teaser-txt span{color:var(--muted);font-size:.92rem}
+.ac input{width:100%;min-width:5.5em;padding:6px 8px;font:600 .9rem ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--border);border-radius:6px;background:var(--surface-2);color:var(--text)}
+.ac td.ac-r{white-space:normal;min-width:9em}.ac-ok{color:var(--vert);font-weight:600}.ac-ko{color:var(--accent);font-weight:600}.ac small{display:block;color:var(--muted)}
 @media print{#principe .btns{display:none}.pr-vue{animation:none}}
 
 /* ---------- Apparition au défilement ---------- */

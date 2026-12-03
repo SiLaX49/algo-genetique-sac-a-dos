@@ -110,3 +110,30 @@
 **À valider par le groupe ou le prof** : toujours ouverts (choix N = 6 et pm = 0,10, outil en ligne exact, références citées de mémoire, noms du groupe, fiche IA, style du Word). Le prochain passage (03/12) est le dernier avant le dépôt Moodle du 08/12 : ces points doivent être tranchés d'ici là.
 
 **Pour la suite** : 03/12 (semaine 49, impaire), relecture finale du Word avant dépôt. Du 08 au 11/12, fiche d'animation orale.
+
+## 03/12/2026 : semaine ISO 49, humaniser : non (semaine impaire)
+
+**Entre le 26/11 et le 03/12** : les PR #6, #7 et #8 ont été fusionnées depuis d'autres sessions (nouveau design du site, page `principe.html` avec la boucle animée, `js/ui.js`, refonte de `labo.html`). Elles n'avaient pas d'entrée dans ce journal. Les vérifications de cette semaine portent sur ce nouvel état : tout passe.
+
+**Site**
+- Auto-correction de l'exercice (`js/autocorr.js`, dans la section Exercice, avant la correction) : on saisit les fitness de la question 1 et la nouvelle population de la question 6, le site dit ce qui est juste, compte les cases vides et donne une piste pour chaque erreur (réparation oubliée, mutation, point de coupure, élitisme). Réponses attendues calculées par le moteur.
+
+**Word** : nouvelle version `cours-word/sujet7_cours_v2026-12-03.docx`, prévue pour le dépôt Moodle du 08/12 (versions précédentes conservées).
+- Références vérifiées en ligne le 03/12 : Holland 1975 (Ann Arbor, University of Michigan Press), Goldberg 1989 (Reading, Addison-Wesley), Kellerer, Pferschy et Pisinger 2004 (Berlin, Springer, DOI 10.1007/978-3-540-24777-7). Lieux d'édition et DOI ajoutés, date de consultation ajoutée aux deux pages Wikipédia.
+- Mention de l'auto-correction de l'exercice dans la partie « Outils en ligne ».
+- 7 pages sous LibreOffice : 5 de cours, 2 d'annexe.
+
+**Vérification**
+- `verifier.py` : OK. `verifier_docx.py` sur les cinq versions du Word : OK.
+- `test_site.js` étendu : les réponses du moteur donnent 12 / 12, une fitness fausse sur l'individu réparé donne 11 / 12 avec l'indice « As-tu réparé ? ». Aucune erreur JavaScript, pas de débordement à 390 px.
+- Liens du Word : les deux pages Wikipédia, le site et la fiche mémo répondent 200. L'outil en ligne (web-apps.thecoatlessprofessor.com) échoue depuis le conteneur sur une erreur de certificat TLS, alors que le certificat présenté couvre bien ce nom : la cause peut être le proxy du conteneur. À vérifier dans un navigateur avant le dépôt.
+- Aucune erreur trouvée dans les calculs.
+
+**À trancher avant le dépôt Moodle du 08/12 à 8h30**
+- Noms du groupe : le Word affiche encore « [membres à compléter] ».
+- Fiche de déclaration d'usage de l'IA à joindre.
+- Lien de l'outil en ligne à ouvrir dans un navigateur.
+- Choix N = 6 et pm = 0,10, outil exact accepté par le prof, style du Word (titres en couleur).
+- Références : vérifiées, point clos.
+
+**Pour la suite** : à partir du 08/12, plus de modification du Word ; fiche d'animation orale pour le 11/12 dans `cours-word/`.
