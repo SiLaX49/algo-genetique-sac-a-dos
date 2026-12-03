@@ -283,6 +283,13 @@ RENVOYER le meilleur chromosome rencontré</pre>
     <div class="card" style="margin:0"><p class="panel-title">Tirages</p><ul id="lExoTir" style="margin:0"></ul></div>
   </div>
   <p>Questions : (1) réparer et évaluer ; (2) calculer P<sub>i</sub> et les cumuls ; (3) identifier les couples ; (4) croiser ; (5) muter et réparer ; (6) appliquer l'élitisme et donner la nouvelle population ; (7) comparer au glouton et à l'optimum.</p>
+  <div class="card ac">
+    <p class="panel-title">Vérifie tes réponses avant d'ouvrir la correction</p>
+    <p class="note">Saisis les fitness de la question 1 et la nouvelle population de la question 6 (chromosomes de 5 bits, gènes A à E). Le site te dit ce qui est juste et, sinon, où regarder.</p>
+    <div id="acForm"></div>
+    <div class="btns"><button id="acVerif" type="button" class="p">Vérifier</button><button id="acVider" type="button">Effacer</button></div>
+    <p id="acScore" aria-live="polite"></p>
+  </div>
   <details><summary>Voir la correction</summary><div id="exoCorr"></div></details>
 </section>
 
@@ -330,6 +337,7 @@ RENVOYER le meilleur chromosome rencontré</pre>
 <script src="js/interactif.js"></script>
 <script src="js/defi.js"></script>
 <script src="js/pieges.js"></script>
+<script src="js/autocorr.js"></script>
 <script src="js/ui.js"></script>
 </body>
 </html>

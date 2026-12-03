@@ -74,6 +74,19 @@ const R = require("./resultats.json");
   check((await p.innerText("#dfMsg")).startsWith("Trop lourd de 6 kg"), "défi : surcharge");
   await p.click("#dfVider");
   check((await p.innerText("#dfVal")) === "0 pts", "défi : vider");
+  // Auto-correction de l'exercice : les réponses de resultats.json donnent 12 / 12, une erreur est signalée
+  const EXR = R.exercice.run, ac = (q, i, k) => '#acForm input[data-q="' + q + '"][data-i="' + i + '"][data-k="' + k + '"]';
+  for (let i = 0; i < 4; i++) {
+    await p.fill(ac(1, i, "f"), String(EXR.generations[0].pop[i].f));
+    await p.fill(ac(6, i, "g"), EXR.generations[1].pop[i].g.join(""));
+    await p.fill(ac(6, i, "f"), String(EXR.generations[1].pop[i].f));
+  }
+  await p.click("#acVerif");
+  check((await p.innerText("#acScore")).startsWith("12 / 12"), "auto-correction : 12 / 12");
+  await p.fill(ac(1, 2, "f"), String(EXR.generations[0].pop[2].f + 1));
+  await p.click("#acVerif");
+  check((await p.innerText("#acScore")).startsWith("11 / 12") && (await p.innerText("#acForm")).includes("As-tu réparé"), "auto-correction : erreur de réparation signalée");
+  await p.click("#acVider");
   // Trouve l'erreur : 4 cas, la bonne ligne donne 4 / 4 et des corrections conformes au moteur
   const nP = await p.evaluate(() => window.__PIEGES.length);
   check(nP === 4, "trouve l'erreur : 4 cas");
