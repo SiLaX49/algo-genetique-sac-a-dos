@@ -18,6 +18,6 @@ Support de cours alternatif du sujet 7 (programmation linéaire avancée, IRA4 E
 
     node verification/generer.js
     python3 verification/verifier.py
-    python3 verification/verifier_docx.py cours-word/sujet7_cours_v2026-11-26.docx
+    python3 verification/verifier_docx.py cours-word/sujet7_cours_v2026-12-06.docx
 
 Aucune dépendance pour le site : ouvrir `index.html` via un petit serveur local ou GitHub Pages.

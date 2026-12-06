@@ -120,3 +120,12 @@
 
 **Vérification** : `test_site.js` OK, QR décodé avec OpenCV, aucun débordement à 390 px, calculs de la valise recalculés en Python.
 - Plus de défilement d'un seul bloc : `js/pages.js` affiche l'accueil (hero et plan), puis une section par page, 13 pages en tout. Chaque page montre sa partie, « Page k sur 13 », une barre de progression et des boutons précédent / suivant. Les liens internes (`#simulateur`, `#defi`...) ouvrent la bonne page. Sans JavaScript ou à l'impression, tout reste affiché. `test_site.js` navigue maintenant page par page et vérifie les 13 pages.
+
+**Word** : nouvelle version `cours-word/sujet7_cours_v2026-12-06.docx`, prête pour le dépôt du 08/12 (versions précédentes conservées).
+- Le document suit le découpage du site (comprendre, voir tourner, s'entraîner) et l'annonce dès l'objectif.
+- L'annexe devient « Exercice complémentaire 1 : la mallette du technicien réseau », avec sa correction.
+- Nouvel « Exercice complémentaire 2 : la valise low cost », énoncé et correction sur une page. Les chiffres sont calculés par `construire_docx.js` (aucun saisi à la main) et identiques à la section `#valise` du site.
+- Section 7 : nom du bouton corrigé (« Fil rouge »), organisation du site en 13 pages, QR code vers le site (`images/qr_site.png`, décodé et vérifié).
+- 8 pages sous LibreOffice, la limite du sujet. `verifier_docx.py` : OK.
+
+**Reste à faire avant le dépôt** : noms du groupe à la place de « [membres à compléter] », fiche de déclaration d'usage de l'IA, ouverture dans Word pour contrôler la mise en page (rendu vérifié sous LibreOffice).
