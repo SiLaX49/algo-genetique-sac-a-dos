@@ -7,13 +7,13 @@
 <meta name="description" content="Support de cours vivant : algorithme génétique sur le problème du sac à dos en nombres binaires (ESAIP, IRA4, sujet 7).">
 <meta name="theme-color" content="#f7f7f5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0c0e13" media="(prefers-color-scheme: dark)">
-<script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")d.dataset.theme=t;}catch(e){}})();</script>
+<script>(function(){var d=document.documentElement;d.classList.add("js");var h=location.hash.slice(1);d.dataset.vue=(h&&h!=="haut"&&h!=="accueil")?"page":"accueil";try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")d.dataset.theme=t;}catch(e){}})();</script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="topbar">
   <div class="bar">
-    <a class="brand" href="#haut" aria-label="Sac à dos génétique, haut de page">
+    <a class="brand" href="#accueil" aria-label="Sac à dos génétique, haut de page">
       <span class="brand-mark" aria-hidden="true"><i></i><i></i><i class="o"></i><i class="o"></i><i></i><i class="o"></i><i></i><i class="o"></i><i></i></span>
       <span>Sac à dos génétique<small>IRA4 ESAIP, sujet 7</small></span>
     </a>
@@ -37,14 +37,15 @@
   </div></nav>
 </header>
 
-<div class="hero" id="haut">
+<div class="hero" id="haut"><span id="accueil"></span>
   <div class="wrap">
     <div>
       <p class="pill"><b>Sujet 7</b> Programmation linéaire avancée, classe renversée</p>
       <h1>Quand 16 kg décident de tout : <span class="grad">un algorithme génétique</span> pour charger un drone de secours</h1>
       <p class="acc">Un randonneur est bloqué en montagne. Le drone n'emporte que 16 kg et sept équipements attendent sur la dalle. Lesquels charger ? On écrit chaque chargement possible en 0 et en 1, puis on laisse ces solutions se croiser et muter pendant quelques générations.</p>
       <div class="cta">
-        <a class="btn p" href="#simulateur"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10.3-6.5a1 1 0 0 0 0-1.8L9.5 4.6A1 1 0 0 0 8 5.5z"/></svg>Lancer le simulateur</a>
+        <a class="btn p" href="#probleme">Commencer le cours →</a>
+        <a class="btn" href="#simulateur">Lancer le simulateur</a>
         <a class="btn" href="principe.html">Comprendre en 1 minute</a>
         <a class="btn" href="#defi">Relever le défi</a>
         <a class="btn" href="memo.html">Fiche mémo</a>
@@ -71,10 +72,10 @@
 <main class="wrap">
 
 <nav class="plan" aria-label="Les quatre parties du cours">
-  <a class="plan-c p1" href="#partie-1"><span class="plan-n">Partie 1</span><b>Comprendre</b><span>Le problème, la boucle, les choix de chaque phase.</span><small>3 sections · 15 min</small></a>
-  <a class="plan-c p2" href="#partie-2"><span class="plan-n">Partie 2</span><b>Voir l'algorithme tourner</b><span>Un cycle déroulé à la main, l'animation, le simulateur.</span><small>3 sections · 15 min</small></a>
-  <a class="plan-c p3" href="#partie-3"><span class="plan-n">Partie 3</span><b>S'entraîner</b><span>Défi, deux exercices corrigés, pièges et quiz.</span><small>5 sections · 40 min</small></a>
-  <a class="plan-c p4" href="#partie-4"><span class="plan-n">Partie 4</span><b>Conclure</b><span>Qui gagne, et où lire la suite.</span><small>2 sections · 5 min</small></a>
+  <a class="plan-c p1" href="#partie-1"><span class="plan-n">Partie 1</span><b>Comprendre</b><span>Le problème, la boucle, les choix de chaque phase.</span><small>3 pages courtes · 15 min</small></a>
+  <a class="plan-c p2" href="#partie-2"><span class="plan-n">Partie 2</span><b>Voir l'algorithme tourner</b><span>Un cycle déroulé à la main, l'animation, le simulateur.</span><small>3 pages courtes · 15 min</small></a>
+  <a class="plan-c p3" href="#partie-3"><span class="plan-n">Partie 3</span><b>S'entraîner</b><span>Défi, deux exercices corrigés, pièges et quiz.</span><small>5 pages courtes · 40 min</small></a>
+  <a class="plan-c p4" href="#partie-4"><span class="plan-n">Partie 4</span><b>Conclure</b><span>Qui gagne, et où lire la suite.</span><small>2 pages courtes · 5 min</small></a>
 </nav>
 
 <div class="bloc p1">
@@ -404,7 +405,7 @@ RENVOYER le meilleur chromosome rencontré</pre>
 <footer class="pied">
   <div class="wrap">
     <p>Site statique, sans dépendance. Fil rouge et exercice originaux, recalculés à chaque mise à jour par <code>verification/verifier.py</code>.</p>
-    <nav aria-label="Pied de page"><a href="#haut">Haut de page</a><a href="qr.html">QR code</a><a href="labo.html">Labo</a><a href="memo.html">Fiche mémo</a><a href="https://github.com/SiLaX49/algo-genetique-sac-a-dos">Code source</a></nav>
+    <nav aria-label="Pied de page"><a href="#accueil">Accueil</a><a href="qr.html">QR code</a><a href="labo.html">Labo</a><a href="memo.html">Fiche mémo</a><a href="https://github.com/SiLaX49/algo-genetique-sac-a-dos">Code source</a></nav>
   </div>
 </footer>
 <script src="js/ag.js"></script>
@@ -414,5 +415,6 @@ RENVOYER le meilleur chromosome rencontré</pre>
 <script src="js/defi.js"></script>
 <script src="js/pieges.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/pages.js"></script>
 </body>
 </html>
