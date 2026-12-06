@@ -110,3 +110,12 @@
 **À valider par le groupe ou le prof** : toujours ouverts (choix N = 6 et pm = 0,10, outil en ligne exact, références citées de mémoire, noms du groupe, fiche IA, style du Word). Le prochain passage (03/12) est le dernier avant le dépôt Moodle du 08/12 : ces points doivent être tranchés d'ici là.
 
 **Pour la suite** : 03/12 (semaine 49, impaire), relecture finale du Word avant dépôt. Du 08 au 11/12, fiche d'animation orale.
+
+## 06/12/2026 : ajout manuel (hors tâche planifiée)
+
+**Site**
+- Page du cours découpée en quatre parties : Comprendre (problème, principe, phases), Voir l'algorithme tourner (cycle à la main, animation, simulateur), S'entraîner (défi, deux exercices, trouve l'erreur, quiz), Conclure (bilan, références). Plan en cartes sous l'accueil, bandeau de couleur par partie, sommaire groupé par partie, sections numérotées 1.1 à 4.2. Le bilan passe en partie 4.
+- Nouvel exercice 2 « La valise low cost » (`#valise`) : C = 10 kg, 6 objets, N = 4, variante pénalité (fitness 0 si trop lourd), sans élitisme, tirages fournis. Correction : le meilleur passe de 23 à 28 grâce à une mutation sur l'enfant E2 ; 28 est l'optimum (64 valises testées).
+- Nouvelle page `qr.html` : QR code (SVG en dur, aucune dépendance) vers https://silax49.github.io/algo-genetique-sac-a-dos/, imprimable. Lien « QR code » ajouté dans la barre de toutes les pages.
+
+**Vérification** : `test_site.js` OK, QR décodé avec OpenCV, aucun débordement à 390 px, calculs de la valise recalculés en Python.

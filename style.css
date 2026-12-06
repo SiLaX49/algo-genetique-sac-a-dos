@@ -479,6 +479,49 @@ footer.pied p{margin:0;max-width:56ch}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 
+
+/* ---------- Parties du cours (plan, bandeaux, couleur par partie) ---------- */
+.bloc{--pc:var(--accent);--pc-soft:var(--accent-soft)}
+.p2{--pc:var(--bleu);--pc-soft:var(--bleu-soft)}
+.p3{--pc:var(--vert);--pc-soft:var(--vert-soft)}
+.p4{--pc:var(--muted);--pc-soft:var(--surface-3)}
+.p1{--pc:var(--accent);--pc-soft:var(--accent-soft)}
+.plan{display:grid;gap:12px;margin:40px 0 8px}
+@media (min-width:640px){.plan{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:980px){.plan{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.plan-c{display:flex;flex-direction:column;gap:4px;padding:16px 18px 14px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--border);border-top:4px solid var(--pc);box-shadow:var(--shadow-sm);color:var(--text);text-decoration:none;transition:transform .15s,box-shadow .15s}
+.plan-c:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.plan-n{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--pc)}
+.plan-c b{font-size:1.08rem;line-height:1.25}
+.plan-c span:not(.plan-n){color:var(--muted);font-size:.9rem;line-height:1.45}
+.plan-c small{margin-top:auto;padding-top:8px;color:var(--faint);font-size:.78rem}
+.bloc{margin-top:72px}
+header.partie{position:relative;margin:0;padding:28px 24px 26px;border-radius:20px;background:var(--pc-soft);border:1px solid color-mix(in srgb,var(--pc) 25%,transparent);overflow:hidden;scroll-margin-top:110px}
+header.partie::after{content:"";position:absolute;right:-30px;top:-30px;width:160px;height:160px;border-radius:50%;background:var(--pc);opacity:.08}
+@media (min-width:720px){header.partie{padding:34px 36px 32px}}
+.partie-n{display:inline-block;font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--pc);margin-bottom:6px}
+header.partie h2{margin:0 0 6px;font-size:clamp(1.6rem,3.6vw,2.2rem);letter-spacing:-.02em;line-height:1.15}
+header.partie p{margin:0;color:var(--muted);max-width:62ch}
+.bloc > section:first-of-type{border-top:0;margin-top:0;padding-top:48px}
+.bloc .eyebrow{color:var(--pc)}
+.bloc .eyebrow::before{background:var(--pc-soft)}
+.bloc > section{border-left:0}
+nav.som .som-p{flex:none;align-self:center;font-size:.68rem;font-weight:750;text-transform:uppercase;letter-spacing:.08em;color:var(--pc);background:var(--pc-soft);padding:3px 9px;border-radius:6px;margin-left:10px}
+nav.som .som-p:first-child{margin-left:0}
+#valise details summary::before{content:"✓";display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--vert-soft);color:var(--vert)}
+#valise .chrom{margin:0 2px}
+
+/* ---------- Page QR code ---------- */
+.qr-page{min-height:calc(100vh - 140px);display:grid;place-items:center;padding:40px 16px}
+.qr-carte{max-width:520px;width:100%;text-align:center;background:var(--surface);border:1px solid var(--border);border-radius:24px;box-shadow:var(--shadow-lg);padding:32px 24px}
+.qr-carte h1{margin:0 0 6px;font-size:clamp(1.5rem,4vw,2rem);letter-spacing:-.02em}
+.qr-carte .lead{margin:0 auto 22px;max-width:40ch}
+.qr-svg{display:block;width:min(100%,380px);height:auto;margin:0 auto;border-radius:14px;background:#fff;padding:10px}
+.qr-url{display:block;margin:20px 0 6px;font:600 .95rem var(--mono);word-break:break-all;color:var(--text)}
+.qr-carte .btns{justify-content:center}
+@media print{.qr-page{min-height:0}.qr-carte{box-shadow:none;border:0}.qr-carte .btns{display:none}.qr-svg{width:12cm}}
+@media print{.plan{display:none}header.partie{background:none;border:0;border-bottom:2px solid var(--pc);border-radius:0;page-break-before:always}header.partie::after{display:none}}
+
 /* ---------- Impression ---------- */
 @media print{
   .topbar,nav.som,.cta,footer.pied,#animation .btns,#quiz .btns button:not(.bon),#simulateur .btns,#simulateur .reg{display:none}
