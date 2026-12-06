@@ -24,7 +24,7 @@
   infos.forEach(o => {
     const fil = document.createElement("div");
     fil.className = "page-fil p" + o.n;
-    fil.innerHTML = '<a href="#partie-' + o.n + '">Partie ' + o.n + " · " + o.partie + "</a><span>Page " + (o.i + 1) + " sur " + total + "</span>" +
+    fil.innerHTML = '<a href="#partie-' + o.n + '">Partie ' + o.n + " : " + o.partie + "</a><span>Page " + (o.i + 1) + " sur " + total + "</span>" +
       '<div class="page-prog" aria-hidden="true"><i style="width:' + (100 * (o.i + 1) / total) + '%"></i></div>';
     o.s.prepend(fil);
     const prec = infos[o.i - 1], suiv = infos[o.i + 1];

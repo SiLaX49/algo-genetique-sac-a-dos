@@ -6,6 +6,7 @@ Support de cours alternatif du sujet 7 (programmation linéaire avancée, IRA4 E
 
 - `index.html`, `style.css`, `js/` : le cours, le simulateur du fil rouge (graine 1814), l'animation pas à pas d'un couple et le quiz (`js/interactif.js`), le défi (`js/defi.js`) et « Trouve l'erreur » (`js/pieges.js`). `js/ui.js` gère le thème clair / sombre, le sommaire actif et la carte d'accueil.
 - `index.html` s'ouvre sur un accueil, puis `js/pages.js` affiche une section par page (13 pages courtes, chacune avec sa barre de progression et ses boutons précédent / suivant, et sa propre adresse `index.html#id`). Les pages sont regroupées en quatre parties (Comprendre, Voir l'algorithme tourner, S'entraîner, Conclure) ; la partie 3 contient deux exercices corrigés : la mallette réseau (`js/site.js`) et la valise low cost (HTML statique, variante pénalité).
+- Identité visuelle « carnet de terrain » dans `style.css` : courbes de niveau (`images/topo.svg`), titres en Archivo, texte en Public Sans, bits en JetBrains Mono (`fonts/`, licence OFL). Bleu glacier pour agir, jaune balise pour signaler, rouge pour ce qui déborde.
 - `qr.html` : QR code à projeter ou imprimer, qui renvoie vers le site.
 - `principe.html`, `js/principe.js` : la boucle de l'algorithme animée en six étapes (population, évaluation, roulette, croisement, mutation, nouvelle génération) avec les chiffres du cycle 1 ; la lecture démarre à l'ouverture.
 - `memo.html` : fiche mémo imprimable sur une page A4.
