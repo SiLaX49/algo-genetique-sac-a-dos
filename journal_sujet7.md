@@ -119,3 +119,4 @@
 - Nouvelle page `qr.html` : QR code (SVG en dur, aucune dépendance) vers https://silax49.github.io/algo-genetique-sac-a-dos/, imprimable. Lien « QR code » ajouté dans la barre de toutes les pages.
 
 **Vérification** : `test_site.js` OK, QR décodé avec OpenCV, aucun débordement à 390 px, calculs de la valise recalculés en Python.
+- Plus de défilement d'un seul bloc : `js/pages.js` affiche l'accueil (hero et plan), puis une section par page, 13 pages en tout. Chaque page montre sa partie, « Page k sur 13 », une barre de progression et des boutons précédent / suivant. Les liens internes (`#simulateur`, `#defi`...) ouvrent la bonne page. Sans JavaScript ou à l'impression, tout reste affiché. `test_site.js` navigue maintenant page par page et vérifie les 13 pages.

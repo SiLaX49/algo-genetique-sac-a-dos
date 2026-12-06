@@ -522,6 +522,25 @@ nav.som .som-p:first-child{margin-left:0}
 @media print{.qr-page{min-height:0}.qr-carte{box-shadow:none;border:0}.qr-carte .btns{display:none}.qr-svg{width:12cm}}
 @media print{.plan{display:none}header.partie{background:none;border:0;border-bottom:2px solid var(--pc);border-radius:0;page-break-before:always}header.partie::after{display:none}}
 
+
+/* ---------- Navigation par pages (js/pages.js) : une section par page ---------- */
+.js main .bloc{display:none;margin-top:0}
+.js main .bloc.on{display:block}
+.js main .bloc > section{display:none;border-top:0;margin-top:0;padding-top:28px}
+.js main .bloc > section.on{display:block}
+.js main header.partie{display:none}
+.js[data-vue="page"] .hero,.js[data-vue="page"] .plan{display:none}
+.js[data-vue="page"] main.wrap{min-height:calc(100vh - 260px)}
+.page-fil{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;margin:0 0 26px;font-size:.82rem;font-weight:650;color:var(--muted)}
+.page-fil a{color:var(--pc);text-decoration:none;text-transform:uppercase;letter-spacing:.08em;font-size:.74rem;font-weight:750}
+.page-prog{flex-basis:100%;height:6px;border-radius:999px;background:var(--surface-3);overflow:hidden}
+.page-prog i{display:block;height:100%;border-radius:999px;background:var(--pc)}
+.page-nav{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:44px 0 0;padding-top:22px;border-top:1px solid var(--border)}
+.page-nav .btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;height:auto;padding:12px 16px;white-space:normal;text-align:left;line-height:1.3}
+.page-nav .btn.p{align-items:flex-end;text-align:right;grid-column:2}
+.page-nav .btn small{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;opacity:.75}
+@media print{.js main .bloc,.js main .bloc > section,.js main header.partie{display:block!important}.page-fil,.page-nav{display:none}}
+
 /* ---------- Impression ---------- */
 @media print{
   .topbar,nav.som,.cta,footer.pied,#animation .btns,#quiz .btns button:not(.bon),#simulateur .btns,#simulateur .reg{display:none}
