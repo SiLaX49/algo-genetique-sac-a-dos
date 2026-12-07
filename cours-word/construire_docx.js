@@ -11,9 +11,14 @@ const FONT = "Calibri", MONO = "Consolas", W = 9638;
 const v = (x, n) => x.toFixed(n).replace(".", ",");
 const b = g => g.join("");
 const t = (s, o = {}) => new TextRun({ text: s, font: FONT, ...o });
-function runs(s) { // **gras**, `mono`
-  return s.split(/(\*\*[^*]+\*\*|`[^`]+`)/).filter(Boolean).map(x => x.startsWith("**") ? t(x.slice(2, -2), { bold: true }) : x.startsWith("`") ? new TextRun({ text: x.slice(1, -1), font: MONO, size: 19 }) : t(x));
+function runs(s) { // **gras**, `mono`, _{indice}, ^{exposant}, ⟦a|b⟧ (fraction écrite a/b)
+  s = s.replace(/⟦([^|⟧]+)\|([^⟧]+)⟧/g, "$1/$2");
+  return s.split(/(\*\*[^*]+\*\*|`[^`]+`|_\{[^}]+\}|\^\{[^}]+\})/).filter(Boolean).map(x => x.startsWith("**") ? t(x.slice(2, -2), { bold: true }) : x.startsWith("`") ? new TextRun({ text: x.slice(1, -1), font: MONO, size: 19 })
+    : x.startsWith("_{") ? t(x.slice(2, -1), { subScript: true }) : x.startsWith("^{") ? t(x.slice(2, -1), { superScript: true }) : t(x));
 }
+// Liste « pas à pas » produite par js/calculs.js : items texte ou { t, sub }
+const L2 = s => new Paragraph({ children: runs(s), numbering: { reference: "puces", level: 1 }, spacing: { after: 10, line: 252 } });
+const pas = items => items.flatMap(x => typeof x === "string" ? [L(x)] : [...(x.t ? [L(x.t)] : []), ...(x.sub || []).map(L2)]);
 const P = (s, o = {}) => new Paragraph({ children: runs(s), spacing: { after: 90, line: 264 }, ...o });
 const L = s => new Paragraph({ children: runs(s), numbering: { reference: "puces", level: 0 }, spacing: { after: 30, line: 259 } });
 const H1 = s => new Paragraph({ text: s, heading: HeadingLevel.HEADING_1 });
@@ -97,15 +102,19 @@ const corps = [
   P(`Les tirages sont donnés à 3 décimales (générateur à graine fixe, graine ${F.cfg.graine}) : vous pouvez refaire chaque comparaison, et le simulateur du site rejoue les mêmes chiffres.`),
   H2("Étape 1 : population initiale, réparation, fitness, probabilités"),
   tabPop(F), esp(70),
-  P(`Exemple pour le #2 : D + E + F + G pèse 6 + 1 + 4 + 7 = 18 > 16. Parmi les objets présents, F a le plus petit rapport (1,50) : on le retire et il reste 14 kg, valeur 15 + 3 + 16 = 34. Somme : Σf = ${c0.roulette.somme}, moyenne ${v(G[0].moyenne, 2)}, meilleur ${G[0].best}. Calcul de P₁ : 21 / 146 = 14,4 %.`),
+  P("Le calcul ligne par ligne, pour le #2 puis pour la roulette :"),
+  ...pas([CALC.pasEval("**Individu #2**", G[0].pop[1].brut, G[0].pop[1].retires, F.pb.objets, F.pb.C)]),
+  ...pas(CALC.pasRoulette(G[0].pop.map(x => x.f)).slice(0, 3).concat(["… et ainsi de suite jusqu'à Q_{6} = 1. Moyenne : f̄ = " + CALC.moyenne(G[0].pop.map(x => x.f))])),
   H2("Étapes 2 et 3 : sélection et croisement"),
   tabCouples(F), esp(70),
-  P("Lecture du couple 1 : 0,508 tombe entre les cumuls 0,377 et 0,596, donc individu #3 ; 0,295 tombe entre 0,144 et 0,377, donc #2. Le tirage 0,824 ≥ 0,8 : pas de croisement. Pour le couple 2, le point vaut ⌊0,794 × 6⌋ + 1 = 5. La barre | marque la coupure."),
+  P("Le calcul ligne par ligne pour les couples 1 et 2 (la barre | marque la coupure) :"),
+  ...pas(c0.couples.slice(0, 2).map((k, i) => ({ t: "**Couple " + (i + 1) + "**", sub: [CALC.pasTirage(k.r1, c0.roulette.cumuls, k.i1, null, 3, "Parent 1 : "), CALC.pasTirage(k.r2, c0.roulette.cumuls, k.i2, null, 3, "Parent 2 : "), ...CALC.pasCroisement("", G[0].pop[k.i1].g, G[0].pop[k.i2].g, { rc: k.rc, rp: k.croise ? k.rp : null, d: 3 }).sub] }))),
   H2("Étape 4 : mutation, puis réparation"),
   tabMut(F), esp(70),
-  P("Seul l'enfant 1 mute : gène E (0,080) et gène G (0,044), en gras souligné. Il passe à A + D + G, soit 18 kg ; on retire G, de plus petit rapport parmi les objets présents, et il reste 11 kg, valeur 29. Le tirage 0,103 de l'enfant 5 ne mute pas, car 0,103 ≥ 0,10."),
+  P("Seul l'enfant 1 mute (gènes en gras souligné). Le tirage 0,103 de l'enfant 5 ne mute pas, car 0,103 ≥ 0,10. Le calcul ligne par ligne pour l'enfant 1 :"),
+  ...pas([CALC.pasMutation("**Enfant 1**", c0.enfants[0].avantMut, c0.enfants[0].tm, F.pb.objets, 0.1, 3, F.pb.C, c0.enfants[0].retires)]),
   H2("Étape 5 : élitisme et test de boucle"),
-  P(`Meilleur parent : ${G[0].best}. Meilleur enfant : ${G[1].best}. L'enfant est meilleur, donc pas de remplacement. Nouvelle population : ${c0.suivante.map(x => "`" + b(x.g) + "` (" + x.f + ")").join(", ")}. Le record passe à ${G[1].best}, stagnation = 0, t = 1 < 30 : on repart. La moyenne monte de ${v(G[0].moyenne, 2)} à ${v(G[1].moyenne, 2)}.`),
+  ...pas(CALC.pasElitisme(G[0].pop.map(x => x.f), c0.enfants.map(x => x.f)).concat(["Nouvelle population : " + c0.suivante.map(x => "`" + b(x.g) + "` (" + x.f + ")").join(", "), "Moyenne : " + v(G[0].moyenne, 2) + " → f̄ = " + CALC.moyenne(G[1].pop.map(x => x.f))], CALC.pasArret({ t: 0, s: 0, record: G[0].best, best: G[1].best, Gmax: 30, Smax: 10 }))),
   H1P("6. Résultat et comparaison"),
   tab(["Génération", ...G.slice(0, 9).map(g => g.t)], [["Meilleure f", ...G.slice(0, 9).map(g => g.best)], ["Moyenne", ...G.slice(0, 9).map(g => v(g.moyenne, 1))]], [20, 10, 10, 10, 10, 10, 10, 10, 10, 10]), esp(70),
   img("courbe_fil_rouge.png", 500, 189, "Évolution de la meilleure fitness et de la moyenne"),
@@ -161,22 +170,24 @@ const annexe = [
   tab(["Enfant", "Tirages de mutation (A à E)"], cx.enfants.map((x, i) => [i + 1, x.tm.map(r => v(r, 3)).join(" ; ")]), [15, 85]), esp(70),
   L("Q1. Réparez si nécessaire, calculez poids et fitness."), L("Q2. Calculez Pᵢ et les cumuls."), L("Q3. Identifiez les parents de chaque couple."), L("Q4. Réalisez les croisements."), L("Q5. Appliquez les mutations, puis réparez."), L("Q6. Appliquez l'élitisme et donnez la nouvelle population."), L("Q7. Comparez au glouton et à l'optimum, et dites s'il faut continuer."),
   H1P("Correction de l'exercice 1"),
+  P("Chaque ligne donne la formule, les nombres remplacés, puis le résultat. Notations : P = poids, f = fitness, ρ = v ÷ p (valeur par kilo), S = somme des fitness, Pᵢ = fᵢ / S, Qᵢ = cumul, k = point de coupure, u = tirage de mutation."),
   H2("Q1. Réparer et noter"),
-  tab(["#", "Tiré", "Poids", "Réparation", "Après", "Note"], Px.map((x, i) => [i + 1, b(x.brut), CALC.poids(x.brut, E.pb.objets), CALC.reparation(x.brut, x.retires, E.pb.objets, E.pb.C), b(x.g), CALC.valeur(x.g, E.pb.objets)]), [4, 9, 14, 45, 9, 14], [1, 4]), esp(60),
-  H2("Q2. Roulette"),
-  P("Total des notes : " + CALC.total(Px.map(x => x.f)) + "."),
-  tab(["#", "Note", "Pᵢ = f ÷ total", "Limite (cumul)"], Px.map((x, i) => [i + 1, x.f, CALC.part(x.f, cx.roulette.somme), CALC.limite(Px.map(y => y.f), i, cx.roulette.somme)]), [6, 10, 34, 50]), esp(60),
-  H2("Q3. Couples"),
-  tab(["Couple", "Parent 1", "Parent 2"], cx.couples.map((k, i) => [i + 1, CALC.choix(k.r1, cx.roulette.cumuls, k.i1, null, 3), CALC.choix(k.r2, cx.roulette.cumuls, k.i2, null, 3)]), [10, 45, 45]), esp(60),
-  H2("Q4. Croisement"),
-  tab(["Couple", "On croise ?", "Point de coupure", "Échange des morceaux"], cx.couples.map((k, i) => [i + 1, v(k.rc, 3) + (k.croise ? " < 0,80 : oui" : " ≥ 0,80 : non"), k.croise ? CALC.point(k.rp, E.pb.objets.length, 3) : "-", CALC.croisement(Px[k.i1].g, Px[k.i2].g, k.point)]), [8, 18, 30, 44]), esp(60),
+  ...pas(Px.map((x, i) => CALC.pasEval("**Individu #" + (i + 1) + "**", x.brut, x.retires, E.pb.objets, E.pb.C))),
+  H2("Q2. Calcul de Pᵢ et des probabilités cumulées"),
+  ...pas(CALC.pasRoulette(Px.map(x => x.f))),
+  H2("Q3. Choix des parents (premier cumul strictement supérieur au tirage)"),
+  ...pas(cx.couples.map((k, i) => ({ t: "**Couple " + (i + 1) + "**", sub: [CALC.pasTirage(k.r1, cx.roulette.cumuls, k.i1, null, 3, "Parent 1 : "), CALC.pasTirage(k.r2, cx.roulette.cumuls, k.i2, null, 3, "Parent 2 : ")] }))),
+  H2("Q4. Croisement (sur les chromosomes réparés)"),
+  ...pas(cx.couples.map((k, i) => CALC.pasCroisement("**Couple " + (i + 1) + "** : #" + (k.i1 + 1) + " × #" + (k.i2 + 1), Px[k.i1].g, Px[k.i2].g, { rc: k.rc, rp: k.croise ? k.rp : null, d: 3 }))),
   H2("Q5. Mutation, puis réparation"),
-  tab(["N°", "Tirages comparés à 0,10", "Après", "Poids", "Réparation", "Note"], cx.enfants.map((x, i) => [i + 1, CALC.mutation(x.avantMut, x.tm, E.pb.objets, 0.1, 3), mutRuns(x), CALC.poids(x.brut, E.pb.objets), CALC.reparation(x.brut, x.retires, E.pb.objets, E.pb.C), CALC.valeur(x.g, E.pb.objets)]), [6, 24, 9, 13, 36, 12], [2]), esp(60),
+  ...pas(cx.enfants.map((x, i) => CALC.pasMutation("**Enfant " + (i + 1) + "**", x.avantMut, x.tm, E.pb.objets, 0.1, 3, E.pb.C, x.retires))),
   H2("Q6. Élitisme et nouvelle population"),
-  P(`Meilleur parent = max(${Px.map(x => x.f).join(" ; ")}) = ${Px[el.parent].f} (#${el.parent + 1}). Meilleur enfant = max(${cx.enfants.map(x => x.f).join(" ; ")}) = ${Math.max(...cx.enfants.map(x => x.f))}. Comme ${Px[el.parent].f} > ${Math.max(...cx.enfants.map(x => x.f))}, le parent remplace le plus mauvais enfant, min(${cx.enfants.map(x => x.f).join(" ; ")}) = ${cx.enfants[el.remplace].f} (enfant ${el.remplace + 1}). Nouvelle population : ${cx.suivante.map(x => "`" + b(x.g) + "` (" + x.f + ")").join(", ")}.`),
-  P(`Moyenne avant : ${CALC.moyenne(Px.map(x => x.f))}. Moyenne après : ${CALC.moyenne(cx.suivante.map(x => x.f))}.`),
-  H2("Q7. Comparaison"),
-  P(`Glouton : ${noms(E.glouton.g, E.pb)}, ${CALC.poids(E.glouton.g, E.pb.objets)}, valeur ${CALC.valeur(E.glouton.g, E.pb.objets)}. Optimum, en énumérant les 2⁵ = 32 cas : ${noms(E.exact.g, E.pb)}, ${CALC.poids(E.exact.g, E.pb.objets)}, valeur ${CALC.valeur(E.exact.g, E.pb.objets)}. Après ce cycle, le meilleur vaut ${E.run.meilleur.f} : mieux que le glouton, mais pas l'optimum. Le record n'a pas été battu, donc stagnation = 0 + 1 = 1 ; t = 0 + 1 = 1. Test : 1 < 30 et 1 < 10, on continue.`),
+  ...pas(CALC.pasElitisme(Px.map(x => x.f), cx.enfants.map(x => x.f)).concat(["Nouvelle population : " + cx.suivante.map(x => "`" + b(x.g) + "` (" + x.f + ")").join(", "), "Moyenne avant : f̄ = " + CALC.moyenne(Px.map(x => x.f)), "Moyenne après : f̄ = " + CALC.moyenne(cx.suivante.map(x => x.f))])),
+  H2("Q7. Comparaison et test de boucle"),
+  ...pas([{ t: "**Glouton**", sub: CALC.pasGlouton(E.pb.objets, E.pb.C) },
+    { t: "**Optimum**", sub: ["On énumère les 2^{5} = 32 chargements possibles", `Meilleur : \`${b(E.exact.g)}\` (${noms(E.exact.g, E.pb)}), P = ${CALC.poids(E.exact.g, E.pb.objets)}, f = ${CALC.valeur(E.exact.g, E.pb.objets)}`] },
+    { t: "**Algorithme génétique après 1 cycle**", sub: [`Meilleur : ${E.run.meilleur.f} : mieux que le glouton (${E.glouton.f}), mais pas encore l'optimum (${E.exact.f})`] },
+    { t: "**Test de boucle**", sub: CALC.pasArret({ t: 0, s: 0, record: Math.max(...Px.map(x => x.f)), best: Math.max(...cx.suivante.map(x => x.f)), Gmax: 30, Smax: 10 }) }]),
 ];
 
 // ---------- Exercice 2 : la valise low cost (variante pénalité, sans élitisme) ----------
@@ -202,21 +213,22 @@ const exo2 = [
   P("**Population :** " + VAL.pop.map((x, i) => `I${i + 1} \`${x.g}\``).join(", ") + ". **Tirages :** roulette " + VAL.tir.map(r => v(r, 2)).join(" ; ") + " (parents 1 et 2 = couple 1) ; pc : 0,35 et 0,62 ; coupure après le gène 3 (couple 1) et après le gène 2 (couple 2) ; mutation de l'enfant 2 : " + VAL.tm.map(r => v(r, 2)).join(" ; ") + " ; aucun tirage sous 0,10 pour les autres enfants."),
   L("Q1. Que signifie `100101` ? Calculez poids, utilité et fitness de I1 à I4."), L("Q2. Calculez Pᵢ et les cumuls, puis formez les couples."), L("Q3. Croisez et évaluez les enfants, puis appliquez la mutation."), L("Q4. Comparez le meilleur avant et après. Combien de valises faudrait-il tester en force brute ?"),
   H2("Correction de l'exercice 2"),
-  P(`Q1. \`100101\` : les gènes 1, 4 et 6 sont à 1, donc ${nomsVA("100101")}. Poids et utilité = sommes des objets à 1 ; au-delà de ${VA.C} kg, la fitness vaut 0 (pénalité).`),
-  tab(["Individu", "Chromosome", "Poids", "Utilité", "Fitness"], VAL.pop.map((x, i) => [`I${i + 1}`, x.g, CALC.poids(x.g, VA.objets), CALC.valeur(x.g, VA.objets), x.p > VA.C ? `${x.p} > ${VA.C} : 0 (pénalité)` : `${x.p} ≤ ${VA.C} : ${x.f}`]), [10, 14, 26, 26, 24], [1]), esp(60),
-  P(`Q2. Total des fitness : ${CALC.total(VAL.pop.map(x => x.f))}.`),
-  tab(["Individu", "Pᵢ = f ÷ total", "Limite (cumul)"], VAL.pop.map((x, i) => [`I${i + 1}`, CALC.part(x.f, VAL.S), CALC.limite(VAL.pop.map(y => y.f), i, VAL.S)]), [14, 36, 50]), esp(60),
-  P(`I3 a une case de taille 0 : il ne peut jamais être tiré. ` + VAL.tir.map((r, j) => CALC.choix(r, VAL.cum, VAL.par[j], i => "I" + (i + 1), 2)).join(" ; ") + `. Couple 1 = I${VAL.par[0] + 1} × I${VAL.par[1] + 1}, couple 2 = I${VAL.par[2] + 1} × I${VAL.par[3] + 1}.`),
-  P(`Q3. 0,35 < 0,80 et 0,62 < 0,80 : les deux couples croisent. Couple 1 : ${CALC.croisement(VAL.pop[VAL.par[0]].g, VAL.pop[VAL.par[1]].g, 3)}. Couple 2 : ${CALC.croisement(VAL.pop[VAL.par[2]].g, VAL.pop[VAL.par[3]].g, 2)}.`),
-  tab(["Enfant", "Chromosome", "Poids", "Utilité", "Fitness"], VAL.enf.map((e, i) => [`E${i + 1}`, coupe(e.g.split(""), e.q), CALC.poids(e.g, VA.objets), CALC.valeur(e.g, VA.objets), e.f]), [10, 18, 28, 28, 16], [1]), esp(60),
-  P(`Aucun enfant ne bat I1 (${VAL.pop[0].f}). Mutation de E2, gène par gène : ${CALC.mutation(VAL.avant.g, VAL.tm, VA.objets.map(o => ({ id: "gène " + o.id + " :" })), 0.1, 2)}. \`${VAL.avant.g}\` devient \`${VAL.mute.g}\`, soit ${nomsVA(VAL.mute.g)} : ${CALC.poids(VAL.mute.g, VA.objets)} ≤ ${VA.C}, utilité ${CALC.valeur(VAL.mute.g, VA.objets)}, fitness **${VAL.mute.f}**.`),
+  P(`Q1. \`100101\` : les gènes 1, 4 et 6 sont à 1, donc ${nomsVA("100101")}. Variante pénalité : au-delà de ${VA.C} kg, la fitness vaut 0 ; sinon f = V, la somme des utilités.`),
+  ...pas(VAL.pop.map((x, i) => CALC.pasEval(`**I${i + 1}** : \`${x.g}\` → ${nomsVA(x.g)}`, x.g, [], VA.objets, VA.C, { penalite: true }))),
+  P("Q2. Roulette, puis choix des parents."),
+  ...pas(CALC.pasRoulette(VAL.pop.map(x => x.f), i => "I" + (i + 1))),
+  ...pas([0, 1].map(k => ({ t: "**Couple " + (k + 1) + "**", sub: [0, 1].map(j => CALC.pasTirage(VAL.tir[2 * k + j], VAL.cum, VAL.par[2 * k + j], i => "I" + (i + 1), 2, "Parent " + (j + 1) + " : ")) }))),
+  P("Q3. Croisement (points de coupure donnés), évaluation des enfants, puis mutation de E2."),
+  ...pas([0, 1].map(k => CALC.pasCroisement(`**Couple ${k + 1}** : I${VAL.par[2 * k] + 1} × I${VAL.par[2 * k + 1] + 1}`, VAL.pop[VAL.par[2 * k]].g, VAL.pop[VAL.par[2 * k + 1]].g, { rc: [0.35, 0.62][k], k: [3, 2][k], d: 2 }))),
+  ...pas(VAL.enf.map((e, i) => CALC.pasEval(`**E${i + 1}** : \`${e.g}\``, e.g, [], VA.objets, VA.C, { penalite: true }))),
+  ...pas([CALC.pasMutation("**E2**", VAL.avant.g, VAL.tm, VA.objets, 0.1, 2, VA.C, [], { penalite: true, genes: true })]),
   P(`Q4. Meilleur avant = max(${VAL.pop.map(x => x.f).join(" ; ")}) = ${Math.max(...VAL.pop.map(x => x.f))}. Meilleur après = max(${VAL.enf.map((e, i) => (i === 1 ? VAL.mute.f : e.f)).join(" ; ")}) = ${VAL.mute.f}. La force brute teste 2⁶ = 64 valises et confirme l'optimum ${VAL.opt.f} (\`${VAL.opt.g}\`). Ici, c'est une seule mutation, et non le croisement, qui trouve la meilleure solution. Avec la réparation du cours, I3 aurait perdu les livres (plus petit rapport : 3 ÷ 3 = 1) et serait resté dans la roulette avec 20 points.`),
 ];
 const tete = (lvl, size, before, after, color) => ({ run: { font: FONT, size, bold: true, color }, paragraph: { spacing: { before, after }, keepNext: true, outlineLevel: lvl } });
 const doc = new Document({
   creator: "Noa Morisseau", title: "Algorithme génétique sur le sac à dos binaire", language: { value: "fr-FR" },
   styles: { default: { document: { run: { font: FONT, size: 21, language: { value: "fr-FR" } } }, title: { run: { font: FONT, size: 36, bold: true, color: "B4431F" }, paragraph: { spacing: { before: 0, after: 80 } } }, heading1: tete(0, 26, 170, 70, "B4431F"), heading2: tete(1, 22, 110, 40, "25619E") } },
-  numbering: { config: [{ reference: "puces", levels: [{ level: 0, format: LevelFormat.BULLET, text: "•", alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 300, hanging: 200 } } } }] }] },
+  numbering: { config: [{ reference: "puces", levels: [{ level: 0, format: LevelFormat.BULLET, text: "•", alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 300, hanging: 200 } } } }, { level: 1, format: LevelFormat.BULLET, text: "◦", alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 680, hanging: 200 } } } }] }] },
   sections: [{ properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1000, bottom: 900, left: 1134, right: 1134 } } },
     footers: { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [t("Sujet 7, algorithme génétique, page ", { size: 16, color: "5A606A" }), new TextRun({ children: [PageNumber.CURRENT], font: FONT, size: 16, color: "5A606A" })] })] }) },
     children: [...corps, ...annexe, ...exo2] }]

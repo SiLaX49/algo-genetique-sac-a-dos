@@ -63,23 +63,27 @@
   $("lExoTir").innerHTML = cx.couples.map((k, i) => "<li>Couple " + (i + 1) + " : parents " + virg(k.r1, 3) + " et " + virg(k.r2, 3) + " ; croisement " + virg(k.rc, 3) + (k.croise ? " ; point " + virg(k.rp, 3) + " (point = ⌊r × 4⌋ + 1)" : "") + "</li>").join("") +
     cx.enfants.map((x, i) => "<li>Mutation enfant " + (i + 1) + " : " + x.tm.map(r => virg(r, 3)).join(" ; ") + "</li>").join("");
   const el = cx.elitisme, gx = AG.glouton(EX), ox = AG.exact(EX);
-  const OX = EX.objets, fX = Px.map(x => x.f), fEx = cx.enfants.map(x => x.f), mx = Math.max(...fEx);
+  const OX = EX.objets, fX = Px.map(x => x.f), fEx = cx.enfants.map(x => x.f);
+  const H = CALC.versHTML, cumX = cx.roulette.cumuls, fS = cx.suivante.map(x => x.f);
   $("exoCorr").innerHTML =
-    "<h4>Q1. Réparer et noter</h4>" +
-    table(["#", "Tiré", "Poids", "Réparation", "Après", "Note"], Px.map((x, i) => [i + 1, chrom(x.brut), CALC.poids(x.brut, OX), CALC.reparation(x.brut, x.retires, OX, EX.C), chrom(x.g), "<b>" + CALC.valeur(x.g, OX) + "</b>"])) +
-    "<h4>Q2. Roulette</h4><p>Total des notes : " + CALC.total(fX) + ".</p>" +
-    table(["#", "Note", "Taille de la case P<sub>i</sub> = f ÷ total", "Limite (cumul)"], Px.map((x, i) => [i + 1, x.f, CALC.part(x.f, cx.roulette.somme), CALC.limite(fX, i, cx.roulette.somme)])) +
-    "<h4>Q3. Couples</h4>" +
-    table(["Couple", "Parent 1", "Parent 2"], cx.couples.map((k, i) => [i + 1, CALC.choix(k.r1, cx.roulette.cumuls, k.i1, null, 3), CALC.choix(k.r2, cx.roulette.cumuls, k.i2, null, 3)])) +
-    "<h4>Q4. Croisement</h4>" +
-    table(["Couple", "On croise ?", "Point de coupure", "Échange des morceaux"], cx.couples.map((k, i) => [i + 1, virg(k.rc, 3) + (k.croise ? " &lt; 0,80 : oui" : " ≥ 0,80 : non"), k.croise ? CALC.point(k.rp, EX.objets.length, 3) : "-", CALC.croisement(Px[k.i1].g, Px[k.i2].g, k.point)])) +
-    "<h4>Q5. Mutation, puis réparation</h4>" +
-    table(["Enfant", "Avant", "Tirages comparés à 0,10", "Après", "Poids", "Réparation", "Note"], cx.enfants.map((x, i) => [i + 1, chrom(x.avantMut), CALC.mutation(x.avantMut, x.tm, OX, 0.1, 3), chrom(x.brut, { m: x.muts }), CALC.poids(x.brut, OX), CALC.reparation(x.brut, x.retires, OX, EX.C), "<b>" + CALC.valeur(x.g, OX) + "</b>"])) +
-    "<h4>Q6. Élitisme et nouvelle population</h4><p>Meilleur parent = max(" + fX.join(" ; ") + ") = " + Px[el.parent].f + " (#" + (el.parent + 1) + "). Meilleur enfant = max(" + fEx.join(" ; ") + ") = " + mx + ". Comme " + Px[el.parent].f + " &gt; " + mx +
-    ", le parent remplace le plus mauvais enfant, min(" + fEx.join(" ; ") + ") = " + cx.enfants[el.remplace].f + " (enfant " + (el.remplace + 1) + ").</p>" +
-    "<p>Nouvelle population : " + cx.suivante.map(x => chrom(x.g) + " (" + x.f + ")").join(" ; ") + ".</p><p>Moyenne avant : " + CALC.moyenne(fX) + ". Moyenne après : " + CALC.moyenne(cx.suivante.map(x => x.f)) + ".</p>" +
-    "<h4>Q7. Comparaison</h4><p>Glouton : " + nomsSac(gx.g, EX) + ", " + CALC.poids(gx.g, OX) + ", " + CALC.valeur(gx.g, OX) + " points. Optimum (2<sup>5</sup> = 32 cas énumérés) : " + nomsSac(ox.g, EX) + ", " + CALC.poids(ox.g, OX) + ", " + CALC.valeur(ox.g, OX) + " points. " +
-    "Après ce cycle, le meilleur vaut " + rx.meilleur.f + " : mieux que le glouton, pas encore l'optimum. Pas de nouveau record (stagnation = 1), t = 1 &lt; 30 : il faudrait continuer.</p>";
+    "<h4>Q1. Réparer et noter</h4><p class=\"note\">Pour chaque individu : poids P = somme des poids des objets à 1 ; si P &gt; 10, on retire l'objet de plus petit rapport ρ = v ÷ p, et on recommence ; puis f = somme des valeurs des objets qui restent.</p>" +
+    H(Px.map((x, i) => CALC.pasEval("**Individu #" + (i + 1) + "**", x.brut, x.retires, OX, EX.C))) +
+    "<h4>Q2. Calcul de P<sub>i</sub> et des probabilités cumulées</h4><p class=\"note\">P<sub>i</sub> = f<sub>i</sub> ÷ S (taille de la case de l'individu i) ; Q<sub>i</sub> = Q<sub>i−1</sub> + P<sub>i</sub> (fin de sa case).</p>" +
+    H(CALC.pasRoulette(fX)) +
+    "<h4>Q3. Choix des parents</h4><p class=\"note\">Le parent est le premier individu dont le cumul est strictement plus grand que le tirage r : Q<sub>i−1</sub> ≤ r &lt; Q<sub>i</sub>.</p>" +
+    H(cx.couples.map((k, i) => ({ t: "**Couple " + (i + 1) + "**", sub: [CALC.pasTirage(k.r1, cumX, k.i1, null, 3, "Parent 1 : "), CALC.pasTirage(k.r2, cumX, k.i2, null, 3, "Parent 2 : ")] }))) +
+    "<h4>Q4. Croisement</h4><p class=\"note\">On croise si r<sub>c</sub> &lt; p<sub>c</sub> = 0,8. Point de coupure k = ⌊r × (n − 1)⌋ + 1 avec n = 5 gènes, donc ⌊r × 4⌋ + 1. On croise les chromosomes <b>réparés</b>.</p>" +
+    H(cx.couples.map((k, i) => CALC.pasCroisement("**Couple " + (i + 1) + "** : #" + (k.i1 + 1) + " × #" + (k.i2 + 1), Px[k.i1].g, Px[k.i2].g, { rc: k.rc, rp: k.croise ? k.rp : null, d: 3 }))) +
+    "<h4>Q5. Mutation, puis réparation</h4><p class=\"note\">Un gène bascule (0 ↔ 1) si son tirage u est plus petit que p<sub>m</sub> = 0,10. Après la mutation, on refait poids, réparation et fitness.</p>" +
+    H(cx.enfants.map((x, i) => CALC.pasMutation("**Enfant " + (i + 1) + "**", x.avantMut, x.tm, OX, 0.1, 3, EX.C, x.retires))) +
+    "<h4>Q6. Élitisme et nouvelle population</h4>" +
+    H(CALC.pasElitisme(fX, fEx).concat(["Nouvelle population : " + cx.suivante.map((x, i) => "#" + (i + 1) + " `" + x.g.join("") + "` (f = " + x.f + ")").join(" ; "),
+      "Moyenne avant : f̄ = " + CALC.moyenne(fX), "Moyenne après : f̄ = " + CALC.moyenne(fS)])) +
+    "<h4>Q7. Comparaison et test de boucle</h4>" +
+    H([{ t: "**Glouton**", sub: CALC.pasGlouton(OX, EX.C) },
+      { t: "**Optimum**", sub: ["On teste les 2^{5} = 2 × 2 × 2 × 2 × 2 = 32 chargements possibles", "Meilleur : `" + ox.g.join("") + "` (" + nomsSac(ox.g, EX) + "), P = " + CALC.poids(ox.g, OX) + ", f = " + CALC.valeur(ox.g, OX)] },
+      { t: "**Algorithme génétique après 1 cycle**", sub: ["Meilleur : max(" + fS.join(" ; ") + ") = " + Math.max(...fS) + " : " + (Math.max(...fS) > gx.f ? "mieux que" : Math.max(...fS) === gx.f ? "autant que" : "moins bien que") + " le glouton (" + gx.f + "), " + (Math.max(...fS) === ox.f ? "c'est l'optimum" : "pas encore l'optimum (" + ox.f + ")")] },
+      { t: "**Test de boucle**", sub: CALC.pasArret({ t: 0, s: 0, record: Math.max(...fX), best: Math.max(...fS), Gmax: 30, Smax: 10 }) }]);
 
   // ---------- Simulateur ----------
   const champs = { N: "sN", pc: "sPc", pm: "sPm", Gmax: "sG", Smax: "sS", graine: "sGr" };

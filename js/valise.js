@@ -27,25 +27,28 @@
   let opt = "000000"; for (let m = 0; m < 64; m++) { const g = m.toString(2).padStart(6, "0"); if (fit(g) > fit(opt)) opt = g; }
   const I = i => "I" + (i + 1);
 
+  const H = CALC.versHTML, PEN = { penalite: true };
   $("valCorr").innerHTML =
     "<p><b>(1)</b> Les gènes à 1 sont les gènes 1, 4 et 6 : on prend " + noms("100101") + ".</p>" +
-    "<p><b>(2) Évaluation.</b> Poids et utilité = sommes des objets à 1. Variante : une valise de plus de " + C + " kg n'est pas réparée, sa fitness vaut 0.</p>" +
-    table(["Individu", "Chromosome", "Poids", "Utilité", "Fitness"], pop.map((g, i) => [I(i), chrom(g), CALC.poids(g, O), CALC.valeur(g, O), fitTxt(g)])) +
-    "<p>I3 a une bonne utilité (" + ut(pop[2]) + "), mais il pèse " + kg(pop[2]) + " kg : sa fitness tombe à 0.</p>" +
-    "<p><b>(3) Roulette.</b> Total des fitness : " + CALC.total(F) + ".</p>" +
-    table(["Individu", "Fitness", "P<sub>i</sub> = f ÷ total", "Limite (cumul)"], F.map((f, i) => [I(i), f, CALC.part(f, S), CALC.limite(F, i, S)])) +
-    "<p>I3 a une case de taille 0 (sa limite est la même que celle de I2) : il ne peut jamais être tiré.</p>" +
-    table(["Tirage", "Dans quelle case ?", "Couple"], tirRoue.map((r, j) => [CALC.nb(r), CALC.choix(r, cum, par[j], I, 2), "couple " + (j < 2 ? 1 : 2)])) +
-    "<p>Couple 1 = " + I(par[0]) + " × " + I(par[1]) + ", couple 2 = " + I(par[2]) + " × " + I(par[3]) + ".</p>" +
-    "<p><b>(4) Croisement.</b> " + tirPc.map((r, k) => CALC.nb(r) + " &lt; 0,80 : le couple " + (k + 1) + " croise").join(" ; ") + ". Les points de coupure sont donnés.</p>" +
-    table(["Couple", "Échange des morceaux", "Enfants : poids, utilité, fitness"], couples.map(([a, b], k) => [k + 1, CALC.croisement(pop[a], pop[b], coupes[k]),
-      enf.slice(2 * k, 2 * k + 2).map((e, j) => "E" + (2 * k + j + 1) + " " + chrom(e.g, { cut: e.q }) + " : " + CALC.poids(e.g, O) + " ; " + CALC.valeur(e.g, O) + " ; " + fitTxt(e.g)).join("<br>")])) +
+    "<p><b>(2) Évaluation.</b> Variante : une valise de plus de " + C + " kg n'est pas réparée, sa fitness vaut 0 (pénalité drastique). Sinon, f = V = somme des utilités.</p>" +
+    H(pop.map((g, i) => CALC.pasEval("**" + I(i) + "** : `" + g + "` → " + noms(g), g, [], O, C, PEN))) +
+    "<p><b>(3) Roulette.</b> P<sub>i</sub> = f<sub>i</sub> ÷ S et Q<sub>i</sub> = Q<sub>i−1</sub> + P<sub>i</sub>.</p>" +
+    H(CALC.pasRoulette(F, I)) +
+    "<p>Choix des parents : premier individu dont le cumul est strictement plus grand que r.</p>" +
+    H(couples.map((_, k) => ({ t: "**Couple " + (k + 1) + "**", sub: [0, 1].map(j => CALC.pasTirage(tirRoue[2 * k + j], cum, par[2 * k + j], I, 2, "Parent " + (j + 1) + " : ")) }))) +
+    "<p><b>(4) Croisement.</b> Les points de coupure sont donnés.</p>" +
+    H(couples.map(([a, b], k) => CALC.pasCroisement("**Couple " + (k + 1) + "** : " + I(a) + " × " + I(b), pop[a], pop[b], { rc: tirPc[k], k: coupes[k], d: 2 }))) +
+    "<p>Évaluation des enfants (même règle de pénalité) :</p>" +
+    H(enf.map((e, j) => CALC.pasEval("**E" + (j + 1) + "** : `" + e.g + "` → " + noms(e.g), e.g, [], O, C, PEN))) +
     "<p>Aucun enfant ne bat I1 (" + F[0] + ") : le croisement seul ne suffit pas ici.</p>" +
-    "<p><b>(5) Mutation de E2</b>, gène par gène : " + CALC.mutation(avant, tmE2, O.map(o => ({ id: "gène " + o.id + " :" })), 0.1, 2) + ". " + chrom(avant) + " devient " + chrom(apres, { m: mut }) +
-    ", soit " + noms(apres) + " : " + CALC.poids(apres, O) + " ≤ " + C + ", utilité " + CALC.valeur(apres, O) + ", fitness <b>" + fit(apres) + "</b>.</p>" +
-    "<p><b>(6) Bilan.</b> Meilleur avant = max(" + F.join(" ; ") + ") = " + Math.max(...F) + ". Meilleur après = max(" + enf.map((e, j) => (j === 1 ? fit(apres) : fit(e.g))).join(" ; ") + ") = " + fit(apres) + ". En force brute, il y a 2<sup>6</sup> = 2 × 2 × 2 × 2 × 2 × 2 = 64 valises ; en les testant toutes, le maximum est " + fit(opt) + " (" + chrom(opt) +
-    ") : " + fit(apres) + " est bien l'optimum. C'est une mutation, pas le croisement, qui l'a trouvé : un seul gène a transformé un enfant moyen (" + fit(avant) + ") en meilleure solution.</p>" +
-    "<p class=\"note\">À comparer avec l'exercice 1 : avec réparation, I3 aurait perdu les livres (plus petit rapport : 3 ÷ 3 = 1) pour devenir 110100, " + kg("110100") + " kg et " + ut("110100") + " points, et serait resté dans la roulette.</p>";
+    "<p><b>(5) Mutation de E2</b>, gène par gène :</p>" +
+    H([CALC.pasMutation("**E2**", avant, tmE2, O, 0.1, 2, C, [], { penalite: true, genes: true })]) +
+    "<p><b>(6) Bilan.</b></p>" +
+    H(["Meilleur avant : max(" + F.join(" ; ") + ") = " + Math.max(...F),
+      "Meilleur après : max(" + enf.map((e, j) => (j === 1 ? fit(apres) : fit(e.g))).join(" ; ") + ") = **" + fit(apres) + "**",
+      "Force brute : 2^{6} = 2 × 2 × 2 × 2 × 2 × 2 = 64 valises ; en les testant toutes, le maximum est " + fit(opt) + " (`" + opt + "`) : " + fit(apres) + " est bien l'optimum",
+      "C'est une mutation, pas le croisement, qui l'a trouvé : un seul gène a transformé un enfant moyen (" + fit(avant) + ") en meilleure solution"]) +
+    "<p class=\"note\">À comparer avec l'exercice 1 : avec réparation, I3 aurait perdu les livres (plus petit rapport : ρ = 3 ÷ 3 = 1) pour devenir 110100, " + kg("110100") + " kg et " + ut("110100") + " points, et serait resté dans la roulette.</p>";
 
   window.__VALISE = { F, par, enfants: enf.map(e => e.g), apres, fApres: fit(apres), opt: fit(opt) };
 })();
