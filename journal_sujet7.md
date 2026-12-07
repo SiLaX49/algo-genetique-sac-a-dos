@@ -223,3 +223,10 @@ La PR #9 (semaine 49) était en conflit avec `main` après les PR #10 à #13. `m
 ## 07/12/2026 : barre du haut identique sur toutes les pages
 
 Signalé par le groupe : la page « Principe » n'apparaissait qu'en passant par la fiche mémo. La barre du cours avait été simplifiée (sans Principe ni QR code) mais pas celles des autres pages. Les 6 pages ont maintenant la même barre : Cours, Principe, Entraînement, Fiche mémo, Labo, QR code. Sur tablette, Labo et QR code se replient ; sur téléphone, il reste Principe et Entraînement (le logo ramène au cours, le pied de page garde tous les liens). Aucun débordement de 320 à 1300 px sur les 6 pages ; `test_site.js` vérifie la barre sur chaque page.
+
+## 07/12/2026 : logigramme qui accompagne le parcours (demande du groupe)
+
+Trois propositions dessinées (A logigramme complet en colonne, B boucle en cercle, C bandeau « ligne de métro ») ; le groupe a choisi la A.
+- `js/logigramme.js` : le logigramme complet (début, 6 étapes, losange « t < 30 et stagnation < 10 ? » avec oui / non, flèche « tour suivant », fin). Sur ordinateur, il reste fixé dans une colonne à gauche pendant toute la lecture du parcours ; sur téléphone, il est replié en haut de chaque page (« Voir le logigramme »).
+- La case de la page en cours est en jaune, les cases déjà vues en vert, une phrase dit où on en est ; chaque case est un lien vers sa page. Page 9 (simulateur) : le losange ; page 10 (résultat) : la fin. Caché sur les pages d'exercices.
+- `test_site.js` : bonne case en jaune sur chacune des 10 pages, logigramme caché sur les exercices, clic vers la page Croiser. Aucun débordement à 390 et 1280 px.

@@ -160,6 +160,22 @@ const R = require("./resultats.json");
     check(await mob.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 0, "entraînement : pas de débordement mobile");
     await mob.close(); await pe.close();
   }
+  // Logigramme : visible sur les 10 pages du parcours, la bonne case en jaune ; caché sur les exercices
+  {
+    const ICI = { probleme: "debut", idee: "debut", population: "population", evaluation: "evaluation", selection: "selection",
+      croisement: "croisement", mutation: "mutation", generation: "generation", simulateur: "test", bilan: "fin" };
+    for (const [pg, id] of Object.entries(ICI)) {
+      await aller(p, pg);
+      const r = await p.evaluate(() => ({ cache: document.querySelector(".logi").hidden, on: [...document.querySelectorAll(".lg-n.on")].map(a => a.dataset.id) }));
+      check(!r.cache && r.on.length === 1 && r.on[0] === id, "logigramme sur " + pg + " : " + JSON.stringify(r));
+    }
+    await aller(p, "exercice");
+    check(await p.evaluate(() => document.querySelector(".logi").hidden), "logigramme caché sur les exercices");
+    await aller(p, "selection");
+    await p.click('.lg-n[data-id="croisement"]');
+    await p.waitForFunction(() => document.getElementById("croisement").classList.contains("on"));
+    check(true, "logigramme : clic vers la page Croiser");
+  }
   // Barre du haut identique sur toutes les pages (Principe était introuvable depuis le cours)
   {
     const attendu = "index.html|principe.html|entrainement.html|memo.html|labo.html|qr.html";
