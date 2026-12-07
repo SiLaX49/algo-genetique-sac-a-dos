@@ -188,7 +188,7 @@ tr.best td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
 .chrom i.m{outline:2px solid var(--mut);outline-offset:1px}
 .chrom i.cut{margin-left:9px;position:relative}
 .chrom i.cut::before{content:"";position:absolute;left:-7px;top:-3px;bottom:-3px;width:2px;border-radius:2px;background:var(--accent)}
-.chrom i.s1{box-shadow:inset 0 -4px 0 var(--accent)}.chrom i.s2{box-shadow:inset 0 -4px 0 var(--vert)}
+
 .chrom i.r{opacity:.4;text-decoration:line-through}
 
 /* ---------- Accordéon des phases ---------- */
@@ -622,7 +622,7 @@ tr.best td:first-child{box-shadow:inset 4px 0 0 var(--balise)}
 header.partie{border-radius:6px}
 header.partie::after{display:none}
 nav.som a{border-radius:4px}
-nav.som a.actif{color:var(--text);background:var(--balise-soft);box-shadow:inset 0 -2px 0 var(--balise)}
+nav.som a.actif{color:var(--text);background:var(--balise-soft)}
 nav.som .som-p{border-radius:4px;font-size:.74rem}
 .top-links a{border-radius:4px}
 .theme-btn{border-radius:6px}
@@ -722,3 +722,12 @@ table.tirages td.hit{background:var(--balise-soft);font-weight:700}
   .logi-d > summary{pointer-events:none}
 }
 @media print{.logi{display:none}}
+
+/* Formules mathématiques */
+.formule{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;margin:18px 0}
+.formule .f{font:1.02rem/1.7 "Cambria Math","STIX Two Math","Times New Roman",serif;margin:6px 0;overflow-wrap:anywhere}
+.formule var{font-style:italic}
+.formule .f-ex{font-size:.93rem;color:var(--muted);margin:10px 0 0;padding-top:10px;border-top:1px dashed var(--border)}
+.formule .f-t{margin:14px 0 2px;font-size:.95rem}.formule .f-d{margin:2px 0 6px;font-size:.92rem;color:var(--muted)}
+.acc{display:inline-flex;align-items:center;gap:8px;max-width:100%}.acc-b{font-size:2.6em;line-height:1;font-weight:200}.acc-c{display:grid;grid-template-columns:auto auto;column-gap:18px;row-gap:2px}
+@media (max-width:600px){.acc-c{grid-template-columns:1fr}.acc-c span:nth-child(even){padding-left:12px;margin-bottom:4px}}

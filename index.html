@@ -108,6 +108,12 @@
     <div class="btns"><button id="dfVider" type="button">Vider le sac</button></div>
     <p id="dfScore" class="note"></p>
   </div>
+  <div class="formule"><p class="panel-title">La formule : le problème en maths</p>
+    <p class="f">Maximiser &nbsp;<var>f</var>(<var>x</var>) = Σ <var>v<sub>i</sub></var> · <var>x<sub>i</sub></var> &nbsp;(somme des points des objets pris)</p>
+    <p class="f">sous la contrainte &nbsp;Σ <var>p<sub>i</sub></var> · <var>x<sub>i</sub></var> ≤ <var>C</var> = 16 kg, &nbsp;avec <var>x<sub>i</sub></var> ∈ {0 ; 1}</p>
+    <p class="f">Nombre de chargements possibles : 2<sup><var>n</var></sup> &nbsp;(<var>n</var> = nombre d'objets)</p>
+    <p class="f-ex"><b>Exemple.</b> <var>v<sub>i</sub></var> = points de l'objet i, <var>p<sub>i</sub></var> = son poids, <var>x<sub>i</sub></var> = 1 s'il est pris. Avec 7 objets : 2<sup>7</sup> = 128. Avec 60 objets : 2<sup>60</sup> ≈ 1,15 × 10<sup>18</sup>, plus d'un milliard de milliards.</p>
+  </div>
   <h3>Pourquoi on a besoin d'une méthode</h3>
   <p>Chaque objet est soit pris, soit laissé : 2 choix par objet. Avec 7 objets, cela fait 2 × 2 × 2 × 2 × 2 × 2 × 2 = <b>128</b> chargements possibles, dont <b id="nbReal"></b> pèsent 16 kg ou moins. On peut encore tous les essayer.</p>
   <p>Mais avec 60 objets, il y aurait plus d'un milliard de milliards de chargements. Même un ordinateur ne pourrait pas tous les tester. Il faut une méthode plus maligne, qui trouve un très bon chargement sans tout essayer : l'<b>algorithme génétique</b>. On l'apprend ici avec 7 objets, pour pouvoir vérifier chaque calcul.</p>
@@ -134,6 +140,10 @@ s.c. 5x_A + 3x_B + 2x_C + 6x_D + 1x_E + 4x_F + 7x_G ≤ 16
   <h3>Un chargement s'écrit avec des 0 et des 1</h3>
   <p>Pour qu'un ordinateur comprenne un chargement, on l'écrit avec 7 chiffres, un par objet, toujours dans le même ordre : A, B, C, D, E, F, G. <b>1</b> veut dire « je prends l'objet », <b>0</b> veut dire « je le laisse ». Cette suite de 7 chiffres s'appelle un <b>chromosome</b>, et chaque chiffre est un <b>gène</b>.</p>
   <p class="ex-chrom"><span class="chrom" data-g="1100000"></span> = on prend A (trousse médicale) et B (radio), on laisse le reste. Poids : 5 + 3 = 8 kg. Points : 14 + 7 = 21.</p>
+  <div class="formule"><p class="panel-title">La formule : un chromosome</p>
+    <p class="f"><var>x</var> = (<var>x<sub>A</sub></var>, <var>x<sub>B</sub></var>, …, <var>x<sub>G</sub></var>) ∈ {0 ; 1}<sup>7</sup></p>
+    <p class="f-ex"><b>Exemple.</b> <var>x</var> = (1, 1, 0, 0, 0, 0, 0) s'écrit 1100000 : <var>x<sub>A</sub></var> = 1 et <var>x<sub>B</sub></var> = 1, tous les autres valent 0.</p>
+  </div>
   <h3>La boucle, en six étapes</h3>
   <ol class="boucle">
     <li><b>Départ</b> : on fabrique 6 chargements au hasard.</li>
@@ -155,6 +165,11 @@ s.c. 5x_A + 3x_B + 2x_C + 6x_D + 1x_E + 4x_F + 7x_G ≤ 16
   <p class="note">Pour que tout le monde ait les mêmes nombres et puisse refaire les calculs, le hasard de l'ordinateur est réglé à l'avance avec un code, appelé la <b>graine</b> (ici 1814).</p>
   <div class="tab" id="pPop"></div>
   <p id="pPopTxt"></p>
+  <div class="formule"><p class="panel-title">La formule : tirer un gène</p>
+    <p class="f"><var>x<sub>i</sub></var> = 1 &nbsp;si <var>u<sub>i</sub></var> &lt; 0,5 &nbsp;; &nbsp;<var>x<sub>i</sub></var> = 0 &nbsp;sinon</p>
+    <p class="f">Probabilité de prendre un objet : P(<var>x<sub>i</sub></var> = 1) = 0,5</p>
+    <p class="f-ex"><b>Exemple.</b> <var>u<sub>i</sub></var> est le nombre tiré entre 0 et 1. Tirages 0,21 ; 0,74 ; 0,48 → 0,21 &lt; 0,5 donne 1, 0,74 ≥ 0,5 donne 0, 0,48 &lt; 0,5 donne 1, soit 101…</p>
+  </div>
   <details class="pq"><summary>Pour aller plus loin : pourquoi ce choix, et les autres possibilités</summary>
     <p><span class="choix">Choix</span> 6 chromosomes, chaque gène vaut 1 si le tirage est inférieur à 0,5. <b>Domaine de définition :</b> l'espace de recherche est {0,1}<sup>7</sup>, 128 points ; le domaine réalisable est le sous-ensemble où le poids reste ≤ 16 kg, 84 points.</p>
     <p><span class="choix">Pourquoi</span> 6 reste faisable à la main tout en gardant plusieurs couples et de la diversité. N doit être pair car chaque couple donne deux enfants. Le tirage uniforme ne favorise aucune région de l'espace.</p>
@@ -172,8 +187,26 @@ s.c. 5x_A + 3x_B + 2x_C + 6x_D + 1x_E + 4x_F + 7x_G ≤ 16
     <p>On enlève d'abord l'objet qui rapporte le moins de points par kilo. Pour le savoir, on divise ses points par son poids : la corde, par exemple, fait 6 points pour 4 kg, soit 1,5 point par kilo. On recommence tant que le drone pèse plus de 16 kg.</p>
     <p>Ordre dans lequel on enlève les objets (points par kilo entre parenthèses) : <span id="pOrdre"></span>.</p>
   </div>
+  <div class="formule"><p class="panel-title">Les formules : poids, note et réparation</p>
+    <p class="f">Poids : &nbsp;<var>P</var>(<var>x</var>) = Σ <var>p<sub>i</sub></var> · <var>x<sub>i</sub></var> &nbsp;&nbsp;&nbsp; Note (fitness) : &nbsp;<var>f</var>(<var>x</var>) = Σ <var>v<sub>i</sub></var> · <var>x<sub>i</sub></var></p>
+    <p class="f">Points par kilo : &nbsp;<var>ρ<sub>i</sub></var> = <var>v<sub>i</sub></var> ÷ <var>p<sub>i</sub></var></p>
+    <p class="f">Tant que <var>P</var>(<var>x</var>) &gt; <var>C</var> : on enlève l'objet pris qui a le plus petit <var>ρ<sub>i</sub></var></p>
+    <p class="f-ex"><b>Exemple.</b> Le chargement A + D + G pèse 5 + 6 + 7 = 18 kg &gt; 16. Rapports : <var>ρ<sub>A</sub></var> = 14 ÷ 5 = 2,8 ; <var>ρ<sub>D</sub></var> = 15 ÷ 6 = 2,5 ; <var>ρ<sub>G</sub></var> = 16 ÷ 7 ≈ 2,29. Le plus petit est G : on l'enlève, 18 − 7 = 11 kg ≤ 16. Note : <var>f</var> = 14 + 15 = 29.</p>
+  </div>
   <div class="tab" id="pEval"></div>
   <p id="pEvalTxt"></p>
+  <div class="formule"><p class="panel-title">Trois façons de noter un sac trop lourd</p>
+    <p class="f-t"><b>1. Réparation (notre choix, cours et examen)</b></p>
+    <p class="f"><var>f</var>(<var>X</var>) = <var>V</var>(<var>X<sub>réparé</sub></var>)</p>
+    <p class="f-d"><var>X<sub>réparé</sub></var> : on passe des gènes de 1 à 0, du plus petit rapport <var>v<sub>i</sub></var> ÷ <var>p<sub>i</sub></var> au plus grand, jusqu'à <var>P</var>(<var>X</var>) ≤ <var>C</var>. Tout sac noté est un vrai sac qui décolle.</p>
+    <p class="f-t"><b>2. Pénalité drastique (exercice de la valise)</b></p>
+    <p class="f"><span class="acc"><span class="acc-g"><var>f</var>(<var>X</var>) =</span><span class="acc-b">{</span><span class="acc-c"><span><var>V</var>(<var>X</var>) = Σ <var>x<sub>i</sub></var> · <var>v<sub>i</sub></var></span><span>si <var>P</var>(<var>X</var>) = Σ <var>x<sub>i</sub></var> · <var>p<sub>i</sub></var> ≤ <var>C</var></span><span>0</span><span>si <var>P</var>(<var>X</var>) &gt; <var>C</var></span></span></span></p>
+    <p class="f-d">Très simple à la main, mais un sac trop lourd ne peut plus jamais être tiré à la roulette, même s'il contient de bons objets.</p>
+    <p class="f-t"><b>3. Pénalité progressive</b></p>
+    <p class="f"><var>f</var>(<var>X</var>) = max(0 ; <var>V</var>(<var>X</var>) − <var>α</var> · max(0 ; <var>P</var>(<var>X</var>) − <var>C</var>))</p>
+    <p class="f-d">On enlève <var>α</var> points par kilo en trop : le sac garde une chance d'être choisi, mais il faut bien régler <var>α</var>, et le résultat final peut être trop lourd.</p>
+    <p class="f-ex"><b>Exemple.</b> Sac A + D + G : <var>V</var> = 14 + 15 + 16 = 45, <var>P</var> = 5 + 6 + 7 = 18 kg &gt; 16. Réparation : on enlève G (plus petit rapport, 16 ÷ 7 ≈ 2,29), <var>f</var> = 14 + 15 = 29. Pénalité drastique : 18 &gt; 16, donc <var>f</var> = 0. Pénalité progressive avec <var>α</var> = 5 : <var>f</var> = max(0 ; 45 − 5 × (18 − 16)) = max(0 ; 45 − 10) = 35, alors que ce sac ne peut pas décoller.</p>
+  </div>
   <details class="pq"><summary>Pour aller plus loin : pourquoi ce choix, et les autres possibilités</summary>
     <p><span class="choix">Choix</span> la fitness est l'utilité totale du sac. Si le sac dépasse 16 kg, on retire d'abord l'objet de plus petit rapport utilité/poids, et on recommence jusqu'à respecter la capacité. Ordre de retrait : C (1,50), F (1,50), G (2,29), B (2,33), D (2,50), A (2,80), E (3,00). À égalité, la lettre la plus basse part en premier.</p>
     <p><span class="choix">Pourquoi</span> tous les individus restent réalisables, donc chaque fitness est une vraie valeur de sac, et le calcul à la main reste simple.</p>
@@ -187,6 +220,12 @@ s.c. 5x_A + 3x_B + 2x_C + 6x_D + 1x_E + 4x_F + 7x_G ≤ 16
   <p class="lead">On va choisir des <b>parents</b> pour fabriquer de nouveaux chargements. On veut que les bons chargements soient choisis plus souvent, sans écarter complètement les autres.</p>
   <p>Pour ça, on utilise une roulette, comme au casino. Chaque chargement a une case, et plus sa note est haute, plus sa case est grande. <span id="pSelIntro"></span></p>
   <p>Ci-dessous, la roulette est « déroulée » en une bande qui va de 0 à 1. L'ordinateur tire 6 nombres au hasard (les traits noirs, numérotés de 1 à 6). Chaque nombre tombe dans la case d'un chargement, qui devient parent. Deux tirages font un couple.</p>
+  <div class="formule"><p class="panel-title">Les formules : la roulette</p>
+    <p class="f">Taille de la case : &nbsp;<var>P<sub>i</sub></var> = <var>f<sub>i</sub></var> ÷ Σ <var>f<sub>j</sub></var> &nbsp;(note du chargement ÷ total des notes)</p>
+    <p class="f">Limite de la case : &nbsp;<var>Q<sub>k</sub></var> = <var>P<sub>1</sub></var> + <var>P<sub>2</sub></var> + … + <var>P<sub>k</sub></var></p>
+    <p class="f">Le parent choisi est le premier <var>k</var> tel que <var>r</var> &lt; <var>Q<sub>k</sub></var></p>
+    <p class="f-ex"><b>Exemple.</b> Trois chargements notés 30, 20 et 10. Total : 30 + 20 + 10 = 60. Cases : 30 ÷ 60 = 0,5 ; 20 ÷ 60 ≈ 0,333 ; 10 ÷ 60 ≈ 0,167. Limites : 0,5 ; 0,5 + 0,333 = 0,833 ; 1. Tirage <var>r</var> = 0,62 : 0,5 ≤ 0,62 &lt; 0,833, c'est le chargement n°2.</p>
+  </div>
   <div id="pRoue"></div>
   <div class="tab" id="pTirages"></div>
   <p id="pSelTxt"></p>
@@ -202,11 +241,17 @@ s.c. 5x_A + 3x_B + 2x_C + 6x_D + 1x_E + 4x_F + 7x_G ≤ 16
   <h2>Mélanger deux parents</h2>
   <p class="lead">Chaque couple de parents fait deux enfants. On coupe les deux chromosomes au même endroit, puis on échange les morceaux de droite. Comme un enfant qui aurait les yeux de sa mère et le sourire de son père : chaque enfant reçoit un morceau de chaque parent.</p>
   <p>Petit détail : on ne croise pas toujours. L'ordinateur tire un nombre : s'il est plus petit que <b>0,8</b> (8 chances sur 10), on croise. Sinon, les enfants sont des copies exactes des parents.</p>
+  <div class="formule"><p class="panel-title">Les formules : le croisement</p>
+    <p class="f">On croise si <var>r<sub>c</sub></var> &lt; <var>p<sub>c</sub></var> = 0,8</p>
+    <p class="f">Point de coupure : &nbsp;<var>k</var> = ⌊<var>r</var> × (<var>n</var> − 1)⌋ + 1 &nbsp;(⌊ ⌋ = on garde la partie entière)</p>
+    <p class="f">Enfant 1 = (<var>x<sub>1</sub></var>, …, <var>x<sub>k</sub></var>, <var>y<sub>k+1</sub></var>, …, <var>y<sub>n</sub></var>) &nbsp;; &nbsp;Enfant 2 = (<var>y<sub>1</sub></var>, …, <var>y<sub>k</sub></var>, <var>x<sub>k+1</sub></var>, …, <var>x<sub>n</sub></var>)</p>
+    <p class="f-ex"><b>Exemple.</b> <var>r</var> = 0,794 et <var>n</var> = 7 : <var>k</var> = ⌊0,794 × 6⌋ + 1 = ⌊4,764⌋ + 1 = 4 + 1 = 5. Parents 0001101 et 0000010 : on coupe après le 5<sup>e</sup> chiffre, 00011 | 01 et 00000 | 10, enfants 00011 + 10 = 0001110 et 00000 + 01 = 0000001.</p>
+  </div>
   <div id="pCrois"></div>
   <h3>Les trois couples de notre exemple</h3>
   <div class="tab" id="pCroisTab"></div>
   <h3>Rejouer un couple au ralenti</h3>
-  <p class="note">Le trait sous chaque chiffre montre de quel parent il vient : bleu pour le parent 1, vert pour le parent 2. L'animation continue avec la mutation et la réparation, expliquées aux pages suivantes.</p>
+  <p class="note">Le trait rouge montre l'endroit où l'on coupe. L'animation continue avec la mutation et la réparation, expliquées aux pages suivantes.</p>
   <div class="card elev" id="animation">
     <div class="btns" id="anCouples" role="group" aria-label="Choix du couple"></div>
     <div class="prog" aria-hidden="true"><i id="anProg"></i></div>
@@ -230,6 +275,11 @@ s.c. 5x_A + 3x_B + 2x_C + 6x_D + 1x_E + 4x_F + 7x_G ≤ 16
   <h2>Un peu de hasard</h2>
   <p class="lead">En croisant, les enfants ne font que mélanger ce que les parents ont déjà. Pour avoir des idées vraiment nouvelles, on ajoute un peu de hasard : c'est la <b>mutation</b>.</p>
   <p>Pour chaque chiffre de chaque enfant, l'ordinateur tire un nombre. S'il est plus petit que <b>0,10</b> (1 chance sur 10), le chiffre change : 0 devient 1, ou 1 devient 0. Autrement dit, on ajoute ou on enlève un objet par surprise. Si le chargement devient trop lourd, on le répare comme à l'étape 2.</p>
+  <div class="formule"><p class="panel-title">Les formules : la mutation</p>
+    <p class="f"><var>x'<sub>i</sub></var> = 1 − <var>x<sub>i</sub></var> &nbsp;si <var>u<sub>i</sub></var> &lt; <var>p<sub>m</sub></var> = 0,10 &nbsp;; &nbsp;<var>x'<sub>i</sub></var> = <var>x<sub>i</sub></var> &nbsp;sinon</p>
+    <p class="f">Nombre moyen de mutations par génération : &nbsp;<var>N</var> × <var>n</var> × <var>p<sub>m</sub></var></p>
+    <p class="f-ex"><b>Exemple.</b> 1 − 0 = 1 et 1 − 1 = 0 : le chiffre bascule. Avec 6 enfants de 7 gènes : 6 × 7 × 0,10 = 4,2 mutations en moyenne par génération.</p>
+  </div>
   <div id="pMutEx"></div>
   <h3>Les six enfants, après mutation et réparation</h3>
   <div class="tab" id="pMutTab"></div>
@@ -246,6 +296,12 @@ s.c. 5x_A + 3x_B + 2x_C + 6x_D + 1x_E + 4x_F + 7x_G ≤ 16
   <p class="lead">Les 6 enfants prennent la place des parents : c'est la nouvelle génération.</p>
   <p>Une sécurité quand même : si le meilleur parent est meilleur que tous les enfants, on le garde, et il remplace le plus mauvais enfant. Comme ça, on ne perd jamais le meilleur chargement trouvé. On appelle ça l'<b>élitisme</b>.</p>
   <div id="pGen"></div>
+  <div class="formule"><p class="panel-title">Les formules : élitisme, moyenne et arrêt</p>
+    <p class="f">Élitisme : si max(<var>f</var> parents) &gt; max(<var>f</var> enfants), le meilleur parent remplace l'enfant de note min(<var>f</var> enfants)</p>
+    <p class="f">Note moyenne : &nbsp;<var>f̄</var> = (<var>f<sub>1</sub></var> + <var>f<sub>2</sub></var> + … + <var>f<sub>N</sub></var>) ÷ <var>N</var></p>
+    <p class="f">On continue tant que &nbsp;<var>t</var> &lt; <var>G<sub>max</sub></var> = 30 &nbsp;ET&nbsp; <var>s</var> &lt; <var>S<sub>max</sub></var> = 10 &nbsp;(<var>t</var> = tour, <var>s</var> = tours sans nouveau record)</p>
+    <p class="f-ex"><b>Exemple.</b> Notes 19, 19, 16 et 10 : <var>f̄</var> = (19 + 19 + 16 + 10) ÷ 4 = 64 ÷ 4 = 16. Dans notre exemple, le record 40 apparaît au tour 7. Au tour <var>t</var> = 17, <var>s</var> = 17 − 7 = 10 : 17 &lt; 30 mais 10 n'est pas &lt; 10, on s'arrête.</p>
+  </div>
   <h3>Quand est-ce qu'on s'arrête ?</h3>
   <p>On refait la boucle (noter, choisir, croiser, muter, remplacer) encore et encore. On s'arrête dans deux cas : quand on a fait <b>30 tours</b>, ou quand le meilleur score n'a pas progressé depuis <b>10 tours</b>. À la fin, on garde le meilleur chargement vu pendant toute la recherche.</p>
   <details class="pq"><summary>La boucle complète, écrite comme un programme</summary>

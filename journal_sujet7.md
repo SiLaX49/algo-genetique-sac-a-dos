@@ -244,3 +244,10 @@ Demande : « dans les corrections, précise bien les calculs que tu as faits pou
 - Site : corrections de la mallette (`js/site.js`), de la valise (désormais générée par `js/valise.js` au lieu d'être écrite à la main, mêmes résultats) et de toute la page d'entraînement (exercices 1 à 5 et sujet type, glouton compris).
 - Word v2026-12-07 reconstruit (pas encore déposé) : corrections des exercices 1 et 2 en annexe avec les mêmes calculs détaillés. Cours inchangé sur les pages 1 à 6 ; l'annexe passe de 3 à 5 pages (hors limite des 8 pages).
 - Vérification : `test_site.js` contrôle les calculs détaillés de la mallette, de la valise et du sujet type ; `verifier_docx.py` accepte maintenant les tirages séparés par « ; » ; `verifier.py` OK. Aucun résultat numérique n'a changé.
+
+## 07/12/2026 : barres retirées et formules mathématiques (demande du groupe)
+
+- Demande : « enlève toutes les barres en dessous des cases, ça fait très IA ». Retrait du trait coloré sous les gènes (origine parent 1 ou 2) et sous l'onglet actif du sommaire. La note de l'animation du croisement parle maintenant du trait rouge de coupure.
+- Demande : « rajoute des formules de maths pour vraiment bien comprendre ». Un encadré « La formule » sur chaque étape du parcours (problème, chromosome, tirage initial, poids/note/réparation, roulette, croisement, mutation, élitisme/moyenne/arrêt), chacun avec un exemple chiffré calculé pas à pas.
+- Page « Noter » : les trois fitness possibles pour un sac trop lourd, écrites en formules (réparation, notre choix ; pénalité drastique f = 0, variante de l'exercice de la valise ; pénalité progressive avec α), comparées sur le même sac A + D + G (29, 0 et 35). La méthode du cours ne change pas.
+- Word non modifié. `test_site.js` et `verifier.py` OK, aucun débordement à 390 et 1280 px.
