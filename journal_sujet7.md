@@ -203,3 +203,36 @@ La PR #9 (semaine 49) était en conflit avec `main` après les PR #10 à #13. `m
 **Vérification** : `verifier.py` OK, `test_site.js` OK (formulations mises à jour dans le test), aucune erreur JavaScript, pas de débordement à 390 et 1280 px. Aucun chiffre modifié.
 
 **Word** : inchangé (v2026-12-07, à déposer le 08/12).
+
+## 07/12/2026 : conformité au sujet V7 et entraînement à l'examen à la main (demande de Noa)
+
+**Sujet officiel V7 (30/11/2026) relu.** Ce qui change pour nous :
+- Dépôt Moodle le **9/12/2026 à 19h** (et non le 08/12 à 8h30) : une seule archive avec le cours au format traitement de texte (pas de PDF), la charte d'usage de l'IA de l'IUT d'Angers, le diaporama s'il y en a un.
+- Groupe 2, sujet 7 : Maksim Dudarenka, Louis Poirier, Hugo Maille, Noa Morisseau.
+- L'exercice complémentaire (en annexe, hors 8 pages) sert d'exercice de révision à toute la promo si le sujet est choisi pour l'évaluation individuelle (15/01/2027, 1h30). Le détail du raisonnement est attendu à chaque cycle.
+- Sujet 7 : chromosome binaire, un bit par objet, en s'appuyant sur la partie « algorithme génétique » de la page Wikipédia « Problème du sac à dos ». Cette page décrit exactement nos choix (évaluation, sélection, croisement, mutation 0 ↔ 1, élitisme).
+
+**Site** : nouvelle page `entrainement.html` (`js/entrainement.js`) sur un sac de randonnée à 5 objets et 10 kg, chiffres choisis pour un calcul sans calculatrice : méthode en 6 gestes et 4 erreurs fréquentes ; exercice 1 réparer et noter (dont une double réparation et un sac à exactement 10 kg) ; exercice 2 roulette (total 50, piège du tirage 0,40 sur une limite) ; exercice 3 croiser (dont un cas sans croisement et une coupure après le 1er gène) ; exercice 4 muter puis réparer ; exercice 5 élitisme et arrêt par stagnation ; sujet type examen sur 20 points (élitisme qui ne s'applique pas à égalité, mutation annulée par la réparation) ; feuille de calcul vierge imprimable. Lien depuis l'accueil et la barre du haut du cours.
+
+**Word** : v2026-12-07 reconstruite le même jour (pas encore déposée) : noms du groupe en première page ; en tête d'annexe, la méthode en 6 gestes et les erreurs fréquentes, avec le lien vers l'entraînement. 8 pages au total, cours inchangé sur les pages 1 à 5.
+
+**Vérification** : `verification/entrainement.py` recalcule tous les exercices sans le moteur JS ; `test_site.js` compare la page à ce recalcul (5 exercices et sujet type) et vérifie l'absence de débordement mobile (un débordement trouvé puis corrigé) ; `verifier.py` OK ; `verifier_docx.py` OK sur les v2026-12-03, 06 et 07.
+
+**À faire avant le 9/12 19h** : charte IA à joindre ; ouvrir le Word dans Word pour contrôler la mise en page ; tester le lien de l'outil en ligne dans un navigateur.
+
+## 07/12/2026 : barre du haut identique sur toutes les pages
+
+Signalé par le groupe : la page « Principe » n'apparaissait qu'en passant par la fiche mémo. La barre du cours avait été simplifiée (sans Principe ni QR code) mais pas celles des autres pages. Les 6 pages ont maintenant la même barre : Cours, Principe, Entraînement, Fiche mémo, Labo, QR code. Sur tablette, Labo et QR code se replient ; sur téléphone, il reste Principe et Entraînement (le logo ramène au cours, le pied de page garde tous les liens). Aucun débordement de 320 à 1300 px sur les 6 pages ; `test_site.js` vérifie la barre sur chaque page.
+
+## 07/12/2026 : logigramme qui accompagne le parcours (demande du groupe)
+
+Trois propositions dessinées (A logigramme complet en colonne, B boucle en cercle, C bandeau « ligne de métro ») ; le groupe a choisi la A.
+- `js/logigramme.js` : le logigramme complet (début, 6 étapes, losange « t < 30 et stagnation < 10 ? » avec oui / non, flèche « tour suivant », fin). Sur ordinateur, il reste fixé dans une colonne à gauche pendant toute la lecture du parcours ; sur téléphone, il est replié en haut de chaque page (« Voir le logigramme »).
+- La case de la page en cours est en jaune, les cases déjà vues en vert, une phrase dit où on en est ; chaque case est un lien vers sa page. Page 9 (simulateur) : le losange ; page 10 (résultat) : la fin. Caché sur les pages d'exercices.
+- `test_site.js` : bonne case en jaune sur chacune des 10 pages, logigramme caché sur les exercices, clic vers la page Croiser. Aucun débordement à 390 et 1280 px.
+
+## 07/12/2026 : logigramme ajouté au Word (demande du groupe)
+
+- `images/logigramme.png` : le logigramme du site (version neutre, sans case surlignée), rendu à partir de `js/logigramme.js`.
+- Word v2026-12-07 reconstruit (pas encore déposé) : en section 3, après le pseudo-code, une phrase sur le test de boucle et la figure « Figure 1 : logigramme de l'algorithme retenu ». Figures renumérotées dans l'ordre du document (1 logigramme, 2 courbe, 3 outil en ligne, 4 QR code, 5 simulateur ; avant, la figure 4 venait avant la 3).
+- Cours sur 6 pages (limite : 8 hors annexe), annexe sur 3 pages, 9 pages au total. `verifier_docx.py` OK.
