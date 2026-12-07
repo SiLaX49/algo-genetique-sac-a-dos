@@ -188,3 +188,18 @@ La PR #9 (semaine 49) était en conflit avec `main` après les PR #10 à #13. `m
 **Vérification** : `verifier.py` OK, `verifier_docx.py` v2026-12-07 OK, `test_site.js` OK avec de nouveaux contrôles sur chaque étape du parcours (sacs trop lourds, évaluation et ordre de réparation, roulette à 6 parts et 6 tirages, parents tirés, point de coupure 5, mutation sur E et G puis fitness 29, fitness des 6 enfants, génération 1). Aucune erreur JavaScript, aucun débordement à 390 et 1280 px.
 
 **À valider par le groupe** : le nouveau déroulé, à tester par quelqu'un qui découvre le sujet avant l'oral du 11/12.
+
+## 07/12/2026 : explications du parcours réécrites niveau collège (demande de Noa)
+
+**Demande** : « il faut vraiment que les explications soient faites comme si on était au collège ».
+
+**Site** (pages 1 à 10 du parcours ; exercices, quiz et « Trouve l'erreur » inchangés)
+- Vocabulaire : chaque mot technique est expliqué la première fois (chromosome, gène, fitness = la note, population, parents, mutation, élitisme, graine). Les tableaux parlent de « chargement », « note », « case de la roulette » au lieu de « sac », « fitness », « P<sub>i</sub> », « cumul ».
+- Images de la vie courante : pile ou face pour la population, roulette de casino pour la sélection, enfant qui a les yeux de sa mère et le sourire de son père pour le croisement.
+- Calculs faits devant l'élève : 2 × 2 × ... = 128, points par kilo de la corde, total des notes 146 et case du #2 = 34 ÷ 146, coupure 0,794 × 6 = 4,764 puis partie entière + 1 = 5.
+- Le modèle mathématique, le pseudo-code et les choix / alternatives restent disponibles, repliés (« Pour aller plus loin »).
+- Bilan : explication du glouton (« méthode gourmande ») et de l'énumération (« on teste tout »).
+
+**Vérification** : `verifier.py` OK, `test_site.js` OK (formulations mises à jour dans le test), aucune erreur JavaScript, pas de débordement à 390 et 1280 px. Aucun chiffre modifié.
+
+**Word** : inchangé (v2026-12-07, à déposer le 08/12).

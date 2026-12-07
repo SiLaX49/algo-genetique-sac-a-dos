@@ -38,7 +38,7 @@
     <div>
       <p class="pill"><b>Sujet 7</b> Programmation linéaire avancée, IRA4 ESAIP</p>
       <h1>Comprendre un algorithme génétique, étape par étape</h1>
-      <p class="acc">Un drone de secours doit emporter le plus utile possible, sans dépasser 16 kg. On va résoudre ce problème du sac à dos avec un algorithme génétique, en suivant un seul exemple du début à la fin, avec tous les chiffres.</p>
+      <p class="acc">Un drone doit apporter du matériel à un randonneur, mais il ne peut pas porter plus de 16 kg. Quels objets choisir ? On va découvrir ensemble une méthode inspirée de la nature, l'algorithme génétique, en suivant un seul exemple du début à la fin.</p>
       <div class="cta">
         <a class="btn p" href="#probleme">Commencer le parcours →</a>
         <a class="btn" href="#exercice">Aller aux exercices</a>
@@ -88,9 +88,10 @@
 <section id="probleme" class="reveal">
   <p class="eyebrow" data-n="1">Le problème</p>
   <h2>Quoi mettre dans le drone ?</h2>
-  <p class="lead">Un randonneur est bloqué en montagne. Un drone peut lui porter <b>16 kg</b> au maximum. Sept équipements sont disponibles, chacun avec un poids et une note d'utilité. On veut le chargement le plus utile qui ne dépasse pas 16 kg.</p>
+  <p class="lead">Un randonneur est coincé en montagne. On lui envoie du matériel avec un drone. Problème : le drone ne peut pas porter plus de <b>16 kg</b>.</p>
+  <p>Il y a 7 objets. Chacun a un <b>poids</b> et une <b>note d'utilité</b> en points : plus la note est haute, plus l'objet aide le randonneur. La question est simple : quels objets mettre dans le drone pour avoir le plus de points possible, sans dépasser 16 kg ?</p>
   <h3>Essaie toi-même</h3>
-  <p>Clique sur les objets pour les charger. Cherche le chargement le plus utile qui tient dans les 16 kg.</p>
+  <p>Clique sur un objet pour le mettre dans le drone, et clique encore pour l'enlever. Essaie d'avoir le plus de points sans dépasser 16 kg.</p>
   <div class="card elev" id="defi">
     <div class="df-grille" id="dfObjets" role="group" aria-label="Objets à charger"></div>
     <div class="jauge" aria-hidden="true"><i id="dfJauge"></i></div>
@@ -104,98 +105,104 @@
     <p id="dfScore" class="note"></p>
   </div>
   <h3>Pourquoi on a besoin d'une méthode</h3>
-  <p>Chaque objet est pris ou laissé : avec 7 objets, cela fait 2<sup>7</sup> = 128 chargements possibles, dont <b id="nbReal"></b> respectent les 16 kg. On peut encore tous les tester. Avec 60 objets, il y en aurait plus de 10<sup>18</sup> : impossible de tout essayer. L'algorithme génétique trouve un très bon chargement en n'en testant qu'une petite partie. On l'apprend ici sur 7 objets pour pouvoir vérifier chaque calcul.</p>
+  <p>Chaque objet est soit pris, soit laissé : 2 choix par objet. Avec 7 objets, cela fait 2 × 2 × 2 × 2 × 2 × 2 × 2 = <b>128</b> chargements possibles, dont <b id="nbReal"></b> pèsent 16 kg ou moins. On peut encore tous les essayer.</p>
+  <p>Mais avec 60 objets, il y aurait plus d'un milliard de milliards de chargements. Même un ordinateur ne pourrait pas tous les tester. Il faut une méthode plus maligne, qui trouve un très bon chargement sans tout essayer : l'<b>algorithme génétique</b>. On l'apprend ici avec 7 objets, pour pouvoir vérifier chaque calcul.</p>
   <details class="pq"><summary>Le tableau des objets et le modèle mathématique</summary>
   <div class="tab" id="tObjets"></div>
   <p>x<sub>i</sub> vaut 1 si l'objet i est chargé, 0 sinon.</p>
   <pre class="algo" data-titre="Modèle">max  14x_A + 7x_B + 3x_C + 15x_D + 3x_E + 6x_F + 16x_G
 s.c. 5x_A + 3x_B + 2x_C + 6x_D + 1x_E + 4x_F + 7x_G ≤ 16
-     x_i ∈ {0, 1}</pre></details>
-  <p class="retenir"><b>À retenir.</b> on cherche le sous-ensemble d'objets le plus utile dont le poids total reste ≤ 16 kg.</p>
+     x_i ∈ {0, 1}</pre></details><p class="retenir"><b>À retenir.</b> on cherche les objets qui rapportent le plus de points, sans dépasser 16 kg.</p>
 </section>
 
 <section id="idee" class="reveal">
   <p class="eyebrow" data-n="2">L'idée</p>
-  <h2>Imiter l'évolution</h2>
-  <p class="lead">Dans la nature, les individus les mieux adaptés ont plus d'enfants, les enfants mélangent les gènes de leurs parents, et de temps en temps un gène change au hasard. Au fil des générations, la population s'améliore. On applique la même recette à nos chargements.</p>
+  <h2>Copier la nature</h2>
+  <p class="lead">Chez les animaux, ceux qui sont les mieux adaptés survivent et ont plus de petits. Les petits ressemblent un peu à leur père et un peu à leur mère. Et parfois, par hasard, un petit naît avec quelque chose de nouveau. Génération après génération, l'espèce s'améliore.</p>
+  <p>L'algorithme génétique fait exactement pareil, mais avec des chargements de drone à la place des animaux.</p>
   <div class="tab"><table class="corresp"><thead><tr><th>Dans la nature</th><th>Dans notre problème</th></tr></thead><tbody>
-    <tr><td>un individu</td><td>un chargement du drone</td></tr>
-    <tr><td>ses gènes</td><td>pour chaque objet : pris (1) ou laissé (0)</td></tr>
-    <tr><td>sa capacité à survivre</td><td>l'utilité totale du chargement, appelée <b>fitness</b></td></tr>
-    <tr><td>une population</td><td>un groupe de 6 chargements</td></tr>
-    <tr><td>une génération</td><td>un tour de boucle de l'algorithme</td></tr>
+    <tr><td>un animal</td><td>un chargement du drone (une liste d'objets)</td></tr>
+    <tr><td>ses gènes</td><td>pour chaque objet : oui, il est dans le drone (1), ou non (0)</td></tr>
+    <tr><td>être bien adapté</td><td>avoir beaucoup de points : c'est la <b>fitness</b>, la note du chargement</td></tr>
+    <tr><td>un groupe d'animaux</td><td>6 chargements en même temps : la <b>population</b></td></tr>
+    <tr><td>une nouvelle génération</td><td>un tour de l'algorithme</td></tr>
   </tbody></table></div>
-  <h3>Un chargement s'écrit en 0 et en 1</h3>
-  <p>On écrit un chargement comme une suite de 7 chiffres, un par objet, dans l'ordre A à G. C'est le <b>chromosome</b>. Chaque chiffre est un <b>gène</b> : 1 si l'objet est pris, 0 sinon.</p>
-  <p class="ex-chrom"><span class="chrom" data-g="1100000"></span> = trousse médicale (A) + radio (B), soit 5 + 3 = 8 kg et une utilité de 14 + 7 = 21.</p>
+  <h3>Un chargement s'écrit avec des 0 et des 1</h3>
+  <p>Pour qu'un ordinateur comprenne un chargement, on l'écrit avec 7 chiffres, un par objet, toujours dans le même ordre : A, B, C, D, E, F, G. <b>1</b> veut dire « je prends l'objet », <b>0</b> veut dire « je le laisse ». Cette suite de 7 chiffres s'appelle un <b>chromosome</b>, et chaque chiffre est un <b>gène</b>.</p>
+  <p class="ex-chrom"><span class="chrom" data-g="1100000"></span> = on prend A (trousse médicale) et B (radio), on laisse le reste. Poids : 5 + 3 = 8 kg. Points : 14 + 7 = 21.</p>
   <h3>La boucle, en six étapes</h3>
   <ol class="boucle">
-    <li><b>Population</b> : on tire 6 chargements au hasard.</li>
-    <li><b>Évaluer</b> : on calcule l'utilité de chacun (et on corrige ceux qui sont trop lourds).</li>
-    <li><b>Sélectionner</b> : on choisit des parents, les meilleurs ont plus de chances.</li>
-    <li><b>Croiser</b> : deux parents échangent une partie de leurs gènes et donnent deux enfants.</li>
-    <li><b>Muter</b> : quelques gènes des enfants changent au hasard.</li>
-    <li><b>Recommencer</b> : les enfants forment la nouvelle population, et on reprend à l'étape 2.</li>
+    <li><b>Départ</b> : on fabrique 6 chargements au hasard.</li>
+    <li><b>Noter</b> : on compte les points de chacun (et on allège ceux qui sont trop lourds).</li>
+    <li><b>Choisir les parents</b> : les chargements avec beaucoup de points ont plus de chances d'être choisis.</li>
+    <li><b>Croiser</b> : deux parents mélangent leurs chiffres pour faire deux enfants.</li>
+    <li><b>Muter</b> : de temps en temps, un chiffre d'un enfant change au hasard.</li>
+    <li><b>Recommencer</b> : les enfants remplacent les parents, et on reprend à l'étape 2.</li>
   </ol>
-  <p class="callout">Tu préfères le voir bouger ? <a href="principe.html">L'animation de la boucle</a> la montre en une minute avec les mêmes chiffres. Les pages suivantes la détaillent, une étape à la fois.</p>
-  <p class="retenir"><b>À retenir.</b> un chargement = un chromosome de 7 bits ; sa fitness = son utilité ; on fait évoluer une population de 6 chromosomes.</p>
+  <p class="callout">Tu préfères le voir bouger ? <a href="principe.html">L'animation de la boucle</a> la montre en une minute, avec les mêmes chiffres. Les pages suivantes expliquent chaque étape, une par une.</p>
+  <p class="retenir"><b>À retenir.</b> un chargement = 7 chiffres (0 ou 1). Sa note = ses points. On fait « évoluer » 6 chargements pour qu'ils deviennent de mieux en mieux.</p>
 </section>
 
 <section id="population" class="reveal">
-  <p class="eyebrow" data-n="3">Étape 1 : population</p>
-  <h2>Six chargements tirés au hasard</h2>
-  <p class="lead">On part de 6 chromosomes construits au hasard. Pour chaque gène, on tire un nombre entre 0 et 1 : s'il est inférieur à 0,5, le gène vaut 1 (l'objet est pris), sinon 0.</p>
-  <p>Les tirages viennent d'un générateur à graine fixe (graine 1814) : tout le monde obtient les mêmes nombres, et le simulateur rejoue exactement cet exemple.</p>
+  <p class="eyebrow" data-n="3">Étape 1 : le départ</p>
+  <h2>Six chargements au hasard</h2>
+  <p class="lead">Au départ, on ne sait pas quoi prendre. Alors on fabrique 6 chargements au hasard, comme si on jouait à pile ou face pour chaque objet.</p>
+  <p>En vrai, l'ordinateur tire un nombre au hasard entre 0 et 1 pour chaque objet. Si le nombre est plus petit que 0,5, on prend l'objet (1). Sinon, on le laisse (0). Ça fait une chance sur deux, comme pile ou face.</p>
+  <p class="note">Pour que tout le monde ait les mêmes nombres et puisse refaire les calculs, le hasard de l'ordinateur est réglé à l'avance avec un code, appelé la <b>graine</b> (ici 1814).</p>
   <div class="tab" id="pPop"></div>
   <p id="pPopTxt"></p>
-  <details class="pq"><summary>Pourquoi ce choix ? Et les autres possibilités</summary>
+  <details class="pq"><summary>Pour aller plus loin : pourquoi ce choix, et les autres possibilités</summary>
     <p><span class="choix">Choix</span> 6 chromosomes, chaque gène vaut 1 si le tirage est inférieur à 0,5. <b>Domaine de définition :</b> l'espace de recherche est {0,1}<sup>7</sup>, 128 points ; le domaine réalisable est le sous-ensemble où le poids reste ≤ 16 kg, 84 points.</p>
     <p><span class="choix">Pourquoi</span> 6 reste faisable à la main tout en gardant plusieurs couples et de la diversité. N doit être pair car chaque couple donne deux enfants. Le tirage uniforme ne favorise aucune région de l'espace.</p>
     <ul><li>Grande population (50 et plus) : meilleure exploration, mais chaque génération coûte plus cher et devient impossible à suivre à la main.</li><li>Population amorcée avec le glouton : démarre fort, mais risque de converger trop vite autour de cette solution.</li></ul>
-  </details><p class="retenir"><b>À retenir.</b> 6 chromosomes aléatoires, un gène = 1 si le tirage est < 0,5. Certains sacs sont trop lourds : l'étape suivante s'en occupe.</p>
+  </details><p class="retenir"><b>À retenir.</b> on commence avec 6 chargements tirés au hasard. Certains sont trop lourds : on s'en occupe à l'étape suivante.</p>
 </section>
 
 <section id="evaluation" class="reveal">
-  <p class="eyebrow" data-n="4">Étape 2 : évaluer</p>
-  <h2>Noter chaque chargement</h2>
-  <p class="lead">La note d'un chargement, sa <b>fitness</b>, est simplement son utilité totale. Mais un chargement de plus de 16 kg est interdit : avant de le noter, on le <b>répare</b>.</p>
+  <p class="eyebrow" data-n="4">Étape 2 : noter</p>
+  <h2>Donner une note à chaque chargement</h2>
+  <p class="lead">On donne une note à chaque chargement : c'est simplement le total de ses points. Cette note s'appelle la <b>fitness</b>.</p>
+  <p>Mais attention : un chargement de plus de 16 kg ne peut pas décoller. Avant de le noter, on le <b>répare</b> en enlevant des objets.</p>
   <div class="card regle">
-    <p class="panel-title">Règle de réparation</p>
-    <p>Tant que le sac dépasse 16 kg, on retire l'objet pris qui rapporte le moins par kilo (le plus petit rapport utilité / poids). Ordre de retrait : <span id="pOrdre"></span>.</p>
+    <p class="panel-title">Comment on répare un chargement trop lourd</p>
+    <p>On enlève d'abord l'objet qui rapporte le moins de points par kilo. Pour le savoir, on divise ses points par son poids : la corde, par exemple, fait 6 points pour 4 kg, soit 1,5 point par kilo. On recommence tant que le drone pèse plus de 16 kg.</p>
+    <p>Ordre dans lequel on enlève les objets (points par kilo entre parenthèses) : <span id="pOrdre"></span>.</p>
   </div>
   <div class="tab" id="pEval"></div>
   <p id="pEvalTxt"></p>
-  <details class="pq"><summary>Pourquoi ce choix ? Et les autres possibilités</summary>
+  <details class="pq"><summary>Pour aller plus loin : pourquoi ce choix, et les autres possibilités</summary>
     <p><span class="choix">Choix</span> la fitness est l'utilité totale du sac. Si le sac dépasse 16 kg, on retire d'abord l'objet de plus petit rapport utilité/poids, et on recommence jusqu'à respecter la capacité. Ordre de retrait : C (1,50), F (1,50), G (2,29), B (2,33), D (2,50), A (2,80), E (3,00). À égalité, la lettre la plus basse part en premier.</p>
     <p><span class="choix">Pourquoi</span> tous les individus restent réalisables, donc chaque fitness est une vraie valeur de sac, et le calcul à la main reste simple.</p>
     <ul><li>Pénalité (on soustrait un terme lié au dépassement) : très simple à coder et garde des gènes utiles dans des solutions interdites, mais le coefficient est délicat à régler et l'algorithme peut rendre une solution non réalisable.</li><li>Rejet (on jette le chromosome et on en tire un autre) : aucun réglage, mais on gaspille des tirages quand la capacité est serrée.</li></ul>
-  </details><p class="retenir"><b>À retenir.</b> fitness = utilité totale, calculée après réparation. Un sac trop lourd perd d'abord l'objet le moins rentable au kilo.</p>
+  </details><p class="retenir"><b>À retenir.</b> la note d'un chargement = la somme de ses points. S'il est trop lourd, on enlève d'abord l'objet qui rapporte le moins par kilo.</p>
 </section>
 
 <section id="selection" class="reveal">
-  <p class="eyebrow" data-n="5">Étape 3 : sélectionner</p>
-  <h2>Choisir les parents : la roulette</h2>
-  <p class="lead">Chaque chargement reçoit une part de roulette proportionnelle à sa fitness : P<sub>i</sub> = f<sub>i</sub> / Σf. Plus il est bon, plus il a de chances d'être choisi comme parent, mais tous gardent une chance.</p>
+  <p class="eyebrow" data-n="5">Étape 3 : choisir les parents</p>
+  <h2>La roulette</h2>
+  <p class="lead">On va choisir des <b>parents</b> pour fabriquer de nouveaux chargements. On veut que les bons chargements soient choisis plus souvent, sans écarter complètement les autres.</p>
+  <p>Pour ça, on utilise une roulette, comme au casino. Chaque chargement a une case, et plus sa note est haute, plus sa case est grande. <span id="pSelIntro"></span></p>
+  <p>Ci-dessous, la roulette est « déroulée » en une bande qui va de 0 à 1. L'ordinateur tire 6 nombres au hasard (les traits noirs, numérotés de 1 à 6). Chaque nombre tombe dans la case d'un chargement, qui devient parent. Deux tirages font un couple.</p>
   <div id="pRoue"></div>
-  <p>Pour choisir un parent, on tire un nombre entre 0 et 1 et on regarde dans quelle part il tombe. On tire 6 nombres pour former 3 couples :</p>
   <div class="tab" id="pTirages"></div>
   <p id="pSelTxt"></p>
-  <details class="pq"><summary>Pourquoi ce choix ? Et les autres possibilités</summary>
+  <details class="pq"><summary>Pour aller plus loin : pourquoi ce choix, et les autres possibilités</summary>
     <p><span class="choix">Choix</span> un individu est tiré avec la probabilité P<sub>i</sub> = f<sub>i</sub> / Σf. On calcule les probabilités cumulées et on prend le premier individu dont le cumul dépasse strictement le tirage.</p>
     <p><span class="choix">Pourquoi</span> les bons sont favorisés sans éliminer les autres, et le calcul montre bien le lien entre fitness et reproduction.</p>
     <ul><li>Tournoi : pas de calcul de somme et pression réglable par la taille, mais moins parlant sur une feuille.</li><li>Rang : évite qu'un super-individu écrase les autres, mais demande un tri à chaque génération.</li></ul>
-  </details><p class="retenir"><b>À retenir.</b> P<sub>i</sub> = f<sub>i</sub> / Σf ; le tirage r désigne le premier individu dont la probabilité cumulée dépasse r.</p>
+  </details><p class="retenir"><b>À retenir.</b> plus un chargement a de points, plus sa case est grande, et plus il a de chances d'être choisi comme parent.</p>
 </section>
 
 <section id="croisement" class="reveal">
   <p class="eyebrow" data-n="6">Étape 4 : croiser</p>
   <h2>Mélanger deux parents</h2>
-  <p class="lead">Chaque couple fait deux enfants. On coupe les deux chromosomes au même endroit et on échange les morceaux de droite. Le croisement n'a lieu que si un tirage est inférieur à <b>pc = 0,8</b> ; sinon les enfants sont des copies des parents.</p>
+  <p class="lead">Chaque couple de parents fait deux enfants. On coupe les deux chromosomes au même endroit, puis on échange les morceaux de droite. Comme un enfant qui aurait les yeux de sa mère et le sourire de son père : chaque enfant reçoit un morceau de chaque parent.</p>
+  <p>Petit détail : on ne croise pas toujours. L'ordinateur tire un nombre : s'il est plus petit que <b>0,8</b> (8 chances sur 10), on croise. Sinon, les enfants sont des copies exactes des parents.</p>
   <div id="pCrois"></div>
-  <h3>Les trois couples du cycle 1</h3>
+  <h3>Les trois couples de notre exemple</h3>
   <div class="tab" id="pCroisTab"></div>
   <h3>Rejouer un couple au ralenti</h3>
-  <p class="note">Le trait sous chaque gène indique son parent d'origine : bleu pour le parent 1, vert pour le parent 2. L'animation continue avec la mutation et la réparation, vues aux pages suivantes.</p>
+  <p class="note">Le trait sous chaque chiffre montre de quel parent il vient : bleu pour le parent 1, vert pour le parent 2. L'animation continue avec la mutation et la réparation, expliquées aux pages suivantes.</p>
   <div class="card elev" id="animation">
     <div class="btns" id="anCouples" role="group" aria-label="Choix du couple"></div>
     <div class="prog" aria-hidden="true"><i id="anProg"></i></div>
@@ -207,34 +214,37 @@ s.c. 5x_A + 3x_B + 2x_C + 6x_D + 1x_E + 4x_F + 7x_G ≤ 16
       <button id="anSuiv" type="button" class="p">Étape suivante →</button>
     </div>
   </div>
-  <details class="pq"><summary>Pourquoi ce choix ? Et les autres possibilités</summary>
+  <details class="pq"><summary>Pour aller plus loin : pourquoi ce choix, et les autres possibilités</summary>
     <p><span class="choix">Choix</span> pour chaque couple, le croisement a lieu si le tirage est inférieur à 0,8. Le point de coupure vaut alors ⌊r × 6⌋ + 1, donc entre 1 et 6, et les enfants échangent les queues de chromosome. Sinon, les enfants sont des copies des parents.</p>
     <p><span class="choix">Pourquoi</span> c'est l'opérateur le plus lisible, et il garde ensemble des objets voisins. 0,8 assure beaucoup de brassage tout en laissant passer quelques bons parents intacts.</p>
     <ul><li>2 points : mélange plus le milieu du chromosome, mais demande un tirage de plus.</li><li>Uniforme : ne dépend pas de l'ordre des objets, mais casse davantage les bonnes associations.</li></ul>
-  </details><p class="retenir"><b>À retenir.</b> si tirage < 0,8 : point de coupure = ⌊r × 6⌋ + 1, et les enfants échangent les gènes situés après ce point.</p>
+  </details><p class="retenir"><b>À retenir.</b> croiser = couper deux chromosomes au même endroit et échanger les morceaux. Chaque enfant a un peu de chaque parent.</p>
 </section>
 
 <section id="mutation" class="reveal">
   <p class="eyebrow" data-n="7">Étape 5 : muter</p>
-  <h2>Un peu de hasard sur chaque gène</h2>
-  <p class="lead">Pour chaque gène de chaque enfant, on tire un nombre : s'il est inférieur à <b>pm = 0,10</b>, le gène bascule (0 devient 1, 1 devient 0). Une mutation peut rendre le sac trop lourd : on répare alors comme à l'étape 2.</p>
+  <h2>Un peu de hasard</h2>
+  <p class="lead">En croisant, les enfants ne font que mélanger ce que les parents ont déjà. Pour avoir des idées vraiment nouvelles, on ajoute un peu de hasard : c'est la <b>mutation</b>.</p>
+  <p>Pour chaque chiffre de chaque enfant, l'ordinateur tire un nombre. S'il est plus petit que <b>0,10</b> (1 chance sur 10), le chiffre change : 0 devient 1, ou 1 devient 0. Autrement dit, on ajoute ou on enlève un objet par surprise. Si le chargement devient trop lourd, on le répare comme à l'étape 2.</p>
   <div id="pMutEx"></div>
-  <h3>Les six enfants après mutation et réparation</h3>
+  <h3>Les six enfants, après mutation et réparation</h3>
   <div class="tab" id="pMutTab"></div>
-  <details class="pq"><summary>Pourquoi ce choix ? Et les autres possibilités</summary>
+  <details class="pq"><summary>Pour aller plus loin : pourquoi ce choix, et les autres possibilités</summary>
     <p><span class="choix">Choix</span> chaque gène de chaque enfant bascule (0 ↔ 1) si son tirage est inférieur à 0,10.</p>
     <p><span class="choix">Pourquoi</span> la mutation ramène de la diversité. La référence classique est 1/n ≈ 0,14 ; 0,10 donne en moyenne 4 mutations par génération ici, ce qui reste suivable et suffit à ne pas se bloquer.</p>
     <ul><li>pm trop faible : un gène perdu dans toute la population ne revient jamais.</li><li>pm trop forte : l'algorithme ressemble à un tirage au hasard.</li><li>Échange de deux gènes : garde le nombre d'objets constant, mais ne peut pas changer ce nombre seul.</li></ul>
-  </details><p class="retenir"><b>À retenir.</b> la mutation ramène des gènes que le croisement seul ne peut pas créer. Après mutation, on répare et on évalue chaque enfant.</p>
+  </details><p class="retenir"><b>À retenir.</b> la mutation change un chiffre de temps en temps (1 chance sur 10). Elle apporte des nouveautés que le croisement seul ne peut pas créer.</p>
 </section>
 
 <section id="generation" class="reveal">
   <p class="eyebrow" data-n="8">Étape 6 : recommencer</p>
   <h2>La génération suivante</h2>
-  <p class="lead">Les six enfants remplacent les parents. Une seule précaution : si le meilleur parent est meilleur que tous les enfants, il prend la place du pire enfant (<b>élitisme</b>). Ainsi, on ne perd jamais la meilleure solution trouvée.</p>
+  <p class="lead">Les 6 enfants prennent la place des parents : c'est la nouvelle génération.</p>
+  <p>Une sécurité quand même : si le meilleur parent est meilleur que tous les enfants, on le garde, et il remplace le plus mauvais enfant. Comme ça, on ne perd jamais le meilleur chargement trouvé. On appelle ça l'<b>élitisme</b>.</p>
   <div id="pGen"></div>
-  <h3>Quand s'arrêter ?</h3>
-  <p>On recommence la boucle (étapes 2 à 6) tant que les deux conditions sont vraies : moins de <b>30 générations</b> (Gmax), et un nouveau record trouvé dans les <b>10 dernières générations</b> (Smax). On renvoie le meilleur chargement vu depuis le début.</p>
+  <h3>Quand est-ce qu'on s'arrête ?</h3>
+  <p>On refait la boucle (noter, choisir, croiser, muter, remplacer) encore et encore. On s'arrête dans deux cas : quand on a fait <b>30 tours</b>, ou quand le meilleur score n'a pas progressé depuis <b>10 tours</b>. À la fin, on garde le meilleur chargement vu pendant toute la recherche.</p>
+  <details class="pq"><summary>La boucle complète, écrite comme un programme</summary>
   <pre class="algo" data-titre="Toute la boucle">t ← 0 ; stagnation ← 0
 P ← 6 chromosomes aléatoires, réparés et évalués        (étapes 1 et 2)
 TANT QUE t &lt; 30 ET stagnation &lt; 10
@@ -245,8 +255,8 @@ TANT QUE t &lt; 30 ET stagnation &lt; 10
         réparer et évaluer les 2 enfants
     élitisme ; P ← enfants ; t ← t + 1                      (étape 6)
     SI record battu : stagnation ← 0 SINON stagnation + 1
-RENVOYER le meilleur chromosome rencontré</pre>
-  <details class="pq"><summary>Pourquoi ce choix ? Et les autres possibilités</summary><p class="pq-t">Remplacement : générationnel avec élitisme</p>
+RENVOYER le meilleur chromosome rencontré</pre></details>
+  <details class="pq"><summary>Pour aller plus loin : pourquoi ce choix, et les autres possibilités</summary><p class="pq-t">Remplacement : générationnel avec élitisme</p>
     <p><span class="choix">Choix</span> les enfants remplacent les parents. Si le meilleur parent est strictement meilleur que le meilleur enfant, il prend la place du pire enfant.</p>
     <p><span class="choix">Pourquoi</span> la population garde sa taille et le meilleur niveau ne recule jamais, avec une seule comparaison à faire.</p>
     <ul><li>Sans élitisme : plus de diversité, mais la meilleure solution peut disparaître de la population.</li><li>Élitisme fort : converge vite, souvent trop vite.</li></ul>
@@ -269,13 +279,14 @@ RENVOYER le meilleur chromosome rencontré</pre>
     <h3>Élitisme et test de boucle</h3>
     <p id="txtFin"></p>
   </details>
-  <p class="retenir"><b>À retenir.</b> enfants + élitisme = nouvelle population. On boucle jusqu'à 30 générations ou 10 générations sans progrès.</p>
+  <p class="retenir"><b>À retenir.</b> les enfants remplacent les parents (on garde le meilleur parent si besoin), et on recommence. On s'arrête après 30 tours, ou après 10 tours sans progrès.</p>
 </section>
 
 <section id="simulateur" class="reveal">
   <p class="eyebrow" data-n="9">Laisser tourner</p>
   <h2>Laisser tourner la boucle</h2>
-  <p class="lead">Un cycle à la main, c'est long. Le simulateur enchaîne les générations avec les mêmes tirages : la génération 1 est celle que tu viens de calculer. Clique sur « Suivante » et regarde la meilleure fitness monter jusqu'à 40 à la génération 7, puis l'arrêt à la génération 17.</p>
+  <p class="lead">Faire tout ça à la main, c'est long ! Le simulateur fait les tours à ta place, avec exactement les mêmes nombres. Clique sur « Suivante » pour avancer d'un tour : la génération 1, c'est celle que tu viens de calculer.</p>
+  <p>Regarde la courbe : le meilleur score monte jusqu'à 40 au tour 7. Ensuite il ne bouge plus, et l'algorithme s'arrête au tour 17 (10 tours sans progrès).</p>
   <div class="card elev sim">
     <div class="sim-side">
       <p class="panel-title">Réglages</p>
@@ -315,15 +326,16 @@ RENVOYER le meilleur chromosome rencontré</pre>
 <section id="bilan" class="reveal">
   <p class="eyebrow" data-n="10">Résultat</p>
   <h2>A-t-on trouvé le meilleur chargement ?</h2>
-  <p class="lead">On compare l'algorithme génétique à deux autres méthodes : le glouton (prendre les objets les plus rentables au kilo tant qu'ils rentrent) et l'énumération des 128 chargements, qui donne la réponse exacte.</p>
+  <p class="lead">Est-ce que 40 est vraiment le meilleur score possible ? Pour le savoir, on compare avec deux autres méthodes. La méthode <b>gourmande</b> (on dit « glouton ») : on prend d'abord les objets qui rapportent le plus par kilo, tant qu'ils rentrent. Et la méthode <b>on teste tout</b> : on essaie les 128 chargements un par un, ce qui donne forcément la bonne réponse.</p>
   <div class="tab" id="tBilan"></div>
-  <p>Le glouton prend les objets par rapport utilité/poids décroissant : E, A, D, B. Il tombe à 15 kg et le dernier kilo ne sert à rien. L'algorithme génétique trouve mieux en remplaçant l'eau par l'oxygène, ce que le tri par rapport ne voit pas. Ce résultat dépend de la graine : avec nos réglages, 620 graines sur 1000 (graines 1 à 1000) atteignent 40. Avec la même méthode de comptage, N = 10 en donne 763 et N = 20 en donne 940. Le simulateur permet de changer N et la graine pour le constater.</p>
+  <p>Le glouton s'arrête à 39 : il prend E, A, D et B (15 kg), et le dernier kilo ne sert à rien. L'algorithme génétique trouve 40 en prenant la bouteille d'oxygène à la place de la réserve d'eau, une idée que le glouton ne peut pas avoir. Tester les 128 chargements confirme que 40 est le maximum.</p>
+  <p>Attention, l'algorithme génétique a eu un peu de chance ici. Avec d'autres nombres au hasard (d'autres graines), il trouve 40 dans 620 essais sur 1000. Avec une population plus grande, il réussit plus souvent : 763 fois sur 1000 avec 10 chargements, 940 fois avec 20.</p>
   <div class="card">
     <h3 style="margin-top:0">Vérification avec un outil en ligne</h3>
     <p>L'outil <a href="https://web-apps.thecoatlessprofessor.com/optimization/knapsack-app/" target="_blank" rel="noopener">0/1 Knapsack Problem Solver</a> résout le problème par programmation dynamique, avec un mode pas à pas. Saisis une capacité de 16 et les 7 couples (poids, valeur). Il confirme 40 avec les objets 1, 2, 5 et 7, soit A, B, E et G. Cette méthode exacte sert de référence pour contrôler notre résultat. L'outil ne simule aucun algorithme génétique.</p>
     <figure><img src="images/outil_en_ligne.png" alt="Résultat de l'outil en ligne : valeur maximale 40, poids total 16, objets 1, 2, 5 et 7" loading="lazy" width="900"><figcaption>Capture du 06/11/2026, données du fil rouge.</figcaption></figure>
   </div>
-<p class="retenir"><b>À retenir.</b> l'algorithme génétique a trouvé l'optimum (40) là où le glouton s'arrête à 39. Il ne le prouve pas : seule une méthode exacte le garantit.</p>
+<p class="retenir"><b>À retenir.</b> l'algorithme génétique a trouvé le meilleur chargement (40 points), mieux que le glouton (39). Mais il ne peut pas prouver que c'est le meilleur : pour en être sûr, il faut tout tester.</p>
 </section>
 </div>
 

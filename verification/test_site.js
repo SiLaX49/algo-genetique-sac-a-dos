@@ -48,7 +48,7 @@ const R = require("./resultats.json");
   check((await p.innerText("#pCrois")).includes("⌊0,794 × 6⌋ + 1 = 5"), "parcours : point de coupure");
   await aller(p, "mutation");
   const mu = await p.innerText("#pMutEx");
-  check(mu.includes("0,080 (E) et 0,044 (G)") && mu.includes("fitness vaut 29"), "parcours : mutation puis réparation");
+  check(mu.includes("E (0,080) et G (0,044)") && mu.includes("sa note vaut 29"), "parcours : mutation puis réparation");
   check((await p.$$eval("#pMutTab tbody tr", tr => tr.map(l => +l.lastElementChild.innerText))).join() === C0.enfants.map(x => x.f).join(), "parcours : fitness des enfants");
   await aller(p, "generation");
   const ge = await p.innerText("#pGen");
