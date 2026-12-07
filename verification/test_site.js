@@ -154,7 +154,7 @@ const R = require("./resultats.json");
     check(W.exa.fE.join() === X.enfants.map(x => x.f).join() && W.exa.nouv.join() === X.nouvelle.join() && W.exa.opt === X.optimum && W.exa.gl === X.glouton.f, "entraînement : examen Q3 à Q6");
     await pe.$$eval("details", ds => ds.forEach(d => { d.open = true; }));
     const co = await pe.innerText("#exaCo");
-    check(co.includes("Total = 16 + 15 + 19 + 10 = 60") && co.includes("l'élitisme ne s'applique pas"), "entraînement : textes du corrigé");
+    check(co.includes("16 + 15 + 19 + 10 = 60") && co.includes("(16 + 15) ÷ 60 = 31 ÷ 60 ≈ 0,517") && co.includes("⌊0,40 × 4⌋ + 1 = ⌊1,60⌋ + 1 = 1 + 1 = 2") && co.includes("(19 + 19 + 16 + 10) ÷ 4 = 64 ÷ 4 = 16") && co.includes("l'élitisme ne s'applique pas"), "entraînement : calculs détaillés du corrigé");
     const mob = await b.newPage({ viewport: { width: 390, height: 800 } });
     await mob.goto("http://localhost:8123/entrainement.html", { waitUntil: "load" });
     check(await mob.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 0, "entraînement : pas de débordement mobile");
@@ -175,6 +175,19 @@ const R = require("./resultats.json");
     await p.click('.lg-n[data-id="croisement"]');
     await p.waitForFunction(() => document.getElementById("croisement").classList.contains("on"));
     check(true, "logigramme : clic vers la page Croiser");
+  }
+  // Corrections détaillées : chaque nombre avec son calcul (mallette et valise)
+  {
+    await aller(p, "exercice");
+    await p.$$eval("#exercice details", ds => ds.forEach(d => { d.open = true; }));
+    const mc = await p.innerText("#exoCorr");
+    check(mc.includes("10 + 19 + 12 + 20 = 61") && mc.includes("(10 + 19) ÷ 61 = 29 ÷ 61 ≈ 0,475") && mc.includes("0,545 : 0,475 ≤ 0,545 < 0,672 → #3") && mc.includes("⌊0,792 × 4⌋ + 1 = ⌊3,168⌋ + 1 = 3 + 1 = 4") && mc.includes("égalité avec E") && mc.includes("15 − 2 = 13 kg"), "mallette : calculs détaillés");
+    await aller(p, "valise");
+    await p.$$eval("#valise details", ds => ds.forEach(d => { d.open = true; }));
+    const vc = await p.innerText("#valCorr");
+    const V = await p.evaluate(() => window.__VALISE);
+    check(V.F.join() === "23,12,0,15" && V.par.join() === "0,3,1,0" && V.enfants.join() === "100011,001101,010101,101010" && V.fApres === 28 && V.opt === 28, "valise : résultats");
+    check(vc.includes("4 + 1 + 2 = 7 kg") && vc.includes("10 + 6 + 7 = 23") && vc.includes("11 > 10 : pénalité") && vc.includes("(23 + 12) ÷ 50 = 35 ÷ 50 = 0,70") && vc.includes("gène 1 : 0,07 < 0,10") && vc.includes("10 + 5 + 6 + 7 = 28"), "valise : calculs détaillés");
   }
   // Barre du haut identique sur toutes les pages (Principe était introuvable depuis le cours)
   {

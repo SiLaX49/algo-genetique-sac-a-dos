@@ -63,14 +63,23 @@
   $("lExoTir").innerHTML = cx.couples.map((k, i) => "<li>Couple " + (i + 1) + " : parents " + virg(k.r1, 3) + " et " + virg(k.r2, 3) + " ; croisement " + virg(k.rc, 3) + (k.croise ? " ; point " + virg(k.rp, 3) + " (point = ⌊r × 4⌋ + 1)" : "") + "</li>").join("") +
     cx.enfants.map((x, i) => "<li>Mutation enfant " + (i + 1) + " : " + x.tm.map(r => virg(r, 3)).join(" ; ") + "</li>").join("");
   const el = cx.elitisme, gx = AG.glouton(EX), ox = AG.exact(EX);
+  const OX = EX.objets, fX = Px.map(x => x.f), fEx = cx.enfants.map(x => x.f), mx = Math.max(...fEx);
   $("exoCorr").innerHTML =
-    table(["#", "Tiré", "Poids brut", "Réparation", "Final", "Poids", "Fitness", "P<sub>i</sub>", "Cumul"], Px.map((x, i) => [i + 1, chrom(x.brut), x.poidsBrut, ligneRep(x, EX), chrom(x.g), x.p, x.f, pct(cx.roulette.probas[i]), virg(cx.roulette.cumuls[i], 3)])) +
-    "<p>Somme des fitness : " + cx.roulette.somme + ".</p>" +
-    table(["Couple", "Parents", "Croisement", "Enfants"], cx.couples.map((k, i) => [i + 1, "#" + (k.i1 + 1) + " et #" + (k.i2 + 1), k.croise ? "oui, point " + k.point : "non", chrom(k.e1, { cut: k.point }) + " " + chrom(k.e2, { cut: k.point })])) +
-    "<p></p>" + table(["Enfant", "Après mutation", "Poids", "Réparation", "Final", "Poids", "Fitness"], cx.enfants.map((x, i) => [i + 1, chrom(x.brut, { m: x.muts }), x.poidsBrut, ligneRep(x, EX), chrom(x.g), x.p, x.f])) +
-    "<p>Élitisme : le meilleur parent (#" + (el.parent + 1) + ", fitness " + Px[el.parent].f + ") bat le meilleur enfant (" + Math.max(...cx.enfants.map(x => x.f)) + "). Il remplace donc le pire, l'enfant " + (el.remplace + 1) + " (fitness " + cx.enfants[el.remplace].f + ").</p>" +
-    "<p>Nouvelle population : " + cx.suivante.map(x => chrom(x.g) + " (" + x.f + ")").join(" ; ") + ". Fitness moyenne : " + virg(rx.generations[0].moyenne, 2) + " → " + virg(rx.generations[1].moyenne, 2) + ".</p>" +
-    "<p>Glouton : " + nomsSac(gx.g, EX) + ", " + gx.p + " kg, " + gx.f + " points. Optimum (32 cas énumérés) : " + nomsSac(ox.g, EX) + ", " + ox.p + " kg, " + ox.f + " points. Après ce cycle, le meilleur vaut " + rx.meilleur.f + " : il faudrait continuer.</p>";
+    "<h4>Q1. Réparer et noter</h4>" +
+    table(["#", "Tiré", "Poids", "Réparation", "Après", "Note"], Px.map((x, i) => [i + 1, chrom(x.brut), CALC.poids(x.brut, OX), CALC.reparation(x.brut, x.retires, OX, EX.C), chrom(x.g), "<b>" + CALC.valeur(x.g, OX) + "</b>"])) +
+    "<h4>Q2. Roulette</h4><p>Total des notes : " + CALC.total(fX) + ".</p>" +
+    table(["#", "Note", "Taille de la case P<sub>i</sub> = f ÷ total", "Limite (cumul)"], Px.map((x, i) => [i + 1, x.f, CALC.part(x.f, cx.roulette.somme), CALC.limite(fX, i, cx.roulette.somme)])) +
+    "<h4>Q3. Couples</h4>" +
+    table(["Couple", "Parent 1", "Parent 2"], cx.couples.map((k, i) => [i + 1, CALC.choix(k.r1, cx.roulette.cumuls, k.i1, null, 3), CALC.choix(k.r2, cx.roulette.cumuls, k.i2, null, 3)])) +
+    "<h4>Q4. Croisement</h4>" +
+    table(["Couple", "On croise ?", "Point de coupure", "Échange des morceaux"], cx.couples.map((k, i) => [i + 1, virg(k.rc, 3) + (k.croise ? " &lt; 0,80 : oui" : " ≥ 0,80 : non"), k.croise ? CALC.point(k.rp, EX.objets.length, 3) : "-", CALC.croisement(Px[k.i1].g, Px[k.i2].g, k.point)])) +
+    "<h4>Q5. Mutation, puis réparation</h4>" +
+    table(["Enfant", "Avant", "Tirages comparés à 0,10", "Après", "Poids", "Réparation", "Note"], cx.enfants.map((x, i) => [i + 1, chrom(x.avantMut), CALC.mutation(x.avantMut, x.tm, OX, 0.1, 3), chrom(x.brut, { m: x.muts }), CALC.poids(x.brut, OX), CALC.reparation(x.brut, x.retires, OX, EX.C), "<b>" + CALC.valeur(x.g, OX) + "</b>"])) +
+    "<h4>Q6. Élitisme et nouvelle population</h4><p>Meilleur parent = max(" + fX.join(" ; ") + ") = " + Px[el.parent].f + " (#" + (el.parent + 1) + "). Meilleur enfant = max(" + fEx.join(" ; ") + ") = " + mx + ". Comme " + Px[el.parent].f + " &gt; " + mx +
+    ", le parent remplace le plus mauvais enfant, min(" + fEx.join(" ; ") + ") = " + cx.enfants[el.remplace].f + " (enfant " + (el.remplace + 1) + ").</p>" +
+    "<p>Nouvelle population : " + cx.suivante.map(x => chrom(x.g) + " (" + x.f + ")").join(" ; ") + ".</p><p>Moyenne avant : " + CALC.moyenne(fX) + ". Moyenne après : " + CALC.moyenne(cx.suivante.map(x => x.f)) + ".</p>" +
+    "<h4>Q7. Comparaison</h4><p>Glouton : " + nomsSac(gx.g, EX) + ", " + CALC.poids(gx.g, OX) + ", " + CALC.valeur(gx.g, OX) + " points. Optimum (2<sup>5</sup> = 32 cas énumérés) : " + nomsSac(ox.g, EX) + ", " + CALC.poids(ox.g, OX) + ", " + CALC.valeur(ox.g, OX) + " points. " +
+    "Après ce cycle, le meilleur vaut " + rx.meilleur.f + " : mieux que le glouton, pas encore l'optimum. Pas de nouveau record (stagnation = 1), t = 1 &lt; 30 : il faudrait continuer.</p>";
 
   // ---------- Simulateur ----------
   const champs = { N: "sN", pc: "sPc", pm: "sPm", Gmax: "sG", Smax: "sS", graine: "sGr" };

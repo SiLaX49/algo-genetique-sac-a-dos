@@ -236,3 +236,11 @@ Trois propositions dessinées (A logigramme complet en colonne, B boucle en cerc
 - `images/logigramme.png` : le logigramme du site (version neutre, sans case surlignée), rendu à partir de `js/logigramme.js`.
 - Word v2026-12-07 reconstruit (pas encore déposé) : en section 3, après le pseudo-code, une phrase sur le test de boucle et la figure « Figure 1 : logigramme de l'algorithme retenu ». Figures renumérotées dans l'ordre du document (1 logigramme, 2 courbe, 3 outil en ligne, 4 QR code, 5 simulateur ; avant, la figure 4 venait avant la 3).
 - Cours sur 6 pages (limite : 8 hors annexe), annexe sur 3 pages, 9 pages au total. `verifier_docx.py` OK.
+
+## 07/12/2026 : calculs détaillés dans toutes les corrections (demande du groupe)
+
+Demande : « dans les corrections, précise bien les calculs que tu as faits pour trouver tes chiffres ».
+- Nouveau `js/calculs.js`, partagé par le site et le Word : poids et utilités en sommes (« 4 + 3 + 2 = 9 kg »), réparation pas à pas avec les rapports utilité ÷ poids et le départage à égalité, case de roulette (« 19 ÷ 61 ≈ 0,311 ») et limite (« (10 + 19) ÷ 61 = 29 ÷ 61 ≈ 0,475 »), choix du parent (« 0,545 : 0,475 ≤ 0,545 < 0,672 → #3 »), point de coupure (« ⌊0,792 × 4⌋ + 1 = ⌊3,168⌋ + 1 = 3 + 1 = 4 »), échange des morceaux, mutation gène par gène, moyenne, max et min pour l'élitisme.
+- Site : corrections de la mallette (`js/site.js`), de la valise (désormais générée par `js/valise.js` au lieu d'être écrite à la main, mêmes résultats) et de toute la page d'entraînement (exercices 1 à 5 et sujet type, glouton compris).
+- Word v2026-12-07 reconstruit (pas encore déposé) : corrections des exercices 1 et 2 en annexe avec les mêmes calculs détaillés. Cours inchangé sur les pages 1 à 6 ; l'annexe passe de 3 à 5 pages (hors limite des 8 pages).
+- Vérification : `test_site.js` contrôle les calculs détaillés de la mallette, de la valise et du sujet type ; `verifier_docx.py` accepte maintenant les tirages séparés par « ; » ; `verifier.py` OK. Aucun résultat numérique n'a changé.
