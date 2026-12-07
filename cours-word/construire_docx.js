@@ -36,6 +36,7 @@ function tab(ent, lignes, poids, monoCols = [], fondLigne) {
 }
 const esp = (n = 100) => new Paragraph({ children: [], spacing: { after: n, line: 120 } });
 const img = (f, w, h, alt) => new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 50 }, children: [new ImageRun({ type: "png", data: fs.readFileSync(path.join(ROOT, "images", f)), transformation: { width: w, height: h }, altText: { title: alt, description: alt, name: alt } })] });
+const qr = () => new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 30 }, children: [new ImageRun({ type: "png", data: fs.readFileSync(path.join(ROOT, "images", "qr_site.png")), transformation: { width: 92, height: 92 }, altText: { title: "QR code du site", description: "QR code vers " + SITE, name: "QR code" } })] });
 const leg = s => new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 110 }, children: [t(s, { italics: true, size: 17, color: "5A606A" })] });
 const pseudo = l => l.map((s, i) => new Paragraph({ shading: { type: ShadingType.CLEAR, fill: "F2F1EC", color: "auto" }, spacing: { after: i === l.length - 1 ? 110 : 0, line: 245 }, children: [new TextRun({ text: s, font: MONO, size: 17 })] }));
 const rep = (x, pb) => x.retires.length ? "retire " + x.retires.map(i => pb.objets[i].id).join(", ") : "aucune";
@@ -55,6 +56,7 @@ const corps = [
   new Paragraph({ spacing: { after: 110 }, children: [t("Version vivante du cours, avec simulateur : "), lien(SITE, SITE)] }),
   H1("1. Objectif du chapitre"),
   P("À la fin de ce chapitre, vous savez dérouler à la main un cycle complet d'algorithme génétique sur un sac à dos binaire, et justifier chaque réglage. Le sujet 3 résout le même problème de façon exacte par séparation et évaluation (Balas). Ici, on change de famille : un algorithme génétique est une **métaheuristique stochastique**. Il fait évoluer une population de solutions au hasard des croisements et des mutations, et trouve souvent une très bonne réponse en peu de calculs. Il ne prouve jamais qu'elle est optimale."),
+  P("Ce document suit le même découpage que le site : **comprendre** (parties 2 à 4), **voir l'algorithme tourner** sur le fil rouge (parties 5 et 6), puis **s'entraîner** avec deux exercices corrigés, la mallette du technicien réseau et la valise low cost. Les chiffres sont les mêmes partout."),
   H1("2. Le problème et le fil rouge"),
   P("Un drone de secours doit ravitailler un randonneur bloqué en montagne. Il emporte **16 kg au maximum** et sept équipements sont disponibles. Chacun a un poids et une valeur, note d'utilité sur le terrain. Un objet est pris ou laissé, jamais à moitié."),
   objets(F.pb), esp(),
@@ -111,8 +113,10 @@ const corps = [
   new Paragraph({ spacing: { after: 90 }, children: [t("Outil de résolution : "), lien("0/1 Knapsack Problem Solver", OUTIL), t(". Saisir la capacité 16 et les sept couples (poids, valeur), puis « Solve ». Le mode « Solve (Step-by-Step) » montre le raisonnement. L'outil résout le problème par programmation dynamique, donc de façon exacte. Il confirme l'optimum : valeur 40, objets 1, 2, 5 et 7, soit A, B, E et G.")] }),
   img("outil_en_ligne_court.png", 400, 245, "Résultat de l'outil en ligne : valeur 40, poids 16"),
   leg("Figure 2 : l'outil en ligne appliqué au fil rouge (capture du 06/11/2026)."),
-  new Paragraph({ spacing: { after: 90 }, children: [t("Notre simulateur : "), lien(SITE + "#simulateur", SITE + "#simulateur"), t(". Le bouton « Rejouer le fil rouge » redonne exactement les chiffres ci-dessus, génération par génération. Changer la graine ou pm montre l'effet des réglages.")] }),
-  P("Le site propose aussi trois outils interactifs : un couple du cycle 1 rejoué étape par étape (croisement, mutation, réparation), un quiz corrigé de 8 questions et un défi où l'on compose son propre chargement pour battre le glouton. L'exercice de l'annexe y a aussi une auto-correction : on saisit ses fitness et sa nouvelle population, et le site indique ce qui est juste."),
+  new Paragraph({ spacing: { after: 90 }, children: [t("Notre simulateur : "), lien(SITE + "#simulateur", SITE + "#simulateur"), t(". Le bouton « Fil rouge » redonne exactement les chiffres ci-dessus, génération par génération. Changer la graine ou pm montre l'effet des réglages.")] }),
+  P("Le site est découpé en 13 pages courtes, regroupées comme ce document en quatre parties (comprendre, voir tourner, s'entraîner, conclure). Il ajoute ce que le papier ne permet pas : un couple du cycle 1 rejoué au ralenti, un défi où l'on compose son propre chargement, une page « Trouve l'erreur » et un quiz corrigé de 8 questions. Les deux exercices de ce document y sont repris avec leur correction à déplier. La mallette réseau a en plus une auto-correction : on saisit ses fitness et sa nouvelle population, et le site indique ce qui est juste."),
+  qr(),
+  leg("Figure 4 : QR code vers le site, à projeter pendant la séance."),
   new Paragraph({ spacing: { after: 90 }, children: [t("Fiche mémo d'une page A4, à imprimer pour le monitorat : "), lien(SITE + "memo.html", SITE + "memo.html"), t(". Elle reprend les réglages, les formules à savoir refaire, les résultats du fil rouge et les pièges fréquents.")] }),
   img("simulateur_court.png", 340, 264, "Simulateur du site à la génération 7"),
   leg("Figure 3 : le simulateur à la génération 7, où le record de 40 apparaît."),
@@ -130,12 +134,12 @@ const corps = [
   L("D. E. Goldberg, Genetic Algorithms in Search, Optimization and Machine Learning, Reading (Massachusetts), Addison-Wesley, 1989."),
   L("H. Kellerer, U. Pferschy, D. Pisinger, Knapsack Problems, Berlin, Springer, 2004, DOI 10.1007/978-3-540-24777-7."),
   new Paragraph({ numbering: { reference: "puces", level: 0 }, spacing: { after: 30 }, children: [lien("0/1 Knapsack Problem Solver (outil en ligne)", OUTIL)] }),
-  L("Le fil rouge et l'exercice sont originaux. Leurs calculs sont vérifiés par script (dossier verification/ du dépôt)."),
+  L("Le fil rouge et les deux exercices sont originaux. Leurs calculs sont vérifiés par script (dossier verification/ du dépôt)."),
 ];
 const cx = E.run.cycles[0], Px = E.run.generations[0].pop, el = cx.elitisme;
 const annexe = [
   new Paragraph({ children: [new PageBreak()] }),
-  H1("Annexe : exercice complémentaire (15 minutes)"),
+  H1("Exercice complémentaire 1 : la mallette du technicien réseau (15 minutes)"),
   P(`Un technicien réseau part en intervention avec une mallette limitée à **${E.pb.C} kg**. Il doit choisir parmi cinq équipements (valeur = utilité pour l'intervention).`),
   objets(E.pb), esp(70),
   P("Appliquez les choix du cours : réparation, roulette, croisement à 1 point avec point = ⌊r × 4⌋ + 1, pc = 0,8, pm = 0,10, élitisme. N = 4. Effectuez **un cycle complet** avec les données suivantes."),
@@ -143,7 +147,7 @@ const annexe = [
   tab(["Couple", "Tirage parent 1", "Tirage parent 2", "Tirage pc", "Tirage point"], cx.couples.map((k, i) => [i + 1, v(k.r1, 3), v(k.r2, 3), v(k.rc, 3), k.croise ? v(k.rp, 3) : "inutile"]), [12, 22, 22, 22, 22]), esp(70),
   tab(["Enfant", "Tirages de mutation (A à E)"], cx.enfants.map((x, i) => [i + 1, x.tm.map(r => v(r, 3)).join(" ; ")]), [15, 85]), esp(70),
   L("Q1. Réparez si nécessaire, calculez poids et fitness."), L("Q2. Calculez Pᵢ et les cumuls."), L("Q3. Identifiez les parents de chaque couple."), L("Q4. Réalisez les croisements."), L("Q5. Appliquez les mutations, puis réparez."), L("Q6. Appliquez l'élitisme et donnez la nouvelle population."), L("Q7. Comparez au glouton et à l'optimum, et dites s'il faut continuer."),
-  H1P("Correction détaillée"),
+  H1P("Correction de l'exercice 1"),
   H2("Q1 et Q2"),
   tabPop(E), esp(70),
   P(`Le #3 (C + E) pèse 5 + 6 = 11 > 10. Rapports : C = 2,00 et E = 2,00, égalité, donc on retire C, la lettre la plus basse. Il reste E : 6 kg, valeur 12. Σf = ${cx.roulette.somme}. P₁ = 10 / 61 = 16,4 %, et ainsi de suite.`),
@@ -158,6 +162,36 @@ const annexe = [
   H2("Q7"),
   P(`Glouton : ${noms(E.glouton.g, E.pb)}, ${E.glouton.p} kg, valeur ${E.glouton.f}. L'optimum, obtenu en énumérant les 32 cas, est ${noms(E.exact.g, E.pb)} : ${E.exact.p} kg, valeur ${E.exact.f}. Après ce cycle, le meilleur vaut ${E.run.meilleur.f} : mieux que le glouton, mais pas l'optimum. Le record n'a pas été battu, donc stagnation = 1 ; on a t = 1 < 30 et stagnation < 10 : on continue.`),
 ];
+
+// ---------- Exercice 2 : la valise low cost (variante pénalité, sans élitisme) ----------
+const VA = { C: 10, objets: [["1", "Ordinateur", 4, 10], ["2", "Chaussures", 3, 4], ["3", "Pull", 2, 5], ["4", "Trousse de toilette", 1, 6], ["5", "Livres", 3, 3], ["6", "Appareil photo", 2, 7]].map(([id, nom, p, v]) => ({ id, nom, p, v })) };
+const VAL = (() => {
+  const ev = g => { const p = VA.objets.reduce((a, o, i) => a + (g[i] === "1" ? o.p : 0), 0), u = VA.objets.reduce((a, o, i) => a + (g[i] === "1" ? o.v : 0), 0); return { g, p, u, f: p <= VA.C ? u : 0 }; };
+  const pop = ["100101", "011010", "110110", "001011"].map(ev);
+  const S = pop.reduce((a, x) => a + x.f, 0); let c = 0; const cum = pop.map(x => (c += x.f / S));
+  const tire = r => cum.findIndex(q => q > r);
+  const tir = [0.21, 0.85, 0.55, 0.40], par = tir.map(tire), coupes = [3, 2];
+  const enf = []; [[par[0], par[1]], [par[2], par[3]]].forEach(([a, b2], k) => { const x = pop[a].g, y = pop[b2].g, q = coupes[k]; enf.push({ g: x.slice(0, q) + y.slice(q), k, q }, { g: y.slice(0, q) + x.slice(q), k, q }); });
+  const tm = [0.07, 0.52, 0.33, 0.91, 0.18, 0.64];
+  const mute = enf[1].g.split("").map((x, i) => (tm[i] < 0.10 ? (x === "1" ? "0" : "1") : x)).join("");
+  let opt = ev("000000"); for (let m = 0; m < 64; m++) { const e = ev(m.toString(2).padStart(6, "0")); if (e.f > opt.f) opt = e; }
+  return { ev, pop, S, cum, tir, par, enf: enf.map(e => ({ ...e, ...ev(e.g) })), tm, mute: ev(mute), avant: ev(enf[1].g), opt };
+})();
+const nomsVA = g => VA.objets.filter((_, i) => g[i] === "1").map(o => o.nom.toLowerCase()).join(", ");
+const exo2 = [
+  H1P("Exercice complémentaire 2 : la valise low cost (15 minutes)"),
+  P(`Week-end avec une compagnie low cost : le bagage cabine est limité à **${VA.C} kg**. Six affaires attendent sur le lit, chacune avec une note d'utilité.`),
+  tab(["Gène", "Objet", "Poids (kg)", "Utilité", "Utilité / poids"], VA.objets.map(o => [o.id, o.nom, o.p, o.v, v(o.v / o.p, 2)]), [8, 40, 16, 16, 20]), esp(60),
+  P("**Variante à repérer.** Ici, une valise trop lourde n'est pas réparée : sa fitness vaut 0 (pénalité, alternative vue en 4.2). Pas d'élitisme. Le reste ne change pas : roulette, croisement à 1 point avec pc = 0,8, pm = 0,10 par gène. N = 4."),
+  P("**Population :** " + VAL.pop.map((x, i) => `I${i + 1} \`${x.g}\``).join(", ") + ". **Tirages :** roulette " + VAL.tir.map(r => v(r, 2)).join(" ; ") + " (parents 1 et 2 = couple 1) ; pc : 0,35 et 0,62 ; coupure après le gène 3 (couple 1) et après le gène 2 (couple 2) ; mutation de l'enfant 2 : " + VAL.tm.map(r => v(r, 2)).join(" ; ") + " ; aucun tirage sous 0,10 pour les autres enfants."),
+  L("Q1. Que signifie `100101` ? Calculez poids, utilité et fitness de I1 à I4."), L("Q2. Calculez Pᵢ et les cumuls, puis formez les couples."), L("Q3. Croisez et évaluez les enfants, puis appliquez la mutation."), L("Q4. Comparez le meilleur avant et après. Combien de valises faudrait-il tester en force brute ?"),
+  H2("Correction de l'exercice 2"),
+  tab(["Individu", "Chromosome", "Poids", "Utilité", "Fitness f", "Pᵢ = f / Σf", "Cumul"], VAL.pop.map((x, i) => [`I${i + 1}`, x.g, x.p, x.u, x.f + (x.p > VA.C ? " (trop lourd)" : ""), `${x.f}/${VAL.S} = ${v(x.f / VAL.S, 2)}`, v(VAL.cum[i], 2)]), [10, 14, 9, 9, 18, 22, 10], [1]), esp(60),
+  P(`Q1 et Q2. \`100101\` = ${nomsVA("100101")}. I3 pèse ${VAL.pop[2].p} kg : sa fitness tombe à 0 et il ne peut plus être tiré. ` + `${v(VAL.tir[0], 2)} → I${VAL.par[0] + 1} et ${v(VAL.tir[1], 2)} → I${VAL.par[1] + 1} : couple 1 = I${VAL.par[0] + 1} × I${VAL.par[1] + 1}. ${v(VAL.tir[2], 2)} → I${VAL.par[2] + 1} et ${v(VAL.tir[3], 2)} → I${VAL.par[3] + 1} : couple 2 = I${VAL.par[2] + 1} × I${VAL.par[3] + 1}.`),
+  tab(["Enfant", "Couple", "Après croisement", "Poids", "Fitness", "Après mutation", "Fitness finale"], VAL.enf.map((e, i) => [`E${i + 1}`, e.k + 1, coupe(e.g.split(""), e.q), e.p, e.f, i === 1 ? VAL.mute.g : e.g, i === 1 ? VAL.mute.f : e.f]), [10, 10, 20, 10, 12, 20, 18], [2, 5]), esp(60),
+  P(`Q3. Les deux tirages pc sont inférieurs à 0,8 : les deux couples croisent. Aucun enfant ne dépasse I1 (${VAL.pop[0].f}). Pour E2, seul le premier tirage (0,07) est sous 0,10 : le gène 1 bascule et \`${VAL.avant.g}\` devient \`${VAL.mute.g}\`, soit ${nomsVA(VAL.mute.g)} : ${VAL.mute.p} kg, utilité **${VAL.mute.f}**.`),
+  P(`Q4. Le meilleur passe de ${Math.max(...VAL.pop.map(x => x.f))} à ${VAL.mute.f} en une génération. La force brute teste 2⁶ = 64 valises et confirme l'optimum ${VAL.opt.f} (\`${VAL.opt.g}\`). Ici, c'est une seule mutation, et non le croisement, qui trouve la meilleure solution. Avec la réparation du cours, I3 aurait perdu les livres (plus petit rapport) et serait resté dans la roulette avec 20 points.`),
+];
 const tete = (lvl, size, before, after, color) => ({ run: { font: FONT, size, bold: true, color }, paragraph: { spacing: { before, after }, keepNext: true, outlineLevel: lvl } });
 const doc = new Document({
   creator: "Noa Morisseau", title: "Algorithme génétique sur le sac à dos binaire", language: { value: "fr-FR" },
@@ -165,6 +199,6 @@ const doc = new Document({
   numbering: { config: [{ reference: "puces", levels: [{ level: 0, format: LevelFormat.BULLET, text: "•", alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 300, hanging: 200 } } } }] }] },
   sections: [{ properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1000, bottom: 900, left: 1134, right: 1134 } } },
     footers: { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [t("Sujet 7, algorithme génétique, page ", { size: 16, color: "5A606A" }), new TextRun({ children: [PageNumber.CURRENT], font: FONT, size: 16, color: "5A606A" })] })] }) },
-    children: [...corps, ...annexe] }]
+    children: [...corps, ...annexe, ...exo2] }]
 });
 Packer.toBuffer(doc).then(buf => fs.writeFileSync(SORTIE, buf));

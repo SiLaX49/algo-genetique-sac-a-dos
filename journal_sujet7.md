@@ -137,3 +137,35 @@
 - Références : vérifiées, point clos.
 
 **Pour la suite** : à partir du 08/12, plus de modification du Word ; fiche d'animation orale pour le 11/12 dans `cours-word/`.
+
+## 06/12/2026 : ajout manuel (hors tâche planifiée)
+
+**Site**
+- Page du cours découpée en quatre parties : Comprendre (problème, principe, phases), Voir l'algorithme tourner (cycle à la main, animation, simulateur), S'entraîner (défi, deux exercices, trouve l'erreur, quiz), Conclure (bilan, références). Plan en cartes sous l'accueil, bandeau de couleur par partie, sommaire groupé par partie, sections numérotées 1.1 à 4.2. Le bilan passe en partie 4.
+- Nouvel exercice 2 « La valise low cost » (`#valise`) : C = 10 kg, 6 objets, N = 4, variante pénalité (fitness 0 si trop lourd), sans élitisme, tirages fournis. Correction : le meilleur passe de 23 à 28 grâce à une mutation sur l'enfant E2 ; 28 est l'optimum (64 valises testées).
+- Nouvelle page `qr.html` : QR code (SVG en dur, aucune dépendance) vers https://silax49.github.io/algo-genetique-sac-a-dos/, imprimable. Lien « QR code » ajouté dans la barre de toutes les pages.
+
+**Vérification** : `test_site.js` OK, QR décodé avec OpenCV, aucun débordement à 390 px, calculs de la valise recalculés en Python.
+- Plus de défilement d'un seul bloc : `js/pages.js` affiche l'accueil (hero et plan), puis une section par page, 13 pages en tout. Chaque page montre sa partie, « Page k sur 13 », une barre de progression et des boutons précédent / suivant. Les liens internes (`#simulateur`, `#defi`...) ouvrent la bonne page. Sans JavaScript ou à l'impression, tout reste affiché. `test_site.js` navigue maintenant page par page et vérifie les 13 pages.
+
+**Word** : nouvelle version `cours-word/sujet7_cours_v2026-12-06.docx`, prête pour le dépôt du 08/12 (versions précédentes conservées).
+- Le document suit le découpage du site (comprendre, voir tourner, s'entraîner) et l'annonce dès l'objectif.
+- L'annexe devient « Exercice complémentaire 1 : la mallette du technicien réseau », avec sa correction.
+- Nouvel « Exercice complémentaire 2 : la valise low cost », énoncé et correction sur une page. Les chiffres sont calculés par `construire_docx.js` (aucun saisi à la main) et identiques à la section `#valise` du site.
+- Section 7 : nom du bouton corrigé (« Fil rouge »), organisation du site en 13 pages, QR code vers le site (`images/qr_site.png`, décodé et vérifié).
+- 8 pages sous LibreOffice, la limite du sujet. `verifier_docx.py` : OK.
+
+**Reste à faire avant le dépôt** : noms du groupe à la place de « [membres à compléter] », fiche de déclaration d'usage de l'IA, ouverture dans Word pour contrôler la mise en page (rendu vérifié sous LibreOffice).
+
+## 07/12/2026 : résolution du conflit de la PR #9 (hors passage hebdomadaire)
+
+La PR #9 (semaine 49) était en conflit avec `main` après les PR #10 à #13. `main` a été fusionnée dans la branche.
+- Gardé de `main` : découpage en 13 pages (`js/pages.js`), deux exercices, refonte visuelle, QR code, navigation page par page dans `test_site.js`.
+- Reporté de la PR #9 : auto-correction de la mallette (`js/autocorr.js`, page `#exercice`), son test (lancé après `aller(p, "exercice")`), références vérifiées et complétées dans `construire_docx.js`.
+- Journal : les entrées du 03/12 et du 06/12 sont conservées toutes les deux.
+
+**Word** : nouvelle version `cours-word/sujet7_cours_v2026-12-07.docx`, construite à partir de la v2026-12-06 de Noa. Seules différences avec elle : références complétées (lieux, DOI, dates de consultation) et une phrase sur l'auto-correction de la mallette. 8 pages sous LibreOffice, même découpage (cours p. 1 à 5, exercice 1 p. 6 et 7, exercice 2 p. 8). C'est la version à déposer si cette PR est fusionnée avant le 08/12 à 8h30 ; sinon la v2026-12-06 reste valable.
+
+**Vérification** : `verifier.py`, `test_site.js` (13 pages, auto-correction 12 / 12 puis 11 / 12), `verifier_docx.py` sur les v2026-12-06 et v2026-12-07 : OK.
+
+**Reste avant le dépôt** : noms du groupe, fiche IA, contrôle de la mise en page dans Word, lien de l'outil en ligne à ouvrir dans un navigateur.

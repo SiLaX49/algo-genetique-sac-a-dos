@@ -9,7 +9,20 @@ const R = require("./resultats.json");
   p.on("pageerror", e => check(false, "JS " + e.message));
   p.on("console", m => { if (m.type() === "error") check(false, "console " + m.text()); });
   await p.goto("http://localhost:8123/index.html", { waitUntil: "load" });
+  const aller = async (pg, id) => { await pg.evaluate(id => { location.hash = id; }, id); await pg.waitForFunction(id => document.getElementById(id).classList.contains("on"), id); };
+  // Pages : l'accueil n'affiche aucune section, chaque section est une page avec précédent / suivant
+  check(await p.evaluate(() => document.querySelectorAll("main .bloc > section.on").length === 0 && !document.querySelector(".hero").hidden), "pages : accueil seul");
+  const nPages = await p.evaluate(() => window.__PAGES.total);
+  check(nPages === 13, "pages : 13 pages");
+  await p.click('.plan a[href="#partie-1"]');
+  await p.waitForFunction(() => document.getElementById("probleme").classList.contains("on"));
+  check(await p.evaluate(() => document.querySelectorAll("main .bloc > section.on").length === 1 && document.querySelector(".hero").hidden), "pages : une seule section affichée");
+  await p.click("#probleme .page-nav a.p");
+  await p.waitForFunction(() => document.getElementById("principe").classList.contains("on"));
+  const hauteurs = await p.evaluate(() => [...document.querySelectorAll("main .bloc > section")].map(s => s.id));
+  for (const id of hauteurs) { await aller(p, id); check((await p.$$("#" + id + " .page-nav a")).length === 2, "pages : boutons sur " + id); }
   const J = R.filRouge.run;
+  await aller(p, "simulateur");
   await p.click("#bFil");
   for (let t = 0; t < J.generations.length; t++) {
     const lignes = await p.$$eval("#tPop tbody tr", tr => tr.map(l => [...l.children].map(c => c.innerText.replace(/\s/g, ""))));
@@ -46,6 +59,7 @@ const R = require("./resultats.json");
   check((await p.evaluate(() => window.__PRINCIPE.cur())) === 0, "principe : la boucle repart");
   await p.close(); }
   // Animation : la dernière étape de chaque couple doit afficher les enfants finaux du cycle 1
+  await aller(p, "animation");
   const C1 = J.generations[1].pop;
   for (let k = 0; k < 3; k++) {
     await p.click("#anCouples button:nth-child(" + (k + 1) + ")");
@@ -55,6 +69,7 @@ const R = require("./resultats.json");
     att.forEach(a => check(txt.includes(a), "animation couple " + (k + 1) + " : " + a));
   }
   check(C1.length === 6, "génération 1 présente");
+  await aller(p, "auto-eval");
   // Quiz : 8 questions, cliquer la bonne réponse partout donne 8 / 8
   const nQ = await p.evaluate(() => window.__AG_SITE.quiz.length);
   check(nQ === 8, "quiz à 8 questions");
@@ -65,6 +80,7 @@ const R = require("./resultats.json");
   check((await p.innerText("#quizScore")).includes("8 / 8"), "score du quiz");
   const q1 = await p.innerText("#qz0");
   check(q1.includes("34 / 146 = 23,3 %"), "correction question 1");
+  await aller(p, "defi");
   // Défi : A + B + E + G = 16 kg et 40 points (optimum) ; ajouter D fait déborder
   for (const i of [0, 1, 4, 6]) await p.click('#dfObjets .df-o[data-i="' + i + '"]');
   check((await p.innerText("#dfVal")) === "40 pts" && (await p.innerText("#dfPoids")) === "16 / 16 kg", "défi : optimum 40 pts, 16 kg");
@@ -74,6 +90,7 @@ const R = require("./resultats.json");
   check((await p.innerText("#dfMsg")).startsWith("Trop lourd de 6 kg"), "défi : surcharge");
   await p.click("#dfVider");
   check((await p.innerText("#dfVal")) === "0 pts", "défi : vider");
+  await aller(p, "exercice");
   // Auto-correction de l'exercice : les réponses de resultats.json donnent 12 / 12, une erreur est signalée
   const EXR = R.exercice.run, ac = (q, i, k) => '#acForm input[data-q="' + q + '"][data-i="' + i + '"][data-k="' + k + '"]';
   for (let i = 0; i < 4; i++) {
@@ -87,6 +104,7 @@ const R = require("./resultats.json");
   await p.click("#acVerif");
   check((await p.innerText("#acScore")).startsWith("11 / 12") && (await p.innerText("#acForm")).includes("As-tu réparé"), "auto-correction : erreur de réparation signalée");
   await p.click("#acVider");
+  await aller(p, "pieges");
   // Trouve l'erreur : 4 cas, la bonne ligne donne 4 / 4 et des corrections conformes au moteur
   const nP = await p.evaluate(() => window.__PIEGES.length);
   check(nP === 4, "trouve l'erreur : 4 cas");
@@ -117,10 +135,11 @@ const R = require("./resultats.json");
   }
   if (process.argv[2]) {
     const c = await b.newPage({ viewport: { width: 1000, height: 800 }, deviceScaleFactor: 1 });
-    await c.goto("http://localhost:8123/index.html", { waitUntil: "load" });
+    await c.goto("http://localhost:8123/index.html#simulateur", { waitUntil: "load" });
     for (let i = 0; i < 7; i++) await c.click("#bSuiv");
     await (await c.$("#simulateur .card")).screenshot({ path: process.argv[2] + "/simu.png" });
     await c.screenshot({ path: process.argv[2] + "/haut.png" });
+    await aller(c, "cycle");
     await (await c.$("#cycle")).screenshot({ path: process.argv[2] + "/cycle.png" });
   }
   await b.close(); console.log("Test site", err ? "KO (" + err + ")" : "OK"); process.exit(err ? 1 : 0);
