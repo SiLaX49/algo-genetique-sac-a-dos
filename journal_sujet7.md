@@ -203,3 +203,19 @@ La PR #9 (semaine 49) était en conflit avec `main` après les PR #10 à #13. `m
 **Vérification** : `verifier.py` OK, `test_site.js` OK (formulations mises à jour dans le test), aucune erreur JavaScript, pas de débordement à 390 et 1280 px. Aucun chiffre modifié.
 
 **Word** : inchangé (v2026-12-07, à déposer le 08/12).
+
+## 07/12/2026 : conformité au sujet V7 et entraînement à l'examen à la main (demande de Noa)
+
+**Sujet officiel V7 (30/11/2026) relu.** Ce qui change pour nous :
+- Dépôt Moodle le **9/12/2026 à 19h** (et non le 08/12 à 8h30) : une seule archive avec le cours au format traitement de texte (pas de PDF), la charte d'usage de l'IA de l'IUT d'Angers, le diaporama s'il y en a un.
+- Groupe 2, sujet 7 : Maksim Dudarenka, Louis Poirier, Hugo Maille, Noa Morisseau.
+- L'exercice complémentaire (en annexe, hors 8 pages) sert d'exercice de révision à toute la promo si le sujet est choisi pour l'évaluation individuelle (15/01/2027, 1h30). Le détail du raisonnement est attendu à chaque cycle.
+- Sujet 7 : chromosome binaire, un bit par objet, en s'appuyant sur la partie « algorithme génétique » de la page Wikipédia « Problème du sac à dos ». Cette page décrit exactement nos choix (évaluation, sélection, croisement, mutation 0 ↔ 1, élitisme).
+
+**Site** : nouvelle page `entrainement.html` (`js/entrainement.js`) sur un sac de randonnée à 5 objets et 10 kg, chiffres choisis pour un calcul sans calculatrice : méthode en 6 gestes et 4 erreurs fréquentes ; exercice 1 réparer et noter (dont une double réparation et un sac à exactement 10 kg) ; exercice 2 roulette (total 50, piège du tirage 0,40 sur une limite) ; exercice 3 croiser (dont un cas sans croisement et une coupure après le 1er gène) ; exercice 4 muter puis réparer ; exercice 5 élitisme et arrêt par stagnation ; sujet type examen sur 20 points (élitisme qui ne s'applique pas à égalité, mutation annulée par la réparation) ; feuille de calcul vierge imprimable. Lien depuis l'accueil et la barre du haut du cours.
+
+**Word** : v2026-12-07 reconstruite le même jour (pas encore déposée) : noms du groupe en première page ; en tête d'annexe, la méthode en 6 gestes et les erreurs fréquentes, avec le lien vers l'entraînement. 8 pages au total, cours inchangé sur les pages 1 à 5.
+
+**Vérification** : `verification/entrainement.py` recalcule tous les exercices sans le moteur JS ; `test_site.js` compare la page à ce recalcul (5 exercices et sujet type) et vérifie l'absence de débordement mobile (un débordement trouvé puis corrigé) ; `verifier.py` OK ; `verifier_docx.py` OK sur les v2026-12-03, 06 et 07.
+
+**À faire avant le 9/12 19h** : charte IA à joindre ; ouvrir le Word dans Word pour contrôler la mise en page ; tester le lien de l'outil en ligne dans un navigateur.

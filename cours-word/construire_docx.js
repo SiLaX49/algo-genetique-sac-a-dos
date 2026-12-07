@@ -52,7 +52,7 @@ const phase = (titre, choix, pq, alt) => [H2(titre), P("**Choix.** " + choix), P
 
 const corps = [
   new Paragraph({ heading: HeadingLevel.TITLE, children: [t("Algorithme génétique sur le problème du sac à dos en nombres binaires")] }),
-  P("Programmation linéaire avancée, IRA4 ESAIP 2026-2027, classe renversée, sujet 7. Groupe : Noa Morisseau et [membres à compléter]."),
+  P("Programmation linéaire avancée, IRA4 ESAIP 2026-2027, classe renversée, sujet 7. Groupe 2 : Maksim Dudarenka, Hugo Maille, Noa Morisseau, Louis Poirier."),
   new Paragraph({ spacing: { after: 110 }, children: [t("Version vivante du cours, avec simulateur : "), lien(SITE, SITE)] }),
   H1("1. Objectif du chapitre"),
   P("À la fin de ce chapitre, vous savez dérouler à la main un cycle complet d'algorithme génétique sur un sac à dos binaire, et justifier chaque réglage. Le sujet 3 résout le même problème de façon exacte par séparation et évaluation (Balas). Ici, on change de famille : un algorithme génétique est une **métaheuristique stochastique**. Il fait évoluer une population de solutions au hasard des croisements et des mutations, et trouve souvent une très bonne réponse en peu de calculs. Il ne prouve jamais qu'elle est optimale."),
@@ -139,6 +139,15 @@ const corps = [
 const cx = E.run.cycles[0], Px = E.run.generations[0].pop, el = cx.elitisme;
 const annexe = [
   new Paragraph({ children: [new PageBreak()] }),
+  H1("Annexe : méthode pour dérouler un cycle à la main"),
+  P("Les deux exercices qui suivent se font avec cette méthode. On refait les six gestes dans cet ordre, en écrivant chaque calcul."),
+  L("**1. Poids et réparation.** On additionne les poids des objets à 1. Si le total dépasse la capacité, on enlève l'objet pris qui a le plus petit rapport valeur/poids (lettre la plus basse à égalité), et on recommence."),
+  L("**2. Note (fitness).** On additionne les valeurs des objets qui restent."),
+  L("**3. Roulette.** On calcule le total des notes, puis Pᵢ = fᵢ / Σf pour chaque individu et les probabilités cumulées."),
+  L("**4. Parents.** Pour chaque nombre tiré r, le parent est le premier individu dont le cumul est strictement supérieur à r."),
+  L("**5. Croisement puis mutation.** Si le tirage est inférieur à pc, on coupe après le gène ⌊r × (n − 1)⌋ + 1 et on échange les fins de chromosome. Puis chaque gène dont le tirage est inférieur à pm bascule (0 ↔ 1), et on répare si besoin."),
+  L("**6. Remplacement et test de boucle.** Si le meilleur parent est strictement meilleur que le meilleur enfant, il remplace le pire enfant. Puis t + 1, stagnation remise à 0 en cas de nouveau record (sinon + 1), et on continue tant que t < Gmax et stagnation < Smax."),
+  P("Erreurs fréquentes : calculer la roulette avant réparation, retirer l'objet le plus lourd, oublier de réparer après une mutation, croiser les chromosomes tirés au lieu des chromosomes réparés. Des exercices courts sur chaque geste et un sujet type corrigé sont en ligne : " + SITE + "entrainement.html"),
   H1("Exercice complémentaire 1 : la mallette du technicien réseau (15 minutes)"),
   P(`Un technicien réseau part en intervention avec une mallette limitée à **${E.pb.C} kg**. Il doit choisir parmi cinq équipements (valeur = utilité pour l'intervention).`),
   objets(E.pb), esp(70),

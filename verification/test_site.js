@@ -136,6 +136,30 @@ const R = require("./resultats.json");
   check((await p.innerText("#pgScore")).includes("4 / 4"), "trouve l'erreur : score");
   const pg = await p.innerText("#pgListe");
   check(pg.includes("34 / 146 = 23,3 %") && pg.includes("C'est F") && pg.includes("la fitness vaut 29") && pg.includes("mute sur E et G"), "trouve l'erreur : corrections");
+  // Entraînement à la main : corrigés du moteur identiques au recalcul Python indépendant
+  {
+    const PY = JSON.parse(require("child_process").execFileSync("python3", [require("path").join(__dirname, "entrainement.py"), "--json"]).toString());
+    const pe = await b.newPage({ viewport: { width: 1200, height: 900 } });
+    pe.on("pageerror", e => check(false, "JS entraînement " + e.message));
+    pe.on("console", m => { if (m.type() === "error") check(false, "console entraînement " + m.text()); });
+    await pe.goto("http://localhost:8123/entrainement.html", { waitUntil: "load" });
+    const W = await pe.evaluate(() => window.__ENTRAINEMENT);
+    check(JSON.stringify(W.E1) === JSON.stringify(PY.ex1.map(x => ({ final: x.final, f: x.fitness }))), "entraînement : ex 1");
+    check(W.ch2.map(i => i + 1).join() === PY.ex2.choix.join(), "entraînement : ex 2 roulette");
+    check(JSON.stringify(W.E3) === JSON.stringify(PY.ex3.map(x => [x.e1, x.e2])), "entraînement : ex 3 croisement");
+    check(W.ex4.final === PY.ex4.final && W.ex4.f === PY.ex4.fitness, "entraînement : ex 4 mutation");
+    check(W.N5.join() === PY.ex5.nouvelle.join(), "entraînement : ex 5 élitisme");
+    const X = PY.examen;
+    check(W.exa.fP.join() === X.pop.map(x => x.f).join() && W.exa.cpl.map(c => c.join("-")).join() === X.couples.map(c => c.i1 + "-" + c.i2).join(), "entraînement : examen Q1 Q2");
+    check(W.exa.fE.join() === X.enfants.map(x => x.f).join() && W.exa.nouv.join() === X.nouvelle.join() && W.exa.opt === X.optimum && W.exa.gl === X.glouton.f, "entraînement : examen Q3 à Q6");
+    await pe.$$eval("details", ds => ds.forEach(d => { d.open = true; }));
+    const co = await pe.innerText("#exaCo");
+    check(co.includes("Total = 16 + 15 + 19 + 10 = 60") && co.includes("l'élitisme ne s'applique pas"), "entraînement : textes du corrigé");
+    const mob = await b.newPage({ viewport: { width: 390, height: 800 } });
+    await mob.goto("http://localhost:8123/entrainement.html", { waitUntil: "load" });
+    check(await mob.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 0, "entraînement : pas de débordement mobile");
+    await mob.close(); await pe.close();
+  }
   // Fiche mémo : chiffres du moteur, une seule page A4 à l'impression
   await p.goto("http://localhost:8123/memo.html", { waitUntil: "load" });
   const memo = (await p.innerText("#mRes")).replace(/\s/g, "");

@@ -9,6 +9,7 @@ Support de cours alternatif du sujet 7 (programmation linéaire avancée, IRA4 E
 - Identité visuelle « carnet de terrain » dans `style.css` : courbes de niveau (`images/topo.svg`), titres en Archivo, texte en Public Sans, bits en JetBrains Mono (`fonts/`, licence OFL). Bleu glacier pour agir, jaune balise pour signaler, rouge pour ce qui déborde.
 - `qr.html` : QR code à projeter ou imprimer, qui renvoie vers le site.
 - `principe.html`, `js/principe.js` : la boucle de l'algorithme animée en six étapes (population, évaluation, roulette, croisement, mutation, nouvelle génération) avec les chiffres du cycle 1 ; la lecture démarre à l'ouverture.
+- `entrainement.html`, `js/entrainement.js` : entraînement à l'examen à la main (méthode en 6 gestes, 5 exercices courts, sujet type sur 20 points corrigé, feuille vierge à imprimer), recalculé par `verification/entrainement.py`.
 - `memo.html` : fiche mémo imprimable sur une page A4.
 - `labo.html` : grandes instances et alternatives (tournoi, pénalité, 2 points, uniforme).
 - `cours-word/` : support Word daté et script qui le génère.
