@@ -230,3 +230,9 @@ Trois propositions dessinées (A logigramme complet en colonne, B boucle en cerc
 - `js/logigramme.js` : le logigramme complet (début, 6 étapes, losange « t < 30 et stagnation < 10 ? » avec oui / non, flèche « tour suivant », fin). Sur ordinateur, il reste fixé dans une colonne à gauche pendant toute la lecture du parcours ; sur téléphone, il est replié en haut de chaque page (« Voir le logigramme »).
 - La case de la page en cours est en jaune, les cases déjà vues en vert, une phrase dit où on en est ; chaque case est un lien vers sa page. Page 9 (simulateur) : le losange ; page 10 (résultat) : la fin. Caché sur les pages d'exercices.
 - `test_site.js` : bonne case en jaune sur chacune des 10 pages, logigramme caché sur les exercices, clic vers la page Croiser. Aucun débordement à 390 et 1280 px.
+
+## 07/12/2026 : logigramme ajouté au Word (demande du groupe)
+
+- `images/logigramme.png` : le logigramme du site (version neutre, sans case surlignée), rendu à partir de `js/logigramme.js`.
+- Word v2026-12-07 reconstruit (pas encore déposé) : en section 3, après le pseudo-code, une phrase sur le test de boucle et la figure « Figure 1 : logigramme de l'algorithme retenu ». Figures renumérotées dans l'ordre du document (1 logigramme, 2 courbe, 3 outil en ligne, 4 QR code, 5 simulateur ; avant, la figure 4 venait avant la 3).
+- Cours sur 6 pages (limite : 8 hors annexe), annexe sur 3 pages, 9 pages au total. `verifier_docx.py` OK.
