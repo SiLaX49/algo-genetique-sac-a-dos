@@ -19,7 +19,7 @@ for nom, X in R.items():
     for k in c["couples"]:
         for r in (k["r1"], k["r2"], k["rc"]): ok(fr(r) in txt, "tirage " + fr(r))
     for e in c["enfants"]:
-        ok(" ".join(fr(r) for r in e["tm"]) in txt, "mutations")
+        ok(" ".join(fr(r) for r in e["tm"]) in txt or " ; ".join(fr(r) for r in e["tm"]) in txt, "mutations")
         ok(b(e["g"]) in txt, "enfant " + b(e["g"]))
     for x in c["suivante"]: ok(f'{b(x["g"])} ({x["f"]})' in txt, "suivante " + b(x["g"]))
     ok(b(X["exact"]["g"]) in txt or nom == "exercice", "exact")

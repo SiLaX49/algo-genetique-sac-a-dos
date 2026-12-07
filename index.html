@@ -392,20 +392,7 @@ RENVOYER le meilleur chromosome rencontré</pre></details>
     </ul></div>
   </div>
   <p>Questions : (1) que signifie <span class="chrom" data-g="100101"></span> ? (2) calculer poids, utilité et fitness de I1 à I4 ; (3) calculer P<sub>i</sub> et les cumuls, puis former les couples ; (4) croiser et évaluer les enfants ; (5) appliquer la mutation ; (6) comparer le meilleur avant et après, et dire combien de valises il faudrait tester en force brute.</p>
-  <details><summary>Voir la correction</summary>
-    <p><b>(1)</b> Gènes 1, 4 et 6 à 1 : on prend l'ordinateur, la trousse de toilette et l'appareil photo.</p>
-    <p><b>(2) Évaluation.</b> I3 pèse 11 kg : la pénalité lui donne 0, alors que son utilité vaut 23.</p>
-    <div class="tab"><table><thead><tr><th>Individu</th><th>Chromosome</th><th class="n">Poids</th><th class="n">Utilité</th><th class="n">Fitness</th></tr></thead><tbody><tr class="best"><td>I1</td><td><span class="chrom" aria-label="100101"><i class="u">1</i><i>0</i><i>0</i><i class="u">1</i><i>0</i><i class="u">1</i></span></td><td class="n">7</td><td class="n">23</td><td class="n">23</td></tr><tr><td>I2</td><td><span class="chrom" aria-label="011010"><i>0</i><i class="u">1</i><i class="u">1</i><i>0</i><i class="u">1</i><i>0</i></span></td><td class="n">8</td><td class="n">12</td><td class="n">12</td></tr><tr><td>I3</td><td><span class="chrom" aria-label="110110"><i class="u">1</i><i class="u">1</i><i>0</i><i class="u">1</i><i class="u">1</i><i>0</i></span></td><td class="n">11</td><td class="n">23</td><td class="n">0 (trop lourd)</td></tr><tr><td>I4</td><td><span class="chrom" aria-label="001011"><i>0</i><i>0</i><i class="u">1</i><i>0</i><i class="u">1</i><i class="u">1</i></span></td><td class="n">7</td><td class="n">15</td><td class="n">15</td></tr></tbody></table></div>
-    <p><b>(3) Roulette.</b> Σf = 50. I3 a une part nulle : il ne peut jamais être tiré.</p>
-    <div class="tab"><table><thead><tr><th>Individu</th><th class="n">Fitness</th><th class="n">P<sub>i</sub></th><th class="n">Cumul</th></tr></thead><tbody><tr><td>I1</td><td class="n">23</td><td class="n">23/50 = 0,46</td><td class="n">0,46</td></tr><tr><td>I2</td><td class="n">12</td><td class="n">12/50 = 0,24</td><td class="n">0,70</td></tr><tr><td>I3</td><td class="n">0</td><td class="n">0/50 = 0,00</td><td class="n">0,70</td></tr><tr><td>I4</td><td class="n">15</td><td class="n">15/50 = 0,30</td><td class="n">1,00</td></tr></tbody></table></div>
-    <p>0,21 → I1 et 0,85 → I4 : couple 1 = I1 × I4. 0,55 → I2 et 0,40 → I1 : couple 2 = I2 × I1.</p>
-    <p><b>(4) Croisement.</b> 0,35 et 0,62 sont inférieurs à 0,8 : les deux couples croisent. Le trait marque la coupure.</p>
-    <div class="tab"><table><thead><tr><th>Enfant</th><th>Couple</th><th>Chromosome</th><th class="n">Poids</th><th class="n">Fitness</th></tr></thead><tbody><tr><td>E1</td><td>I1 × I4</td><td><span class="chrom" aria-label="100011"><i class="u">1</i><i>0</i><i>0</i><i class="cut">0</i><i class="u">1</i><i class="u">1</i></span></td><td class="n">9</td><td class="n">20</td></tr><tr><td>E2</td><td>I1 × I4</td><td><span class="chrom" aria-label="001101"><i>0</i><i>0</i><i class="u">1</i><i class="u cut">1</i><i>0</i><i class="u">1</i></span></td><td class="n">5</td><td class="n">18</td></tr><tr><td>E3</td><td>I2 × I1</td><td><span class="chrom" aria-label="010101"><i>0</i><i class="u">1</i><i class="cut">0</i><i class="u">1</i><i>0</i><i class="u">1</i></span></td><td class="n">6</td><td class="n">17</td></tr><tr><td>E4</td><td>I2 × I1</td><td><span class="chrom" aria-label="101010"><i class="u">1</i><i>0</i><i class="u cut">1</i><i>0</i><i class="u">1</i><i>0</i></span></td><td class="n">9</td><td class="n">18</td></tr></tbody></table></div>
-    <p>Aucun enfant ne bat I1 (23) : le croisement seul ne suffit pas ici.</p>
-    <p><b>(5) Mutation.</b> Pour E2, seul le premier tirage (0,07) est sous 0,10 : le gène 1 bascule. <span class="chrom" aria-label="001101"><i>0</i><i>0</i><i class="u">1</i><i class="u">1</i><i>0</i><i class="u">1</i></span> devient <span class="chrom" aria-label="101101"><i class="u m">1</i><i>0</i><i class="u">1</i><i class="u">1</i><i>0</i><i class="u">1</i></span>, soit ordinateur, pull, trousse et appareil photo : 9 kg, utilité <b>28</b>.</p>
-    <p><b>(6) Bilan.</b> Le meilleur passe de 23 à 28 en une génération. En force brute, il y a 2<sup>6</sup> = 64 valises possibles, et 28 est bien l'optimum (vérifié en les testant toutes). C'est une mutation, pas le croisement, qui l'a trouvé : un seul bit a transformé un enfant moyen (18) en meilleure solution.</p>
-    <p class="note">À comparer avec l'exercice 1 : avec réparation, I3 aurait perdu les livres (plus petit rapport utilité/kg) pour devenir 110100, 8 kg et 20 points, et serait resté dans la roulette.</p>
-  </details>
+  <details><summary>Voir la correction</summary><div id="valCorr"></div></details>
 </section>
 
 <section id="pieges" class="reveal">
@@ -449,7 +436,9 @@ RENVOYER le meilleur chromosome rencontré</pre></details>
 </footer>
 <script src="js/ag.js"></script>
 <script src="js/donnees.js"></script>
+<script src="js/calculs.js"></script>
 <script src="js/site.js"></script>
+<script src="js/valise.js"></script>
 <script src="js/interactif.js"></script>
 <script src="js/defi.js"></script>
 <script src="js/pieges.js"></script>
