@@ -24,8 +24,9 @@
   infos.forEach(o => {
     const fil = document.createElement("div");
     fil.className = "page-fil p" + o.n;
-    fil.innerHTML = '<a href="#partie-' + o.n + '">Partie ' + o.n + " : " + o.partie + "</a><span>Page " + (o.i + 1) + " sur " + total + "</span>" +
-      '<div class="page-prog" aria-hidden="true"><i style="width:' + (100 * (o.i + 1) / total) + '%"></i></div>';
+    const dansBloc = infos.filter(y => y.bloc === o.bloc), k = dansBloc.indexOf(o) + 1;
+    fil.innerHTML = '<a href="#partie-' + o.n + '">' + o.partie + "</a><span>Page " + k + " sur " + dansBloc.length + "</span>" +
+      '<div class="page-prog" aria-hidden="true"><i style="width:' + (100 * k / dansBloc.length) + '%"></i></div>';
     o.s.prepend(fil);
     const prec = infos[o.i - 1], suiv = infos[o.i + 1];
     const nav = document.createElement("nav");

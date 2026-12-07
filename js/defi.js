@@ -11,7 +11,7 @@
   $("dfObjets").innerHTML = PB.objets.map((o, i) =>
     '<button type="button" class="df-o" data-i="' + i + '" aria-pressed="false"><b>' + o.id + "</b> " + o.nom +
     '<span class="df-pv">' + o.p + " kg, " + o.v + " pts</span></button>").join("");
-  $("dfRef").textContent = "À battre : le glouton fait " + gl.f + " points, l'algorithme génétique du fil rouge " + ag.f + " points (graine " + REG.graine + ").";
+  if ($("dfRef")) $("dfRef").textContent = "À battre : le glouton fait " + gl.f + " points, l'algorithme génétique du fil rouge " + ag.f + " points (graine " + REG.graine + ").";
 
   function rendre() {
     const { p, v } = AG.poidsValeur(g, PB.objets);
@@ -26,9 +26,8 @@
     if (p > PB.C) m = "Trop lourd de " + (p - PB.C) + " kg : l'algorithme réparerait ce sac en retirant d'abord l'objet de plus petit rapport utilité/poids.";
     else if (v === 0) m = "Clique sur les objets pour les charger.";
     else if (v === ex.f) m = "Tu as l'optimum : " + v + " points pour " + p + " kg. L'énumération des " + ex.total + " chargements confirme que personne ne fait mieux.";
-    else if (v > gl.f) m = v + " points : mieux que le glouton, et il reste de la marge.";
-    else if (v === gl.f) m = "Égalité avec le glouton (" + gl.f + "). Il existe un chargement à " + ex.f + ".";
-    else m = v + " points, encore " + (gl.f - v + 1) + " pour passer devant le glouton.";
+    else if (v === gl.f) m = v + " points : c'est ce qu'on obtient en prenant les objets les plus rentables au kilo. Il existe un chargement à " + ex.f + ".";
+    else m = v + " points pour " + p + " kg. Il existe un chargement à " + ex.f + " : continue à chercher, ou passe à la suite pour voir comment l'algorithme le trouve.";
     $("dfMsg").textContent = m;
     if (p <= PB.C && v > 0 && (record === null || v > record)) record = v;
     $("dfScore").textContent = record === null ? "" : "Ton meilleur sac valide : " + record + " points, en " + essais + " clic" + (essais > 1 ? "s" : "") + ".";

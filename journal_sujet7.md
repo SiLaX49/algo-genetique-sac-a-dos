@@ -169,3 +169,22 @@ La PR #9 (semaine 49) était en conflit avec `main` après les PR #10 à #13. `m
 **Vérification** : `verifier.py`, `test_site.js` (13 pages, auto-correction 12 / 12 puis 11 / 12), `verifier_docx.py` sur les v2026-12-06 et v2026-12-07 : OK.
 
 **Reste avant le dépôt** : noms du groupe, fiche IA, contrôle de la mise en page dans Word, lien de l'outil en ligne à ouvrir dans un navigateur.
+
+## 07/12/2026 : refonte du site en parcours guidé (demande de Noa, hors passage hebdomadaire)
+
+**Problème signalé** : on se perd dans le site, il y a trop de choses, les explications ne sont pas assez claires et le début ne permet pas de comprendre l'algorithme.
+
+**Constat** : l'accueil proposait 5 boutons, 4 parties et 13 pages ; la partie 1 enchaînait modèle mathématique, pseudo-code et 7 accordéons de choix et d'alternatives avant de voir l'algorithme tourner ; le cycle 1 arrivait d'un bloc dans des tableaux de 9 colonnes.
+
+**Site**
+- Accueil réduit : un titre simple, un bouton « Commencer le parcours », le plan en deux colonnes (comprendre, s'entraîner). Le bordereau de chargement (qui donnait la réponse dès l'accueil) est retiré.
+- Parcours de 10 pages, une idée par page, sur le même exemple : 1 le problème (avec le défi pour essayer soi-même), 2 l'idée (correspondance nature / problème, chromosome, boucle en six étapes), 3 population, 4 évaluer (règle de réparation), 5 sélectionner (roulette dessinée sur une règle de 0 à 1 avec les six tirages), 6 croiser (schéma d'un croisement, tableau des 3 couples, couple au ralenti), 7 muter (tirages gène par gène de l'enfant 1, puis tableau des 6 enfants), 8 recommencer (élitisme, génération 0 contre génération 1, critère d'arrêt, boucle complète), 9 laisser tourner (simulateur), 10 résultat.
+- Chaque étape finit par un encadré « À retenir ». Les choix, raisons et alternatives exigés par le prof sont toujours là, repliés sous « Pourquoi ce choix ? » à l'étape concernée. Les grands tableaux du cycle 1 restent disponibles, repliés à l'étape 8.
+- Sommaire et compteur : « Page k sur 10 » dans le parcours, « Page k sur 5 » dans les exercices. Barre du haut réduite à Cours, Fiche mémo, Labo.
+- Nouveau `js/parcours.js` : tous les chiffres des étapes viennent du moteur.
+
+**Word** : v2026-12-07 reconstruite (non encore déposée) : la phrase qui décrivait le site en « 13 pages courtes, quatre parties » décrit maintenant le parcours guidé. 8 pages, même découpage.
+
+**Vérification** : `verifier.py` OK, `verifier_docx.py` v2026-12-07 OK, `test_site.js` OK avec de nouveaux contrôles sur chaque étape du parcours (sacs trop lourds, évaluation et ordre de réparation, roulette à 6 parts et 6 tirages, parents tirés, point de coupure 5, mutation sur E et G puis fitness 29, fitness des 6 enfants, génération 1). Aucune erreur JavaScript, aucun débordement à 390 et 1280 px.
+
+**À valider par le groupe** : le nouveau déroulé, à tester par quelqu'un qui découvre le sujet avant l'oral du 11/12.
