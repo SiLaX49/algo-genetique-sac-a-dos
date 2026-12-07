@@ -219,3 +219,7 @@ La PR #9 (semaine 49) était en conflit avec `main` après les PR #10 à #13. `m
 **Vérification** : `verification/entrainement.py` recalcule tous les exercices sans le moteur JS ; `test_site.js` compare la page à ce recalcul (5 exercices et sujet type) et vérifie l'absence de débordement mobile (un débordement trouvé puis corrigé) ; `verifier.py` OK ; `verifier_docx.py` OK sur les v2026-12-03, 06 et 07.
 
 **À faire avant le 9/12 19h** : charte IA à joindre ; ouvrir le Word dans Word pour contrôler la mise en page ; tester le lien de l'outil en ligne dans un navigateur.
+
+## 07/12/2026 : barre du haut identique sur toutes les pages
+
+Signalé par le groupe : la page « Principe » n'apparaissait qu'en passant par la fiche mémo. La barre du cours avait été simplifiée (sans Principe ni QR code) mais pas celles des autres pages. Les 6 pages ont maintenant la même barre : Cours, Principe, Entraînement, Fiche mémo, Labo, QR code. Sur tablette, Labo et QR code se replient ; sur téléphone, il reste Principe et Entraînement (le logo ramène au cours, le pied de page garde tous les liens). Aucun débordement de 320 à 1300 px sur les 6 pages ; `test_site.js` vérifie la barre sur chaque page.

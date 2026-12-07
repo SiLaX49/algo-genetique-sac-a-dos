@@ -685,3 +685,9 @@ tr.ko td{background:var(--rouge-soft)}
 .sch-fl{margin:6px 0 6px 8.5em;color:var(--muted);font-size:.86rem}
 @media (max-width:560px){.sch-fl{margin-left:0}}
 table.tirages td.hit{background:var(--balise-soft);font-weight:700}
+
+/* Barre du haut commune à toutes les pages : six liens, resserrés sur tablette */
+@media (max-width:1000px){.top-links a{padding:7px 8px;font-size:.86rem}.top-links{gap:0}}
+@media (max-width:860px){.top-links a.opt2[href="labo.html"],.top-links a.opt2[href="qr.html"]{display:none}}
+@media (max-width:680px){.top-links a.opt{display:none}}
+@media (max-width:600px){.top-links a.opt2{display:none}.brand>span:last-child{display:none}}

@@ -160,6 +160,17 @@ const R = require("./resultats.json");
     check(await mob.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 0, "entraînement : pas de débordement mobile");
     await mob.close(); await pe.close();
   }
+  // Barre du haut identique sur toutes les pages (Principe était introuvable depuis le cours)
+  {
+    const attendu = "index.html|principe.html|entrainement.html|memo.html|labo.html|qr.html";
+    const pb = await b.newPage({ viewport: { width: 1280, height: 700 } });
+    for (const f of ["index.html", "principe.html", "labo.html", "memo.html", "qr.html", "entrainement.html"]) {
+      await pb.goto("http://localhost:8123/" + f, { waitUntil: "load" });
+      const liens = await pb.$$eval(".top-links a", as => as.map(x => x.getAttribute("href")).join("|"));
+      check(liens === attendu, "barre du haut identique sur " + f + " : " + liens);
+    }
+    await pb.close();
+  }
   // Fiche mémo : chiffres du moteur, une seule page A4 à l'impression
   await p.goto("http://localhost:8123/memo.html", { waitUntil: "load" });
   const memo = (await p.innerText("#mRes")).replace(/\s/g, "");
