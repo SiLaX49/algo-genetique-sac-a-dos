@@ -251,3 +251,11 @@ Demande : « dans les corrections, précise bien les calculs que tu as faits pou
 - Demande : « rajoute des formules de maths pour vraiment bien comprendre ». Un encadré « La formule » sur chaque étape du parcours (problème, chromosome, tirage initial, poids/note/réparation, roulette, croisement, mutation, élitisme/moyenne/arrêt), chacun avec un exemple chiffré calculé pas à pas.
 - Page « Noter » : les trois fitness possibles pour un sac trop lourd, écrites en formules (réparation, notre choix ; pénalité drastique f = 0, variante de l'exercice de la valise ; pénalité progressive avec α), comparées sur le même sac A + D + G (29, 0 et 35). La méthode du cours ne change pas.
 - Word non modifié. `test_site.js` et `verifier.py` OK, aucun débordement à 390 et 1280 px.
+
+## 07/12/2026 : corrections et explications ligne par ligne (demande du groupe)
+
+Demande : « la correction des exos doit vraiment tout bien expliquer, et les explications du cours doivent ressembler à ça » (exemple de correction ligne par ligne fourni par le groupe).
+- `js/calculs.js` : nouveaux générateurs partagés par le site et le Word (`pasEval`, `pasRoulette`, `pasTirage`, `pasCroisement`, `pasMutation`, `pasElitisme`, `pasArret`, `pasGlouton`). Chaque ligne donne la formule, les nombres remplacés et le résultat : « P₂ = 19/61 ≈ 0,311 | Cumul : Q₂ = Q₁ + P₂ = 0,164 + 0,311 = 0,475 », « r = 0,545 : Q₂ = 0,475 ≤ 0,545 < Q₃ = 0,672 → #3 », rapports ρ de chaque objet avant chaque retrait, comparaison de chaque tirage de mutation à 0,10, test de boucle avec t et s.
+- Site : corrections de la mallette, de la valise et de toute la page Entraînement réécrites en listes pas à pas (fractions affichées en vraies fractions). Pages du cours (départ, noter, roulette, croiser, muter, recommencer) : encadrés « Le calcul ligne par ligne » sur les chiffres du fil rouge, sous les tableaux existants.
+- Word v2026-12-07 reconstruit (pas encore déposé) : corrections des exercices 1 et 2 en listes pas à pas ; partie 5 du cours (fil rouge) au même format. Cours sur 7 pages (limite 8), annexe sur 6 pages, 13 pages au total.
+- Vérifications : `test_site.js` mis à jour sur les nouveaux textes (et deux contrôles ajoutés sur le cours), `verifier.py`, `entrainement.py` et `verifier_docx.py` OK. Aucun résultat numérique n'a changé.

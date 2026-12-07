@@ -46,6 +46,10 @@ const R = require("./resultats.json");
   check(C0.couples.flatMap(k => [k.i1, k.i2]).every((i, j) => tir[j] === "#" + (i + 1)), "parcours : parents tirés");
   await aller(p, "croisement");
   check((await p.innerText("#pCrois")).includes("⌊0,794 × 6⌋ + 1 = 5"), "parcours : point de coupure");
+  check((await p.innerText("#croisement")).includes("Enfant 2 = début du parent 2 + fin du parent 1"), "parcours : croisement ligne par ligne");
+  await aller(p, "evaluation");
+  check((await p.innerText("#evaluation")).includes("Plus petit rapport : ρF = 1,50") && (await p.innerText("#evaluation")).includes("Fitness : f = 15 + 3 + 16 = 34"), "parcours : réparation ligne par ligne");
+  await aller(p, "croisement");
   await aller(p, "mutation");
   const mu = await p.innerText("#pMutEx");
   check(mu.includes("E (0,080) et G (0,044)") && mu.includes("sa note vaut 29"), "parcours : mutation puis réparation");
@@ -154,7 +158,7 @@ const R = require("./resultats.json");
     check(W.exa.fE.join() === X.enfants.map(x => x.f).join() && W.exa.nouv.join() === X.nouvelle.join() && W.exa.opt === X.optimum && W.exa.gl === X.glouton.f, "entraînement : examen Q3 à Q6");
     await pe.$$eval("details", ds => ds.forEach(d => { d.open = true; }));
     const co = await pe.innerText("#exaCo");
-    check(co.includes("16 + 15 + 19 + 10 = 60") && co.includes("(16 + 15) ÷ 60 = 31 ÷ 60 ≈ 0,517") && co.includes("⌊0,40 × 4⌋ + 1 = ⌊1,60⌋ + 1 = 1 + 1 = 2") && co.includes("(19 + 19 + 16 + 10) ÷ 4 = 64 ÷ 4 = 16") && co.includes("l'élitisme ne s'applique pas"), "entraînement : calculs détaillés du corrigé");
+    check(co.includes("16 + 15 + 19 + 10 = 60") && co.includes("0,267 + 0,25 = 0,517") && co.includes("⌊0,40 × 4⌋ + 1 = ⌊1,60⌋ + 1 = 1 + 1 = 2") && co.includes("(19 + 19 + 16 + 10) ÷ 4 = 64 ÷ 4 = 16") && co.includes("pas d'élitisme") && co.includes("E : P = 6 + 4 = 10 kg ≤ 10 → on le prend"), "entraînement : calculs détaillés du corrigé");
     const mob = await b.newPage({ viewport: { width: 390, height: 800 } });
     await mob.goto("http://localhost:8123/entrainement.html", { waitUntil: "load" });
     check(await mob.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 0, "entraînement : pas de débordement mobile");
@@ -181,13 +185,13 @@ const R = require("./resultats.json");
     await aller(p, "exercice");
     await p.$$eval("#exercice details", ds => ds.forEach(d => { d.open = true; }));
     const mc = await p.innerText("#exoCorr");
-    check(mc.includes("10 + 19 + 12 + 20 = 61") && mc.includes("(10 + 19) ÷ 61 = 29 ÷ 61 ≈ 0,475") && mc.includes("0,545 : 0,475 ≤ 0,545 < 0,672 → #3") && mc.includes("⌊0,792 × 4⌋ + 1 = ⌊3,168⌋ + 1 = 3 + 1 = 4") && mc.includes("égalité avec E") && mc.includes("15 − 2 = 13 kg"), "mallette : calculs détaillés");
+    check(mc.includes("10 + 19 + 12 + 20 = 61") && mc.includes("0,164 + 0,311 = 0,475") && mc.includes("r = 0,545 : Q2 = 0,475 ≤ 0,545 < Q3 = 0,672 → #3") && mc.includes("Enfant 1 = début du parent 1 + fin du parent 2") && mc.includes("⌊0,792 × 4⌋ + 1 = ⌊3,168⌋ + 1 = 3 + 1 = 4") && mc.includes("égalité avec E") && mc.includes("15 − 2 = 13 kg"), "mallette : calculs détaillés");
     await aller(p, "valise");
     await p.$$eval("#valise details", ds => ds.forEach(d => { d.open = true; }));
     const vc = await p.innerText("#valCorr");
     const V = await p.evaluate(() => window.__VALISE);
     check(V.F.join() === "23,12,0,15" && V.par.join() === "0,3,1,0" && V.enfants.join() === "100011,001101,010101,101010" && V.fApres === 28 && V.opt === 28, "valise : résultats");
-    check(vc.includes("4 + 1 + 2 = 7 kg") && vc.includes("10 + 6 + 7 = 23") && vc.includes("11 > 10 : pénalité") && vc.includes("(23 + 12) ÷ 50 = 35 ÷ 50 = 0,70") && vc.includes("gène 1 : 0,07 < 0,10") && vc.includes("10 + 5 + 6 + 7 = 28"), "valise : calculs détaillés");
+    check(vc.includes("4 + 1 + 2 = 7 kg") && vc.includes("10 + 6 + 7 = 23") && vc.includes("11 > 10 : trop lourd") && vc.includes("f = 0") && vc.includes("0,46 + 0,24 = 0,70") && vc.includes("gène 1 : 0,07 < 0,10") && vc.includes("10 + 5 + 6 + 7 = 28"), "valise : calculs détaillés");
   }
   // Barre du haut identique sur toutes les pages (Principe était introuvable depuis le cours)
   {
