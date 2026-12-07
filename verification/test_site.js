@@ -13,12 +13,13 @@ const R = require("./resultats.json");
   // Pages : l'accueil n'affiche aucune section, chaque section est une page avec précédent / suivant
   check(await p.evaluate(() => document.querySelectorAll("main .bloc > section.on").length === 0 && !document.querySelector(".hero").hidden), "pages : accueil seul");
   const nPages = await p.evaluate(() => window.__PAGES.total);
-  check(nPages === 13, "pages : 13 pages");
-  await p.click('.plan a[href="#partie-1"]');
+  check(nPages === 15, "pages : 15 pages (10 de parcours, 5 d'exercices)");
+  await p.click('.plan a[href="#probleme"]');
   await p.waitForFunction(() => document.getElementById("probleme").classList.contains("on"));
   check(await p.evaluate(() => document.querySelectorAll("main .bloc > section.on").length === 1 && document.querySelector(".hero").hidden), "pages : une seule section affichée");
   await p.click("#probleme .page-nav a.p");
-  await p.waitForFunction(() => document.getElementById("principe").classList.contains("on"));
+  await p.waitForFunction(() => document.getElementById("idee").classList.contains("on"));
+  check((await p.innerText("#idee .page-fil")).includes("Page 2 sur 10"), "pages : compteur du parcours");
   const hauteurs = await p.evaluate(() => [...document.querySelectorAll("main .bloc > section")].map(s => s.id));
   for (const id of hauteurs) { await aller(p, id); check((await p.$$("#" + id + " .page-nav a")).length === 2, "pages : boutons sur " + id); }
   const J = R.filRouge.run;
@@ -31,7 +32,27 @@ const R = require("./resultats.json");
   }
   check((await p.innerText("#vArret")).includes("40 points"), "arrêt");
   // Le cours renvoie vers la page animée
-  check(!!(await p.$('#principe a[href="principe.html"]')), "cours : lien vers la page Principe");
+  check(!!(await p.$('#idee a[href="principe.html"]')), "cours : lien vers la page Principe");
+  // Parcours guidé : chaque étape affiche les chiffres du moteur
+  const C0 = J.cycles[0], G0 = J.generations[0].pop;
+  await aller(p, "population");
+  check((await p.$$("#pPop tbody tr")).length === 6 && (await p.$$("#pPop tr.ko")).length === G0.filter(x => x.poidsBrut > 16).length, "parcours : population et sacs trop lourds");
+  await aller(p, "evaluation");
+  const ev = (await p.innerText("#pEval")).replace(/\s/g, "");
+  check(G0.every(x => ev.includes(x.g.join("") + x.p + "kg" + x.f)) && (await p.innerText("#pOrdre")).startsWith("C (1,50), F (1,50)"), "parcours : évaluation et réparation");
+  await aller(p, "selection");
+  check((await p.$$("#pRoue .seg")).length === 6 && (await p.$$("#pRoue .tick")).length === 6, "parcours : roulette dépliée");
+  const tir = await p.$$eval("#pTirages tbody tr", tr => tr.map(l => l.children[2].innerText.trim()));
+  check(C0.couples.flatMap(k => [k.i1, k.i2]).every((i, j) => tir[j] === "#" + (i + 1)), "parcours : parents tirés");
+  await aller(p, "croisement");
+  check((await p.innerText("#pCrois")).includes("⌊0,794 × 6⌋ + 1 = 5"), "parcours : point de coupure");
+  await aller(p, "mutation");
+  const mu = await p.innerText("#pMutEx");
+  check(mu.includes("0,080 (E) et 0,044 (G)") && mu.includes("fitness vaut 29"), "parcours : mutation puis réparation");
+  check((await p.$$eval("#pMutTab tbody tr", tr => tr.map(l => +l.lastElementChild.innerText))).join() === C0.enfants.map(x => x.f).join(), "parcours : fitness des enfants");
+  await aller(p, "generation");
+  const ge = await p.innerText("#pGen");
+  check(ge.includes("Meilleur enfant : " + J.generations[1].best) && ge.includes(String(J.generations[1].moyenne.toFixed(2)).replace(".", ",")), "parcours : génération suivante");
   // Page Principe : la lecture démarre seule et passe d'elle-même à l'étape 2
   const pp = await b.newPage({ viewport: { width: 1200, height: 900 } });
   pp.on("pageerror", e => check(false, "JS principe " + e.message));
@@ -59,7 +80,7 @@ const R = require("./resultats.json");
   check((await p.evaluate(() => window.__PRINCIPE.cur())) === 0, "principe : la boucle repart");
   await p.close(); }
   // Animation : la dernière étape de chaque couple doit afficher les enfants finaux du cycle 1
-  await aller(p, "animation");
+  await aller(p, "croisement");
   const C1 = J.generations[1].pop;
   for (let k = 0; k < 3; k++) {
     await p.click("#anCouples button:nth-child(" + (k + 1) + ")");
@@ -80,7 +101,7 @@ const R = require("./resultats.json");
   check((await p.innerText("#quizScore")).includes("8 / 8"), "score du quiz");
   const q1 = await p.innerText("#qz0");
   check(q1.includes("34 / 146 = 23,3 %"), "correction question 1");
-  await aller(p, "defi");
+  await aller(p, "probleme");
   // Défi : A + B + E + G = 16 kg et 40 points (optimum) ; ajouter D fait déborder
   for (const i of [0, 1, 4, 6]) await p.click('#dfObjets .df-o[data-i="' + i + '"]');
   check((await p.innerText("#dfVal")) === "40 pts" && (await p.innerText("#dfPoids")) === "16 / 16 kg", "défi : optimum 40 pts, 16 kg");
@@ -90,6 +111,20 @@ const R = require("./resultats.json");
   check((await p.innerText("#dfMsg")).startsWith("Trop lourd de 6 kg"), "défi : surcharge");
   await p.click("#dfVider");
   check((await p.innerText("#dfVal")) === "0 pts", "défi : vider");
+  await aller(p, "exercice");
+  // Auto-correction de l'exercice : les réponses de resultats.json donnent 12 / 12, une erreur est signalée
+  const EXR = R.exercice.run, ac = (q, i, k) => '#acForm input[data-q="' + q + '"][data-i="' + i + '"][data-k="' + k + '"]';
+  for (let i = 0; i < 4; i++) {
+    await p.fill(ac(1, i, "f"), String(EXR.generations[0].pop[i].f));
+    await p.fill(ac(6, i, "g"), EXR.generations[1].pop[i].g.join(""));
+    await p.fill(ac(6, i, "f"), String(EXR.generations[1].pop[i].f));
+  }
+  await p.click("#acVerif");
+  check((await p.innerText("#acScore")).startsWith("12 / 12"), "auto-correction : 12 / 12");
+  await p.fill(ac(1, 2, "f"), String(EXR.generations[0].pop[2].f + 1));
+  await p.click("#acVerif");
+  check((await p.innerText("#acScore")).startsWith("11 / 12") && (await p.innerText("#acForm")).includes("As-tu réparé"), "auto-correction : erreur de réparation signalée");
+  await p.click("#acVider");
   await aller(p, "pieges");
   // Trouve l'erreur : 4 cas, la bonne ligne donne 4 / 4 et des corrections conformes au moteur
   const nP = await p.evaluate(() => window.__PIEGES.length);

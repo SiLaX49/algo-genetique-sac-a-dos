@@ -111,6 +111,33 @@
 
 **Pour la suite** : 03/12 (semaine 49, impaire), relecture finale du Word avant dépôt. Du 08 au 11/12, fiche d'animation orale.
 
+## 03/12/2026 : semaine ISO 49, humaniser : non (semaine impaire)
+
+**Entre le 26/11 et le 03/12** : les PR #6, #7 et #8 ont été fusionnées depuis d'autres sessions (nouveau design du site, page `principe.html` avec la boucle animée, `js/ui.js`, refonte de `labo.html`). Elles n'avaient pas d'entrée dans ce journal. Les vérifications de cette semaine portent sur ce nouvel état : tout passe.
+
+**Site**
+- Auto-correction de l'exercice (`js/autocorr.js`, dans la section Exercice, avant la correction) : on saisit les fitness de la question 1 et la nouvelle population de la question 6, le site dit ce qui est juste, compte les cases vides et donne une piste pour chaque erreur (réparation oubliée, mutation, point de coupure, élitisme). Réponses attendues calculées par le moteur.
+
+**Word** : nouvelle version `cours-word/sujet7_cours_v2026-12-03.docx`, prévue pour le dépôt Moodle du 08/12 (versions précédentes conservées).
+- Références vérifiées en ligne le 03/12 : Holland 1975 (Ann Arbor, University of Michigan Press), Goldberg 1989 (Reading, Addison-Wesley), Kellerer, Pferschy et Pisinger 2004 (Berlin, Springer, DOI 10.1007/978-3-540-24777-7). Lieux d'édition et DOI ajoutés, date de consultation ajoutée aux deux pages Wikipédia.
+- Mention de l'auto-correction de l'exercice dans la partie « Outils en ligne ».
+- 7 pages sous LibreOffice : 5 de cours, 2 d'annexe.
+
+**Vérification**
+- `verifier.py` : OK. `verifier_docx.py` sur les cinq versions du Word : OK.
+- `test_site.js` étendu : les réponses du moteur donnent 12 / 12, une fitness fausse sur l'individu réparé donne 11 / 12 avec l'indice « As-tu réparé ? ». Aucune erreur JavaScript, pas de débordement à 390 px.
+- Liens du Word : les deux pages Wikipédia, le site et la fiche mémo répondent 200. L'outil en ligne (web-apps.thecoatlessprofessor.com) échoue depuis le conteneur sur une erreur de certificat TLS, alors que le certificat présenté couvre bien ce nom : la cause peut être le proxy du conteneur. À vérifier dans un navigateur avant le dépôt.
+- Aucune erreur trouvée dans les calculs.
+
+**À trancher avant le dépôt Moodle du 08/12 à 8h30**
+- Noms du groupe : le Word affiche encore « [membres à compléter] ».
+- Fiche de déclaration d'usage de l'IA à joindre.
+- Lien de l'outil en ligne à ouvrir dans un navigateur.
+- Choix N = 6 et pm = 0,10, outil exact accepté par le prof, style du Word (titres en couleur).
+- Références : vérifiées, point clos.
+
+**Pour la suite** : à partir du 08/12, plus de modification du Word ; fiche d'animation orale pour le 11/12 dans `cours-word/`.
+
 ## 06/12/2026 : ajout manuel (hors tâche planifiée)
 
 **Site**
@@ -129,3 +156,35 @@
 - 8 pages sous LibreOffice, la limite du sujet. `verifier_docx.py` : OK.
 
 **Reste à faire avant le dépôt** : noms du groupe à la place de « [membres à compléter] », fiche de déclaration d'usage de l'IA, ouverture dans Word pour contrôler la mise en page (rendu vérifié sous LibreOffice).
+
+## 07/12/2026 : résolution du conflit de la PR #9 (hors passage hebdomadaire)
+
+La PR #9 (semaine 49) était en conflit avec `main` après les PR #10 à #13. `main` a été fusionnée dans la branche.
+- Gardé de `main` : découpage en 13 pages (`js/pages.js`), deux exercices, refonte visuelle, QR code, navigation page par page dans `test_site.js`.
+- Reporté de la PR #9 : auto-correction de la mallette (`js/autocorr.js`, page `#exercice`), son test (lancé après `aller(p, "exercice")`), références vérifiées et complétées dans `construire_docx.js`.
+- Journal : les entrées du 03/12 et du 06/12 sont conservées toutes les deux.
+
+**Word** : nouvelle version `cours-word/sujet7_cours_v2026-12-07.docx`, construite à partir de la v2026-12-06 de Noa. Seules différences avec elle : références complétées (lieux, DOI, dates de consultation) et une phrase sur l'auto-correction de la mallette. 8 pages sous LibreOffice, même découpage (cours p. 1 à 5, exercice 1 p. 6 et 7, exercice 2 p. 8). C'est la version à déposer si cette PR est fusionnée avant le 08/12 à 8h30 ; sinon la v2026-12-06 reste valable.
+
+**Vérification** : `verifier.py`, `test_site.js` (13 pages, auto-correction 12 / 12 puis 11 / 12), `verifier_docx.py` sur les v2026-12-06 et v2026-12-07 : OK.
+
+**Reste avant le dépôt** : noms du groupe, fiche IA, contrôle de la mise en page dans Word, lien de l'outil en ligne à ouvrir dans un navigateur.
+
+## 07/12/2026 : refonte du site en parcours guidé (demande de Noa, hors passage hebdomadaire)
+
+**Problème signalé** : on se perd dans le site, il y a trop de choses, les explications ne sont pas assez claires et le début ne permet pas de comprendre l'algorithme.
+
+**Constat** : l'accueil proposait 5 boutons, 4 parties et 13 pages ; la partie 1 enchaînait modèle mathématique, pseudo-code et 7 accordéons de choix et d'alternatives avant de voir l'algorithme tourner ; le cycle 1 arrivait d'un bloc dans des tableaux de 9 colonnes.
+
+**Site**
+- Accueil réduit : un titre simple, un bouton « Commencer le parcours », le plan en deux colonnes (comprendre, s'entraîner). Le bordereau de chargement (qui donnait la réponse dès l'accueil) est retiré.
+- Parcours de 10 pages, une idée par page, sur le même exemple : 1 le problème (avec le défi pour essayer soi-même), 2 l'idée (correspondance nature / problème, chromosome, boucle en six étapes), 3 population, 4 évaluer (règle de réparation), 5 sélectionner (roulette dessinée sur une règle de 0 à 1 avec les six tirages), 6 croiser (schéma d'un croisement, tableau des 3 couples, couple au ralenti), 7 muter (tirages gène par gène de l'enfant 1, puis tableau des 6 enfants), 8 recommencer (élitisme, génération 0 contre génération 1, critère d'arrêt, boucle complète), 9 laisser tourner (simulateur), 10 résultat.
+- Chaque étape finit par un encadré « À retenir ». Les choix, raisons et alternatives exigés par le prof sont toujours là, repliés sous « Pourquoi ce choix ? » à l'étape concernée. Les grands tableaux du cycle 1 restent disponibles, repliés à l'étape 8.
+- Sommaire et compteur : « Page k sur 10 » dans le parcours, « Page k sur 5 » dans les exercices. Barre du haut réduite à Cours, Fiche mémo, Labo.
+- Nouveau `js/parcours.js` : tous les chiffres des étapes viennent du moteur.
+
+**Word** : v2026-12-07 reconstruite (non encore déposée) : la phrase qui décrivait le site en « 13 pages courtes, quatre parties » décrit maintenant le parcours guidé. 8 pages, même découpage.
+
+**Vérification** : `verifier.py` OK, `verifier_docx.py` v2026-12-07 OK, `test_site.js` OK avec de nouveaux contrôles sur chaque étape du parcours (sacs trop lourds, évaluation et ordre de réparation, roulette à 6 parts et 6 tirages, parents tirés, point de coupure 5, mutation sur E et G puis fitness 29, fitness des 6 enfants, génération 1). Aucune erreur JavaScript, aucun débordement à 390 et 1280 px.
+
+**À valider par le groupe** : le nouveau déroulé, à tester par quelqu'un qui découvre le sujet avant l'oral du 11/12.
