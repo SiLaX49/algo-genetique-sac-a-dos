@@ -259,3 +259,7 @@ Demande : « la correction des exos doit vraiment tout bien expliquer, et les ex
 - Site : corrections de la mallette, de la valise et de toute la page Entraînement réécrites en listes pas à pas (fractions affichées en vraies fractions). Pages du cours (départ, noter, roulette, croiser, muter, recommencer) : encadrés « Le calcul ligne par ligne » sur les chiffres du fil rouge, sous les tableaux existants.
 - Word v2026-12-07 reconstruit (pas encore déposé) : corrections des exercices 1 et 2 en listes pas à pas ; partie 5 du cours (fil rouge) au même format. Cours sur 7 pages (limite 8), annexe sur 6 pages, 13 pages au total.
 - Vérifications : `test_site.js` mis à jour sur les nouveaux textes (et deux contrôles ajoutés sur le cours), `verifier.py`, `entrainement.py` et `verifier_docx.py` OK. Aucun résultat numérique n'a changé.
+
+## 09/12/2026 : noms du groupe sur le site (demande de Noa)
+
+- « Groupe 2 : Maksim Dudarenka, Hugo Maille, Noa Morisseau, Louis Poirier. » ajouté sur l'accueil (sous les boutons), dans le pied de page de index, principe, entrainement et labo, dans le sous-titre de la fiche mémo (toujours 1 page A4) et sur la page QR code.
