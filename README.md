@@ -13,7 +13,6 @@ Support de cours alternatif du sujet 7 (programmation linéaire avancée, IRA4 E
 - `js/calculs.js` : écrit chaque nombre des corrections avec son calcul (sommes de poids et d'utilités, réparation pas à pas, cases et limites de la roulette, point de coupure, échange des morceaux, mutation gène par gène, moyenne). Utilisé par le site (`js/site.js`, `js/valise.js`, `js/entrainement.js`) et par le Word (`cours-word/construire_docx.js`).
 - `memo.html` : fiche mémo imprimable sur une page A4.
 - `labo.html` : grandes instances et alternatives (tournoi, pénalité, 2 points, uniforme).
-- `cours-word/` : support Word daté et script qui le génère.
 - `verification/` : recalcul indépendant en Python et tests du site.
 - `journal_sujet7.md` : suivi semaine par semaine.
 
