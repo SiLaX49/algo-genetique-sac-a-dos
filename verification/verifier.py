@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Recalcul indépendant (Python, sans le moteur JS) du fil rouge et de l'exercice.
+"""Recalcul indépendant (Python, sans le moteur JS) du fil rouge et de l'exercice, sélection par tournoi.
 Compare tout à verification/resultats.json. Usage : node verification/generer.js && python3 verification/verifier.py"""
 import json, itertools, pathlib, sys
 ICI = pathlib.Path(__file__).parent
@@ -28,11 +28,17 @@ def executer(pb, c):
     pop = [evaluer([1 if t() < .5 else 0 for _ in ob], ob, C) for _ in range(c["N"])]
     gens = [pop]; best = max(x["f"] for x in pop); gen = 0; stag = 0; k = 0; cumulsL = []
     while k < c["Gmax"] and stag < c["Smax"]:
-        s = sum(x["f"] for x in pop); cum = list(itertools.accumulate(x["f"] / s for x in pop)); cumulsL.append(cum)
-        pick = lambda r: next((i for i, q in enumerate(cum) if r < q), len(pop) - 1)
+        k_t = c.get("k", 2); gagnantsT = []; cumulsL.append(gagnantsT)
+        def pick():
+            # tournoi : k tirages, numéro = floor(r * N), le premier maximum gagne (égalité : premier tiré)
+            idx = [int(t() * len(pop) + 1e-9) for _ in range(k_t)]
+            g = idx[0]
+            for i in idx[1:]:
+                if pop[i]["f"] > pop[g]["f"]: g = i
+            gagnantsT.append(g); return g
         enf = []
         for _ in range(c["N"] // 2):
-            a, b = pop[pick(t())]["g"], pop[pick(t())]["g"]
+            i1 = pick(); i2 = pick(); a, b = pop[i1]["g"], pop[i2]["g"]
             if t() < c["pc"]:
                 pt = int(t() * (n - 1)) + 1; a, b = a[:pt] + b[pt:], b[:pt] + a[pt:]
             for e in (a, b):
@@ -62,7 +68,7 @@ for nom in ("filRouge", "exercice"):
             ok(u["g"] == v["g"] and u["f"] == v["f"] and u["p"] == v["p"], f"{nom} gén {i}")
             ok(v["p"] <= X["pb"]["C"], f"{nom} capacité gén {i}")
     for a, c in zip(cu, J["cycles"]):
-        for u, v in zip(a, c["roulette"]["cumuls"]): ok(abs(u - v) < 1e-9, nom + " cumuls")
+        ok(a == [g for kk in c["couples"] for g in (kk["t1"]["gagnant"], kk["t2"]["gagnant"])], nom + " gagnants des tournois")
     ok(best == J["meilleur"]["f"] and gen == J["meilleur"]["generation"], nom + " meilleur")
     (fe, ge), nb = exact(X["pb"])
     ok(fe == X["exact"]["f"] and list(ge) == X["exact"]["g"] and nb == X["exact"]["realisables"], nom + " exact")

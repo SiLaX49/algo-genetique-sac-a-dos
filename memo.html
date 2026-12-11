@@ -78,7 +78,7 @@ s.c. Σ pᵢ xᵢ ≤ C,   xᵢ ∈ {0, 1}</pre>
     <pre class="algo">t ← 0 ; stagnation ← 0
 P ← N chromosomes aléatoires, réparés, évalués
 TANT QUE t &lt; Gmax ET stagnation &lt; Smax
-    roulette ; N/2 couples
+    N/2 couples, chaque parent = gagnant d'un tournoi de 2
     croisement (pc), mutation (pm), réparation
     élitisme ; t ← t + 1 ; mise à jour stagnation
 RENVOYER le meilleur chromosome rencontré</pre>
@@ -88,7 +88,7 @@ RENVOYER le meilleur chromosome rencontré</pre>
     <ul>
       <li><b>Fitness</b> : f = Σ vᵢ xᵢ, calculée après réparation.</li>
       <li><b>Réparation</b> : tant que le poids dépasse C, retirer l'objet pris de plus petit rapport v/p (lettre la plus basse en cas d'égalité). Ordre du fil rouge : <span id="mOrdre"></span>.</li>
-      <li><b>Roulette</b> : Pᵢ = fᵢ / Σf ; on prend le premier individu dont le cumul est strictement supérieur au tirage.</li>
+      <li><b>Tournoi (k = 2)</b> : pour chaque parent, 2 tirages ; numéro = ⌊r × N⌋ + 1 (avec remise) ; la plus grande fitness gagne, le premier tiré à égalité. Chance du meilleur : 1 − ((N − 1)/N)<sup>k</sup> ; du pire : (1/N)<sup>k</sup>.</li>
       <li><b>Croisement</b> : si r &lt; pc, point = ⌊r × (n − 1)⌋ + 1 et on échange les queues.</li>
       <li><b>Mutation</b> : chaque gène bascule si son tirage est &lt; pm.</li>
       <li><b>Élitisme</b> : si le meilleur parent bat strictement le meilleur enfant, il remplace le pire enfant.</li>
@@ -101,10 +101,11 @@ RENVOYER le meilleur chromosome rencontré</pre>
     <h2>Pièges fréquents</h2>
     <ul>
       <li>Oublier de réparer après la mutation : le sac peut redevenir trop lourd.</li>
-      <li>Calculer la roulette sur les poids, ou sur les fitness d'avant réparation.</li>
+      <li>Faire gagner le premier tiré du tournoi : c'est la plus grande fitness qui gagne, l'ordre ne sert qu'à égalité.</li>
+      <li>Oublier le + 1 dans ⌊r × N⌋ + 1, ou comparer les fitness d'avant réparation.</li>
       <li>Confondre pc (un tirage par couple) et pm (un tirage par gène).</li>
       <li>Retirer l'objet le plus lourd : la règle vise le plus petit rapport v/p.</li>
-      <li>Écrire « tirage ≤ cumul » dans la roulette, alors que la condition est « tirage &lt; cumul ».</li>
+      <li>Refuser qu'un même individu sorte deux fois : le tirage se fait avec remise, il gagne alors contre lui-même.</li>
       <li>Conclure à l'optimum parce que l'algorithme s'est arrêté.</li>
     </ul>
   </div>
@@ -129,7 +130,7 @@ RENVOYER le meilleur chromosome rencontré</pre>
     ["Population", "N = " + R.N + " (pair : 2 enfants par couple)"],
     ["Initialisation", "gène = 1 si tirage &lt; 0,5 ; espace {0,1}<sup>" + PB.objets.length + "</sup> = " + ex.total + " points, " + ex.realisables + " réalisables"],
     ["Contrainte", "réparation (capacité C = " + PB.C + " kg)"],
-    ["Sélection", "roulette"],
+    ["Sélection", "tournoi de taille k = " + R.k + ", avec remise"],
     ["Croisement", "1 point, pc = " + virg(R.pc, 1)],
     ["Mutation", "inversion de bit, pm = " + virg(R.pm, 2)],
     ["Remplacement", "générationnel + élitisme"],

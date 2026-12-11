@@ -34,11 +34,13 @@
   $("tObjets").innerHTML = tableObjets(PB);
   $("nbReal").textContent = ex.realisables;
   const c0 = run.cycles[0], P0 = run.generations[0].pop;
-  $("tInit").innerHTML = table(["#", "Tiré", "Poids brut", "Réparation", "Chromosome", "Poids", "Fitness", "P<sub>i</sub>", "Cumul"],
-    P0.map((x, i) => [i + 1, chrom(x.brut), x.poidsBrut, ligneRep(x, PB), chrom(x.g), x.p, x.f, pct(c0.roulette.probas[i]), virg(c0.roulette.cumuls[i], 3)]));
-  $("txtInit").textContent = "Somme des fitness : " + c0.roulette.somme + ". Fitness moyenne : " + virg(run.generations[0].moyenne, 2) + ". Meilleur : individu 2 avec " + run.generations[0].best + ".";
-  $("tCouples").innerHTML = table(["Couple", "Tirage 1", "Parent 1", "Tirage 2", "Parent 2"],
-    c0.couples.map((k, i) => [i + 1, virg(k.r1, 3), "#" + (k.i1 + 1), virg(k.r2, 3), "#" + (k.i2 + 1)]));
+  $("tInit").innerHTML = table(["#", "Tiré", "Poids brut", "Réparation", "Chromosome", "Poids", "Fitness"],
+    P0.map((x, i) => [i + 1, chrom(x.brut), x.poidsBrut, ligneRep(x, PB), chrom(x.g), x.p, x.f]));
+  $("txtInit").textContent = "Fitness moyenne : " + virg(run.generations[0].moyenne, 2) + ". Meilleur : individu 2 avec " + run.generations[0].best + ".";
+  const duel = (t, f) => t.tirs.map((r, j) => virg(r, 3) + " → #" + (t.idx[j] + 1) + " (" + f[t.idx[j]] + ")").join(" contre ") + " → <b>#" + (t.gagnant + 1) + "</b>";
+  const f0 = P0.map(x => x.f);
+  $("tCouples").innerHTML = table(["Couple", "Tournoi du parent 1", "Tournoi du parent 2"],
+    c0.couples.map((k, i) => [i + 1, duel(k.t1, f0), duel(k.t2, f0)]));
   $("tCrois").innerHTML = table(["Couple", "Tirage pc", "Croisement ?", "Tirage point", "Point", "Enfant 1", "Enfant 2"],
     c0.couples.map((k, i) => [i + 1, virg(k.rc, 3), k.croise ? "oui" : "non (≥ 0,8)", k.croise ? virg(k.rp, 3) : "-", k.croise ? k.point : "-",
       chrom(k.e1, { cut: k.point }), chrom(k.e2, { cut: k.point })]));
@@ -60,18 +62,18 @@
   const rx = AG.executer(EX, REGX), cx = rx.cycles[0], Px = rx.generations[0].pop;
   $("tExo").innerHTML = tableObjets(EX);
   $("tExoPop").innerHTML = table(["#", "Chromosome tiré"], Px.map((x, i) => [i + 1, chrom(x.brut)]));
-  $("lExoTir").innerHTML = cx.couples.map((k, i) => "<li>Couple " + (i + 1) + " : parents " + virg(k.r1, 3) + " et " + virg(k.r2, 3) + " ; croisement " + virg(k.rc, 3) + (k.croise ? " ; point " + virg(k.rp, 3) + " (point = ⌊r × 4⌋ + 1)" : "") + "</li>").join("") +
+  $("lExoTir").innerHTML = cx.couples.map((k, i) => "<li>Couple " + (i + 1) + " : tournoi du parent 1 " + k.t1.tirs.map(r => virg(r, 3)).join(" et ") + " ; tournoi du parent 2 " + k.t2.tirs.map(r => virg(r, 3)).join(" et ") + " ; croisement " + virg(k.rc, 3) + (k.croise ? " ; point " + virg(k.rp, 3) + " (point = ⌊r × 4⌋ + 1)" : "") + "</li>").join("") +
     cx.enfants.map((x, i) => "<li>Mutation enfant " + (i + 1) + " : " + x.tm.map(r => virg(r, 3)).join(" ; ") + "</li>").join("");
   const el = cx.elitisme, gx = AG.glouton(EX), ox = AG.exact(EX);
   const OX = EX.objets, fX = Px.map(x => x.f), fEx = cx.enfants.map(x => x.f);
-  const H = CALC.versHTML, cumX = cx.roulette.cumuls, fS = cx.suivante.map(x => x.f);
+  const H = CALC.versHTML, fS = cx.suivante.map(x => x.f), NX = Px.length;
   $("exoCorr").innerHTML =
     "<h4>Q1. Réparer et noter</h4><p class=\"note\">Pour chaque individu : poids P = somme des poids des objets à 1 ; si P &gt; 10, on retire l'objet de plus petit rapport ρ = v ÷ p, et on recommence ; puis f = somme des valeurs des objets qui restent.</p>" +
     H(Px.map((x, i) => CALC.pasEval("**Individu #" + (i + 1) + "**", x.brut, x.retires, OX, EX.C))) +
-    "<h4>Q2. Calcul de P<sub>i</sub> et des probabilités cumulées</h4><p class=\"note\">P<sub>i</sub> = f<sub>i</sub> ÷ S (taille de la case de l'individu i) ; Q<sub>i</sub> = Q<sub>i−1</sub> + P<sub>i</sub> (fin de sa case).</p>" +
-    H(CALC.pasRoulette(fX)) +
-    "<h4>Q3. Choix des parents</h4><p class=\"note\">Le parent est le premier individu dont le cumul est strictement plus grand que le tirage r : Q<sub>i−1</sub> ≤ r &lt; Q<sub>i</sub>.</p>" +
-    H(cx.couples.map((k, i) => ({ t: "**Couple " + (i + 1) + "**", sub: [CALC.pasTirage(k.r1, cumX, k.i1, null, 3, "Parent 1 : "), CALC.pasTirage(k.r2, cumX, k.i2, null, 3, "Parent 2 : ")] }))) +
+    "<h4>Q2. Numéro des chargements tirés</h4><p class=\"note\">Avec N = " + NX + ", la règle de 0 à 1 est coupée en " + NX + " cases égales de 1 ÷ " + NX + " = " + CALC.nb(1 / NX) + " : numéro = ⌊r × " + NX + "⌋ + 1. La note ne change pas la taille des cases.</p>" +
+    H(cx.couples.flatMap(k => [k.t1, k.t2]).flatMap(t => t.tirs).map(r => "r = " + virg(r, 3) + " : " + CALC.numTournoi(r, NX, 3) + " → #" + (AG.numero(r, NX) + 1))) +
+    "<h4>Q3. Tournois et couples</h4><p class=\"note\">Pour chaque parent, les deux chargements tirés comparent leurs fitness (réparées) : le plus grand gagne, le premier tiré à égalité.</p>" +
+    H(cx.couples.map((k, i) => ({ t: "**Couple " + (i + 1) + "** : #" + (k.i1 + 1) + " × #" + (k.i2 + 1), sub: [CALC.pasTournoi("Parent 1", k.t1.tirs, fX, { d: 3 }), CALC.pasTournoi("Parent 2", k.t2.tirs, fX, { d: 3 })] }))) +
     "<h4>Q4. Croisement</h4><p class=\"note\">On croise si r<sub>c</sub> &lt; p<sub>c</sub> = 0,8. Point de coupure k = ⌊r × (n − 1)⌋ + 1 avec n = 5 gènes, donc ⌊r × 4⌋ + 1. On croise les chromosomes <b>réparés</b>.</p>" +
     H(cx.couples.map((k, i) => CALC.pasCroisement("**Couple " + (i + 1) + "** : #" + (k.i1 + 1) + " × #" + (k.i2 + 1), Px[k.i1].g, Px[k.i2].g, { rc: k.rc, rp: k.croise ? k.rp : null, d: 3 }))) +
     "<h4>Q5. Mutation, puis réparation</h4><p class=\"note\">Un gène bascule (0 ↔ 1) si son tirage u est plus petit que p<sub>m</sub> = 0,10. Après la mutation, on refait poids, réparation et fitness.</p>" +
@@ -86,13 +88,14 @@
       { t: "**Test de boucle**", sub: CALC.pasArret({ t: 0, s: 0, record: Math.max(...fX), best: Math.max(...fS), Gmax: 30, Smax: 10 }) }]);
 
   // ---------- Simulateur ----------
-  const champs = { N: "sN", pc: "sPc", pm: "sPm", Gmax: "sG", Smax: "sS", graine: "sGr" };
+  const champs = { N: "sN", k: "sK", pc: "sPc", pm: "sPm", Gmax: "sG", Smax: "sS", graine: "sGr" };
   let R = null, cur = 0, auto = null;
   function lire() {
     const c = {};
     for (const k in champs) c[k] = Number($(champs[k]).value);
     if (!Number.isFinite(c.N) || c.N < 2) c.N = 2;
     c.N = Math.min(60, Math.round(c.N / 2) * 2);
+    c.k = Math.min(c.N, Math.max(1, Math.round(c.k) || 2));
     c.pc = Math.min(1, Math.max(0, c.pc || 0)); c.pm = Math.min(1, Math.max(0, c.pm || 0));
     c.Gmax = Math.min(500, Math.max(1, Math.round(c.Gmax) || 1));
     c.Smax = Math.min(500, Math.max(1, Math.round(c.Smax) || 1));

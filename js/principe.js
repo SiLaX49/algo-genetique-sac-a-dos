@@ -1,6 +1,6 @@
 /* « Le principe en un coup d'œil » : la boucle de l'algorithme génétique dessinée en cercle.
    Chaque étape est animée avec les vrais chiffres du cycle 1 du fil rouge (moteur js/ag.js) :
-   la population apparaît, le sac se remplit puis se répare, la roulette tourne, les queues
+   la population apparaît, le sac se remplit puis se répare, les tournois désignent les parents, les queues
    de chromosome s'échangent, les gènes mutent, la nouvelle génération remplace l'ancienne. */
 (function () {
   "use strict";
@@ -102,44 +102,47 @@
     }
   };
 
-  // ---------- 3. Sélection : la roulette tourne six fois ----------
-  const tirages = [];
-  c0.couples.forEach((k, j) => { tirages.push({ r: k.r1, i: k.i1, c: j }); tirages.push({ r: k.r2, i: k.i2, c: j }); });
-  const PAS_ROUE = 1750;
+  // ---------- 3. Sélection : six tournois de taille 2 ----------
+  const tournois = [];
+  c0.couples.forEach((k, j) => { tournois.push({ t: k.t1, c: j }); tournois.push({ t: k.t2, c: j }); });
+  const PAS_T = 1900, fP = P0.map(x => x.f), N0 = P0.length;
+  const iMeil = fP.indexOf(Math.max(...fP)), nMeil = tournois.filter(d => d.t.gagnant === iMeil).length;
   const selection = {
-    duree: 400 + tirages.length * PAS_ROUE + 800,
+    duree: 400 + tournois.length * PAS_T + 800,
     html() {
-      const R = 84, cx = 100, cy = 100, rou = c0.roulette;
-      const pt = (a, r) => [cx + r * Math.sin(a), cy - r * Math.cos(a)];
-      let a0 = 0, parts = "", lab = "";
-      rou.probas.forEach((p, i) => {
-        const a1 = a0 + p * 2 * Math.PI, [x0, y0] = pt(a0, R), [x1, y1] = pt(a1, R), [lx, ly] = pt((a0 + a1) / 2, R * 0.66);
-        parts += '<path data-i="' + i + '" d="M' + cx + " " + cy + " L" + x0.toFixed(1) + " " + y0.toFixed(1) + " A" + R + " " + R + " 0 " + (a1 - a0 > Math.PI ? 1 : 0) + " 1 " + x1.toFixed(1) + " " + y1.toFixed(1) + 'Z" style="fill:' + COUL[i] + '"/>';
-        if (p > 0.06) lab += '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '">#' + (i + 1) + "</text>";
-        a0 = a1;
-      });
-      return '<div class="pr-roue"><div class="pr-roue-svg"><svg viewBox="-6 -14 212 220" role="img" aria-label="Roulette : chaque individu occupe une part proportionnelle à sa fitness">' +
-        '<g class="pr-tourne" id="prRoue"><g class="pr-parts">' + parts + '</g><g class="pr-lab">' + lab + '</g><circle cx="100" cy="100" r="9" class="pr-moyeu"/></g>' +
-        '<path class="pr-index" d="M92 -12 L108 -12 L100 6 Z"/></svg><p class="pr-tirage" id="prTir">Prêt à lancer</p></div>' +
-        '<div><ul class="pr-leg">' + P0.map((x, i) => '<li data-i="' + i + '"><i style="background:' + COUL[i] + '"></i>#' + (i + 1) + " : " + x.f + " pts, " + virg(rou.probas[i] * 100, 1) + " %</li>").join("") + "</ul>" +
+      return '<div class="pr-roue"><div class="pr-arene"><div class="pr-duel" id="prDuel"><span class="pr-cand" id="prCa">?</span><span class="pr-vs">contre</span><span class="pr-cand" id="prCb">?</span></div>' +
+        '<p class="pr-tirage" id="prTir">Prêt pour les tournois</p></div>' +
+        '<div><ul class="pr-leg">' + P0.map((x, i) => '<li data-i="' + i + '"><i style="background:' + COUL[i] + '"></i>#' + (i + 1) + " : " + x.f + ' pts <span class="pr-v" data-v="' + i + '"></span></li>').join("") + "</ul>" +
         '<ol class="pr-couples">' + c0.couples.map((_, j) => '<li data-c="' + j + '">Couple ' + (j + 1) + ' : <span class="a">?</span> × <span class="b">?</span></li>').join("") + "</ol></div></div>" +
-        '<p class="pr-res">Les grosses parts (bonne fitness) sortent plus souvent : #2 est tiré trois fois, #5 avec ses 6 points une seule.</p>';
+        '<p class="pr-res">Numéro tiré = ⌊r × ' + N0 + "⌋ + 1, puis la plus grande fitness gagne. Le #" + (iMeil + 1) + " gagne tous les duels où il est tiré : " + nMeil + " victoires sur " + tournois.length + ".</p>";
     },
     anim() {
-      const roue = $("prRoue");
-      tirages.forEach((d, k) => {
-        const t = 400 + k * PAS_ROUE;
-        plus(t, () => {
-          qa(".pr-parts path, .pr-leg li").forEach(e => e.classList.remove("sel"));
-          $("prTir").textContent = "Lancer " + (k + 1) + " / " + tirages.length + "…";
-          roue.style.transform = "rotate(" + -(720 * (k + 1) + d.r * 360) + "deg)";
+      const vic = P0.map(() => 0);
+      tournois.forEach((d, k) => {
+        const t0 = 400 + k * PAS_T, [ia, ib] = d.t.idx;
+        plus(t0, () => {
+          qa(".pr-leg li").forEach(e => e.classList.remove("sel", "tire"));
+          qa(".pr-cand").forEach(e => { e.classList.remove("gagne", "perd"); e.textContent = "?"; });
+          $("prTir").textContent = "Tournoi " + (k + 1) + " / " + tournois.length + " : tirage " + virg(d.t.tirs[0], 3) + "…";
         });
-        plus(t + 1350, () => {
-          q('.pr-parts path[data-i="' + d.i + '"]').classList.add("sel");
-          q('.pr-leg li[data-i="' + d.i + '"]').classList.add("sel");
-          $("prTir").innerHTML = "Tirage " + virg(d.r, 3) + " → <b>#" + (d.i + 1) + "</b>";
+        plus(t0 + 450, () => {
+          $("prCa").textContent = "#" + (ia + 1) + " · " + fP[ia]; $("prCa").style.borderColor = COUL[ia];
+          q('.pr-leg li[data-i="' + ia + '"]').classList.add("tire");
+          $("prTir").textContent = "Tournoi " + (k + 1) + " : " + virg(d.t.tirs[0], 3) + " → #" + (ia + 1) + ", puis " + virg(d.t.tirs[1], 3) + "…";
+        });
+        plus(t0 + 900, () => {
+          $("prCb").textContent = "#" + (ib + 1) + " · " + fP[ib]; $("prCb").style.borderColor = COUL[ib];
+          q('.pr-leg li[data-i="' + ib + '"]').classList.add("tire");
+        });
+        plus(t0 + 1350, () => {
+          const g = d.t.gagnant;
+          (g === ia ? $("prCa") : $("prCb")).classList.add("gagne");
+          if (ia !== ib) (g === ia ? $("prCb") : $("prCa")).classList.add("perd");
+          q('.pr-leg li[data-i="' + g + '"]').classList.add("sel");
+          vic[g]++; q('.pr-v[data-v="' + g + '"]').textContent = "★".repeat(vic[g]);
+          $("prTir").innerHTML = (ia === ib ? "Même chargement deux fois" : Math.max(fP[ia], fP[ib]) + " > " + Math.min(fP[ia], fP[ib])) + " → <b>#" + (g + 1) + "</b> devient parent";
           const s = q('.pr-couples li[data-c="' + d.c + '"] .' + (k % 2 ? "b" : "a"));
-          s.textContent = "#" + (d.i + 1); s.classList.add("pop");
+          s.textContent = "#" + (g + 1); s.classList.add("pop");
           if (k % 2) q('.pr-couples li[data-c="' + d.c + '"]').classList.add("ok");
         });
       });
@@ -263,7 +266,7 @@
     { t: "Évaluation", bio: "La nature juge qui est le plus adapté.", vue: evaluation,
       d: "On pèse chaque sac. S'il dépasse " + C + " kg, on le répare en retirant des objets. Sa fitness est alors l'utilité totale du sac : plus elle est haute, meilleur est le chargement." },
     { t: "Sélection", bio: "Les plus adaptés ont plus de chances de se reproduire.", vue: selection,
-      d: "Roulette : chaque individu reçoit une part de roue proportionnelle à sa fitness. On lance la roue pour choisir les parents. Les bons sont favorisés, les faibles gardent une petite chance." },
+      d: "Tournoi : pour chaque parent, on tire deux individus au hasard et celui qui a la meilleure fitness gagne. Les bons gagnent presque tous leurs duels, les faibles gardent une petite chance s'ils tombent contre plus faible qu'eux." },
     { t: "Croisement", bio: "Deux parents mélangent leur ADN pour faire deux enfants.", vue: croisement,
       d: "On coupe les deux parents au même endroit et on échange les morceaux de droite. Les enfants héritent d'une partie des bons choix de chacun." },
     { t: "Mutation", bio: "Une petite erreur de copie, parfois géniale.", vue: mutation,

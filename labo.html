@@ -73,7 +73,7 @@ footer.pied{margin-top:56px}
   <header class="labo-head">
     <p class="eyebrow" data-n="Lab">Grandes instances</p>
     <h1>Le labo : un sac à dos à 120 objets</h1>
-    <p>Ici on quitte le fil rouge pour tester l'algorithme sur de grosses instances. Le labo propose aussi le tournoi, le croisement à 2 points, le croisement uniforme et la pénalité : ce sont les alternatives citées dans le cours, à comparer avec nos choix (roulette, 1 point, réparation).</p>
+    <p>Ici on quitte le fil rouge pour tester l'algorithme sur de grosses instances. Le labo propose aussi la roulette, le croisement à 2 points, le croisement uniforme et la pénalité : ce sont les alternatives citées dans le cours, à comparer avec nos choix (tournoi de taille 2, 1 point, réparation).</p>
   </header>
 
   <div class="layout">
@@ -93,8 +93,8 @@ footer.pied{margin-top:56px}
         <div class="field"><label for="pc">Taux de croisement (%)</label><input id="pc" type="number" min="0" max="100" value="80"></div>
         <div class="field"><label for="pm">Mutation par gène (%)</label><input id="pm" type="number" min="0" max="50" step="0.1" value="2"></div>
         <div class="field"><label for="elite">Élitisme<small>individus copiés tels quels</small></label><input id="elite" type="number" min="0" max="50" value="1"></div>
-        <div class="field"><label for="selection">Sélection</label><select id="selection"><option value="roulette" selected>Roulette</option><option value="tournoi">Tournoi</option></select></div>
-        <div class="field"><label for="tourn">Taille du tournoi</label><input id="tourn" type="number" min="1" max="20" value="3"></div>
+        <div class="field"><label for="selection">Sélection</label><select id="selection"><option value="tournoi" selected>Tournoi</option><option value="roulette">Roulette</option></select></div>
+        <div class="field"><label for="tourn">Taille du tournoi</label><input id="tourn" type="number" min="1" max="20" value="2"></div>
         <div class="field"><label for="xover">Croisement</label>
           <select id="xover"><option value="1" selected>1 point</option><option value="2">2 points</option><option value="u">Uniforme</option></select></div>
         <div class="field"><label for="constraint">Contrainte de poids</label>
@@ -159,14 +159,14 @@ footer.pied{margin-top:56px}
     <ol>
       <li><strong>Évaluation</strong> : la fitness est la valeur totale du sac. Un sac trop lourd est soit <em>réparé</em> (on retire les objets au plus mauvais rapport valeur/poids jusqu'à respecter la capacité), soit <em>pénalisé</em> proportionnellement au dépassement.</li>
       <li><strong>Élitisme</strong> : les meilleurs individus passent directement à la génération suivante, ce qui garantit de ne jamais perdre la meilleure solution.</li>
-      <li><strong>Sélection</strong> : par roulette (réglage du cours), chaque individu a une chance proportionnelle à sa fitness. Par tournoi, on tire quelques individus au hasard et on garde le meilleur : un tournoi plus grand augmente la pression de sélection.</li>
+      <li><strong>Sélection</strong> : par tournoi (réglage du cours, taille 2), on tire quelques individus au hasard et on garde le meilleur : un tournoi plus grand augmente la pression de sélection. Par roulette, chaque individu a une chance proportionnelle à sa fitness.</li>
       <li><strong>Croisement</strong> : deux parents échangent des morceaux de chromosome (à 1 point, 2 points ou gène par gène).</li>
       <li><strong>Mutation</strong> : chaque gène peut basculer avec une faible probabilité, ce qui maintient la diversité et évite de rester bloqué sur un optimum local.</li>
     </ol>
     <h3>La référence exacte</h3>
     <p>L'optimum affiché est calculé par programmation dynamique en O(n × capacité). C'est possible ici car les poids sont des entiers petits, mais cette méthode devient impraticable quand les poids sont grands ou le problème multi-contraintes : c'est là que les métaheuristiques comme l'AG sont utiles.</p>
     <h3>À tester</h3>
-    <p>Mettre la mutation à 0 % et voir la diversité s'effondrer. Passer la mutation à 20 % et voir l'AG se comporter comme une recherche aléatoire. Comparer réparation et pénalité. Augmenter la taille du tournoi pour accélérer la convergence au risque de converger trop tôt.</p>
+    <p>Mettre la mutation à 0 % et voir la diversité s'effondrer. Passer la mutation à 20 % et voir l'AG se comporter comme une recherche aléatoire. Comparer réparation et pénalité, puis tournoi et roulette. Augmenter la taille du tournoi pour accélérer la convergence au risque de converger trop tôt.</p>
   </section>
 
 </div>
@@ -202,7 +202,7 @@ footer.pied{margin-top:56px}
       pc: clampNum($("pc").value, 0, 100, 85) / 100,
       pm: clampNum($("pm").value, 0, 50, 2) / 100,
       elite: clampInt($("elite").value, 0, 50, 2),
-      tourn: clampInt($("tourn").value, 1, 20, 3),
+      tourn: clampInt($("tourn").value, 1, 20, 2),
       selection: $("selection").value,
       xover: $("xover").value,
       mode: $("constraint").value,

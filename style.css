@@ -742,3 +742,23 @@ code.ch{font-family:var(--mono);font-size:.9em;background:var(--surface-2);borde
 details.calc{background:var(--surface-2)}details.calc>summary{font-weight:650}
 footer.pied p.groupe{color:var(--text);font-weight:600;margin-bottom:8px}
 .hero-note.groupe{margin-top:8px;font-weight:600}
+/* Tournois : un duel par parent */
+.duels{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin:14px 0}
+.duel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.duel-t{width:100%;margin:0 0 2px;font-weight:700;font-size:.88rem}.duel-t small{font-weight:400;color:var(--muted)}
+.duel-c{display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;border:1px solid var(--border);font-size:.88rem}
+.duel-c small{color:var(--muted);margin-left:4px}
+.duel-c.gagne{border-color:var(--balise);background:var(--balise-soft);font-weight:700}
+.duel-vs{font-size:.75rem;color:var(--muted)}
+.duel-g{margin:0 0 0 auto;font-weight:700}
+/* Principe : l'arène des tournois */
+.pr-arene{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:220px;flex:1 1 220px}
+.pr-duel{display:flex;align-items:center;gap:10px}
+.pr-cand{display:grid;place-items:center;min-width:78px;height:56px;padding:0 10px;border-radius:12px;border:3px solid var(--border);background:var(--surface);font-weight:700;font-variant-numeric:tabular-nums;transition:transform .35s,opacity .35s,box-shadow .35s}
+.pr-cand.gagne{transform:scale(1.12);box-shadow:0 0 0 4px var(--balise-soft)}
+.pr-cand.perd{opacity:.35;transform:scale(.92)}
+.pr-vs{font-size:.78rem;color:var(--muted);font-weight:600}
+.pr-leg li.tire{font-weight:600}
+.pr-v{color:var(--balise);letter-spacing:1px}
+.roue.roue-t{margin-top:58px}
+.roue .tick.haut{top:-26px}

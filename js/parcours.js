@@ -50,28 +50,34 @@
 
   $("pEvalTxt").insertAdjacentHTML("afterend", calc("Le calcul ligne par ligne : chargement #" + (i2 + 1), CALC.pasEval("**Chargement #" + (i2 + 1) + "**", x2.brut, x2.retires, O, C).sub, true) +
     calc("Le calcul des 6 chargements", P0.map((x, i) => CALC.pasEval("**Chargement #" + (i + 1) + "**", x.brut, x.retires, O, C))));
-  // ---------- Étape 3 : sélectionner ----------
-  const rou = c0.roulette;
-  const couleurs = ["c1", "c2", "c3", "c4", "c5", "c6"];
-  let deb = 0;
-  const parts = P0.map((x, i) => { const p = rou.probas[i], h = '<span class="seg ' + couleurs[i] + '" style="left:' + (100 * deb) + "%;width:" + (100 * p) + '%"><b>#' + (i + 1) + "</b></span>"; deb += p; return h; }).join("");
-  const tirs = c0.couples.flatMap(k => [k.r1, k.r2]);
-  const marques = tirs.map((r, j) => '<span class="tick" style="left:' + (100 * r) + '%" title="tirage ' + virg(r, 3) + '"><i>' + (j + 1) + "</i></span>").join("");
-  $("pRoue").innerHTML = '<div class="roue" role="img" aria-label="Roulette dépliée sur une règle de 0 à 1, une part par sac, proportionnelle à sa fitness">' + parts + marques + "</div>" +
+  // ---------- Étape 3 : sélectionner (tournoi de taille 2) ----------
+  const N = P0.length, couleurs = ["c1", "c2", "c3", "c4", "c5", "c6"];
+  const tours = c0.couples.flatMap(k => [k.t1, k.t2]);
+  const tirs = tours.flatMap(t => t.tirs);
+  const parts = P0.map((x, i) => '<span class="seg ' + couleurs[i] + '" style="left:' + (100 * i / N) + "%;width:" + (100 / N) + '%"><b>#' + (i + 1) + "</b></span>").join("");
+  // Étiquettes sur deux hauteurs quand deux tirages sont proches, pour qu'elles ne se chevauchent pas
+  const haut = [];
+  tirs.forEach((r, j) => { haut[j] = tirs.some((q, i) => i < j && !haut[i] && Math.abs(q - r) < 0.035) ? 1 : 0; });
+  const marques = tirs.map((r, j) => '<span class="tick' + (haut[j] ? " haut" : "") + '" style="left:' + (100 * r) + '%" title="tirage ' + virg(r, 3) + '"><i>' + (j + 1) + "</i></span>").join("");
+  const fP = P0.map(x => x.f);
+  const ib = fP.indexOf(run.generations[0].best);
+  const nGagne = tours.filter(t => t.gagnant === ib).length;
+  $("pRoue").innerHTML = '<div class="roue roue-t" role="img" aria-label="Règle de 0 à 1 découpée en 6 cases égales, une par chargement, avec les 12 nombres tirés">' + parts + marques + "</div>" +
     '<div class="roue-axe"><span>0</span><span>0,5</span><span>1</span></div>' +
-    '<div class="tab">' + table(["Chargement", "Note", "Taille de la case = note ÷ " + rou.somme, "La case va jusqu'à"],
-      P0.map((x, i) => ['<span class="pastille ' + couleurs[i] + '"></span>#' + (i + 1), x.f, x.f + " / " + rou.somme + " = " + pct(rou.probas[i]), virg(rou.cumuls[i], 3)])) + "</div>";
-  const parent = r => rou.cumuls.findIndex(c => r < c);
-  const ib = P0.findIndex(x => x.f === run.generations[0].best);
-  $("pSelIntro").innerHTML = "Taille de la case = note du chargement ÷ total des notes. Ici, le total des 6 notes vaut " + P0.map(x => x.f).join(" + ") + " = " + rou.somme + ". Le chargement #" + (ib + 1) + " a " + P0[ib].f + " points : sa case fait " + P0[ib].f + " ÷ " + rou.somme + " ≈ " + pct(rou.probas[ib]) + " de la roulette.";
-  $("pTirages").innerHTML = table(["Tirage n°", "Nombre tiré", "Tombe dans la case de", "Couple"],
-    tirs.map((r, j) => [j + 1, virg(r, 3), "#" + (parent(r) + 1), "couple " + (Math.floor(j / 2) + 1)]));
-  const k0 = c0.couples[0], ip = parent(k0.r1);
-  $("pSelTxt").innerHTML = "Par exemple, le tirage n°1 vaut " + virg(k0.r1, 3) + ". La case du chargement #" + (ip + 1) + " va de " + virg(rou.cumuls[ip - 1], 3) + " à " + virg(rou.cumuls[ip], 3) +
-    " : le nombre tombe dedans, donc #" + (ip + 1) + " est choisi. Un même chargement peut être tiré plusieurs fois : le #" + (ib + 1) + ", le meilleur, est parent dans les trois couples.";
+    '<div class="duels">' + tours.map((t, j) => {
+      const c = t.idx.map(i => '<span class="duel-c' + (i === t.gagnant ? " gagne" : "") + '"><span class="pastille ' + couleurs[i] + '"></span>#' + (i + 1) + " <small>" + P0[i].f + " pts</small></span>").join('<span class="duel-vs">contre</span>');
+      return '<div class="duel"><p class="duel-t">Tournoi ' + (j + 1) + " <small>parent " + (j % 2 + 1) + " du couple " + (Math.floor(j / 2) + 1) + "</small></p>" + c + '<p class="duel-g">→ #' + (t.gagnant + 1) + "</p></div>";
+    }).join("") + "</div>";
+  $("pSelIntro").innerHTML = "Ici, N = " + N + " chargements : la règle est coupée en " + N + " cases de même taille, 1 ÷ " + N + " ≈ 0,167 chacune. La note ne change pas la taille des cases : elle sert seulement pendant le duel.";
+  $("pTirages").innerHTML = table(["Tournoi", "Nombres tirés", "Chargements tirés", "Notes", "Gagnant", "Couple"],
+    tours.map((t, j) => [j + 1, t.tirs.map(r => virg(r, 3)).join(" et "), t.idx.map(i => "#" + (i + 1)).join(" et "), t.idx.map(i => P0[i].f).join(" et "), "<b>#" + (t.gagnant + 1) + "</b>", "couple " + (Math.floor(j / 2) + 1)]),
+    j => (tours[j].gagnant === ib ? "best" : ""));
+  const t0s = tours[0];
+  $("pSelTxt").innerHTML = "Par exemple, pour le tournoi 1, l'ordinateur tire " + virg(t0s.tirs[0], 3) + " : " + virg(t0s.tirs[0], 3) + " × " + N + " = " + virg(t0s.tirs[0] * N, 3) + ", partie entière " + t0s.idx[0] + ", plus 1 : c'est le chargement #" + (t0s.idx[0] + 1) + " (" + fP[t0s.idx[0]] + " points). " +
+    "Puis " + virg(t0s.tirs[1], 3) + " donne le #" + (t0s.idx[1] + 1) + " (" + fP[t0s.idx[1]] + " points). Le #" + (t0s.gagnant + 1) + " a la meilleure note : il gagne et devient parent. " +
+    "Le #" + (ib + 1) + ", le meilleur, gagne " + nGagne + " tournois sur " + tours.length + " : il est parent dans " + c0.couples.filter(k => k.i1 === ib || k.i2 === ib).length + " couples sur " + c0.couples.length + ". C'est la force du tournoi : le meilleur gagne tous ses duels. Le #" + (fP.indexOf(Math.min(...fP)) + 1) + " (" + Math.min(...fP) + " points) ne peut gagner que contre lui-même.";
 
-  $("pSelTxt").insertAdjacentHTML("afterend", calc("Le calcul ligne par ligne : tailles des cases et limites", CALC.pasRoulette(P0.map(x => x.f)), true) +
-    calc("Le calcul ligne par ligne : les 6 tirages", tirs.map((r, j) => CALC.pasTirage(r, rou.cumuls, parent(r), null, 3, "Tirage " + (j + 1) + " (couple " + (Math.floor(j / 2) + 1) + ") : ")), true));
+  $("pSelTxt").insertAdjacentHTML("afterend", calc("Le calcul ligne par ligne : les 6 tournois", tours.map((t, j) => CALC.pasTournoi("**Tournoi " + (j + 1) + "** (parent " + (j % 2 + 1) + " du couple " + (Math.floor(j / 2) + 1) + ")", t.tirs, fP, { d: 3 })), true));
   // ---------- Étape 4 : croiser ----------
   const kc = c0.couples.find(k => k.croise && k.point < n - 1) || c0.couples.find(k => k.croise);
   const pa = P0[kc.i1].g, pb = P0[kc.i2].g;

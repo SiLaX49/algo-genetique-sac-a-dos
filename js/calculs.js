@@ -134,6 +134,30 @@
     return (pre || "") + "r = " + rr + " : " + bas + " ≤ " + rr + " < Q_{" + (i + 1) + "} = " + nb(cumuls[i]) + " → **" + nom(i) + "**" + piege;
   }
 
+  // Tournoi : numéro tiré = ⌊r × N⌋ + 1 (avec remise), le plus fort gagne, le premier tiré à égalité
+  function numTournoi(r, N, d) {
+    const x = r * N, f = Math.floor(x + 1e-9);
+    return "⌊" + tr(r, d) + " × " + N + "⌋ + 1 = ⌊" + nb(x) + "⌋ + 1 = " + f + " + 1 = " + (f + 1);
+  }
+  function pasTournoi(titre, tirs, fits, o) {
+    o = o || {};
+    const nom = o.nom || (k => "#" + (k + 1)), N = fits.length, d = o.d;
+    const idx = tirs.map(r => Math.floor(r * N + 1e-9));
+    let g = idx[0];
+    idx.forEach(i => { if (fits[i] > fits[g]) g = i; });
+    const sub = tirs.map((r, j) => "Tirage " + (j + 1) + " : r = " + tr(r, d) + " → " + numTournoi(r, N, d) + " → " + nom(idx[j]) + " (f = " + fits[idx[j]] + ")");
+    const distincts = idx.filter((i, j) => idx.indexOf(i) === j);
+    let cmp;
+    if (distincts.length === 1) cmp = nom(g) + " est sorti " + (idx.length === 2 ? "deux fois" : idx.length + " fois") + " : il gagne contre lui-même";
+    else {
+      const fs = idx.map(i => fits[i]), m = Math.max(...fs), nbMax = idx.filter(i => fits[i] === m && i !== g).length;
+      cmp = (idx.length === 2 ? (fs[0] === fs[1] ? fs[0] + " = " + fs[1] : Math.max(...fs) + " > " + Math.min(...fs)) : "max(" + fs.join(" ; ") + ") = " + m) +
+        (nbMax ? " (égalité entre " + idx.filter(i => fits[i] === m).filter((i, j, a) => a.indexOf(i) === j).map(nom).join(" et ") + " : on garde le premier tiré)" : "");
+    }
+    sub.push(cmp + " → gagnant : **" + nom(g) + "**" + (o.suite || ""));
+    return { t: titre, sub, gagnant: g, idx };
+  }
+
   // Croisement à un point
   function pasCroisement(titre, a, b, o) {
     o = o || {};
@@ -213,7 +237,7 @@
   }
 
   const CALC = { nb, poids, valeur, reparation, part, limite, total, choix, point, croisement, mutation, moyenne, pris,
-    pasEval, pasRoulette, pasTirage, pasCroisement, pasMutation, pasElitisme, pasArret, pasGlouton, versHTML, enLigne };
+    pasEval, pasRoulette, pasTirage, numTournoi, pasTournoi, pasCroisement, pasMutation, pasElitisme, pasArret, pasGlouton, versHTML, enLigne };
   if (typeof module !== "undefined" && module.exports) module.exports = CALC;
   else root.CALC = CALC;
 })(this);

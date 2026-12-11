@@ -12,7 +12,7 @@
     { id: "population", page: "population", forme: "boite", y: 58, h: 40, l: ["1. 6 chargements", "au hasard"] },
     { id: "evaluation", page: "evaluation", forme: "boite", y: 116, h: 40, l: ["2. Réparer et noter", "(fitness)"] },
     { id: "test", page: "simulateur", forme: "losange", y: 174, h: 80, l: ["t < 30 et", "stagnation < 10 ?"] },
-    { id: "selection", page: "selection", forme: "boite", y: 272, h: 40, l: ["3. Choisir les parents", "(roulette)"] },
+    { id: "selection", page: "selection", forme: "boite", y: 272, h: 40, l: ["3. Choisir les parents", "(tournoi)"] },
     { id: "croisement", page: "croisement", forme: "boite", y: 330, h: 34, l: ["4. Croiser"] },
     { id: "mutation", page: "mutation", forme: "boite", y: 382, h: 40, l: ["5. Muter, puis", "réparer et noter"] },
     { id: "generation", page: "generation", forme: "boite", y: 440, h: 40, l: ["6. Garder le meilleur,", "nouvelle génération, t + 1"] },

@@ -62,11 +62,11 @@
       <li><a href="#idee"><b>L'idée</b> : imiter l'évolution</a></li>
       <li><a href="#population"><b>Population</b> : six sacs tirés au hasard</a></li>
       <li><a href="#evaluation"><b>Évaluer</b> : noter chaque sac</a></li>
-      <li><a href="#selection"><b>Sélectionner</b> : choisir les parents</a></li>
+      <li><a href="#selection"><b>Sélectionner</b> : les tournois</a></li>
       <li><a href="#croisement"><b>Croiser</b> : mélanger deux sacs</a></li>
       <li><a href="#mutation"><b>Muter</b> : un peu de hasard</a></li>
       <li><a href="#generation"><b>Recommencer</b> : la génération suivante</a></li>
-      <li><a href="#simulateur"><b>Laisser tourner</b> : 17 générations</a></li>
+      <li><a href="#simulateur"><b>Laisser tourner</b> : 20 générations</a></li>
       <li><a href="#bilan"><b>Résultat</b> : a-t-on trouvé le meilleur sac ?</a></li>
     </ol>
   </div>
@@ -75,9 +75,9 @@
     <ul>
       <li><a href="entrainement.html"><b>Entraînement pour l'examen</b> : la méthode en 6 gestes, 5 exercices courts et un sujet type corrigé</a></li>
       <li><a href="#exercice"><b>Exercice 1</b> : la mallette réseau, 15 min</a></li>
-      <li><a href="#valise"><b>Exercice 2</b> : la valise low cost, 15 min</a></li>
-      <li><a href="#pieges"><b>Trouve l'erreur</b> : 4 calculs piégés</a></li>
-      <li><a href="#auto-eval"><b>Quiz</b> : 8 questions</a></li>
+      <li><a href="#valise"><b>Exercice 2</b> : la valise low cost, 20 min</a></li>
+      <li><a href="#pieges"><b>Trouve l'erreur</b> : 5 calculs piégés</a></li>
+      <li><a href="#auto-eval"><b>Quiz</b> : 10 questions</a></li>
       <li><a href="#refs"><b>Sources</b></a></li>
     </ul>
     <p class="plan-plus">À garder : la <a href="memo.html">fiche mémo</a> d'une page. Pour expérimenter : le <a href="labo.html">labo</a>.</p>
@@ -149,7 +149,7 @@ s.c. 5x_A + 3x_B + 2x_C + 6x_D + 1x_E + 4x_F + 7x_G ≤ 16
   <ol class="boucle">
     <li><b>Départ</b> : on fabrique 6 chargements au hasard.</li>
     <li><b>Noter</b> : on compte les points de chacun (et on allège ceux qui sont trop lourds).</li>
-    <li><b>Choisir les parents</b> : les chargements avec beaucoup de points ont plus de chances d'être choisis.</li>
+    <li><b>Choisir les parents</b> : on tire deux chargements au hasard, le meilleur des deux devient parent (un tournoi).</li>
     <li><b>Croiser</b> : deux parents mélangent leurs chiffres pour faire deux enfants.</li>
     <li><b>Muter</b> : de temps en temps, un chiffre d'un enfant change au hasard.</li>
     <li><b>Recommencer</b> : les enfants remplacent les parents, et on reprend à l'étape 2.</li>
@@ -202,7 +202,7 @@ s.c. 5x_A + 3x_B + 2x_C + 6x_D + 1x_E + 4x_F + 7x_G ≤ 16
     <p class="f-d"><var>X<sub>réparé</sub></var> : on passe des gènes de 1 à 0, du plus petit rapport <var>v<sub>i</sub></var> ÷ <var>p<sub>i</sub></var> au plus grand, jusqu'à <var>P</var>(<var>X</var>) ≤ <var>C</var>. Tout sac noté est un vrai sac qui décolle.</p>
     <p class="f-t"><b>2. Pénalité drastique (exercice de la valise)</b></p>
     <p class="f"><span class="acc"><span class="acc-g"><var>f</var>(<var>X</var>) =</span><span class="acc-b">{</span><span class="acc-c"><span><var>V</var>(<var>X</var>) = Σ <var>x<sub>i</sub></var> · <var>v<sub>i</sub></var></span><span>si <var>P</var>(<var>X</var>) = Σ <var>x<sub>i</sub></var> · <var>p<sub>i</sub></var> ≤ <var>C</var></span><span>0</span><span>si <var>P</var>(<var>X</var>) &gt; <var>C</var></span></span></span></p>
-    <p class="f-d">Très simple à la main, mais un sac trop lourd ne peut plus jamais être tiré à la roulette, même s'il contient de bons objets.</p>
+    <p class="f-d">Très simple à la main, mais un sac trop lourd perd tous ses tournois (sauf contre un autre sac à 0), même s'il contient de bons objets.</p>
     <p class="f-t"><b>3. Pénalité progressive</b></p>
     <p class="f"><var>f</var>(<var>X</var>) = max(0 ; <var>V</var>(<var>X</var>) − <var>α</var> · max(0 ; <var>P</var>(<var>X</var>) − <var>C</var>))</p>
     <p class="f-d">On enlève <var>α</var> points par kilo en trop : le sac garde une chance d'être choisi, mais il faut bien régler <var>α</var>, et le résultat final peut être trop lourd.</p>
@@ -217,24 +217,30 @@ s.c. 5x_A + 3x_B + 2x_C + 6x_D + 1x_E + 4x_F + 7x_G ≤ 16
 
 <section id="selection" class="reveal">
   <p class="eyebrow" data-n="5">Étape 3 : choisir les parents</p>
-  <h2>La roulette</h2>
+  <h2>Le tournoi</h2>
   <p class="lead">On va choisir des <b>parents</b> pour fabriquer de nouveaux chargements. On veut que les bons chargements soient choisis plus souvent, sans écarter complètement les autres.</p>
-  <p>Pour ça, on utilise une roulette, comme au casino. Chaque chargement a une case, et plus sa note est haute, plus sa case est grande. <span id="pSelIntro"></span></p>
-  <p>Ci-dessous, la roulette est « déroulée » en une bande qui va de 0 à 1. L'ordinateur tire 6 nombres au hasard (les traits noirs, numérotés de 1 à 6). Chaque nombre tombe dans la case d'un chargement, qui devient parent. Deux tirages font un couple.</p>
-  <div class="formule"><p class="panel-title">Les formules : la roulette</p>
-    <p class="f">Taille de la case : &nbsp;<var>P<sub>i</sub></var> = <var>f<sub>i</sub></var> ÷ Σ <var>f<sub>j</sub></var> &nbsp;(note du chargement ÷ total des notes)</p>
-    <p class="f">Limite de la case : &nbsp;<var>Q<sub>k</sub></var> = <var>P<sub>1</sub></var> + <var>P<sub>2</sub></var> + … + <var>P<sub>k</sub></var></p>
-    <p class="f">Le parent choisi est le premier <var>k</var> tel que <var>r</var> &lt; <var>Q<sub>k</sub></var></p>
-    <p class="f-ex"><b>Exemple.</b> Trois chargements notés 30, 20 et 10. Total : 30 + 20 + 10 = 60. Cases : 30 ÷ 60 = 0,5 ; 20 ÷ 60 ≈ 0,333 ; 10 ÷ 60 ≈ 0,167. Limites : 0,5 ; 0,5 + 0,333 = 0,833 ; 1. Tirage <var>r</var> = 0,62 : 0,5 ≤ 0,62 &lt; 0,833, c'est le chargement n°2.</p>
+  <p>Pour ça, on organise des <b>tournois</b>, comme des matchs à deux. Pour chaque parent, on tire deux chargements au hasard. Ils comparent leurs notes : le meilleur gagne et devient parent, l'autre retourne dans la population et pourra retenter sa chance au tournoi suivant. <span id="pSelIntro"></span></p>
+  <p>Ci-dessous, la bande va de 0 à 1 et chaque chargement y a une case de même taille. L'ordinateur tire 12 nombres (les traits noirs, numérotés de 1 à 12) : deux nombres font un tournoi, deux tournois font un couple.</p>
+  <div class="formule"><p class="panel-title">Les formules : le tournoi de taille 2</p>
+    <p class="f">Numéro du chargement tiré : &nbsp;<var>i</var> = ⌊<var>r</var> × <var>N</var>⌋ + 1 &nbsp;(⌊ ⌋ = on garde la partie entière)</p>
+    <p class="f">Gagnant : celui des deux qui a la plus grande note <var>f</var> &nbsp;; à égalité, le premier tiré</p>
+    <p class="f">Tirage avec remise : le même chargement peut sortir deux fois, il gagne alors contre lui-même</p>
+    <p class="f-ex"><b>Exemple.</b> <var>N</var> = 6, notes 21, 34, 32, 28, 6, 25. Tirages 0,508 et 0,295 : ⌊0,508 × 6⌋ + 1 = ⌊3,048⌋ + 1 = 4 et ⌊0,295 × 6⌋ + 1 = ⌊1,77⌋ + 1 = 2. Duel #4 (28) contre #2 (34) : 34 &gt; 28, le parent est le #2.</p>
   </div>
   <div id="pRoue"></div>
   <div class="tab" id="pTirages"></div>
   <p id="pSelTxt"></p>
+  <div class="formule"><p class="panel-title">Les formules : les chances de chaque chargement</p>
+    <p class="f">Un chargement de rang <var>j</var> (1 = le meilleur, <var>N</var> = le pire) n'est battu que par les <var>j</var> − 1 meilleurs que lui</p>
+    <p class="f">Chance que le meilleur gagne un tournoi de taille <var>k</var> : &nbsp;1 − ((<var>N</var> − 1) ÷ <var>N</var>)<sup><var>k</var></sup></p>
+    <p class="f">Chance que le pire soit choisi : &nbsp;(1 ÷ <var>N</var>)<sup><var>k</var></sup> &nbsp;(il doit être tiré à chaque fois)</p>
+    <p class="f-ex"><b>Exemple.</b> <var>N</var> = 6, <var>k</var> = 2. Le meilleur n'est pas tiré avec la chance (5 ÷ 6)<sup>2</sup> = 25 ÷ 36, donc il gagne avec la chance 1 − 25 ÷ 36 = 11 ÷ 36 ≈ 0,306. Le pire est choisi avec la chance (1 ÷ 6)<sup>2</sup> = 1 ÷ 36 ≈ 0,028. Avec <var>k</var> = 3 : 1 − 125 ÷ 216 = 91 ÷ 216 ≈ 0,421 pour le meilleur, 1 ÷ 216 ≈ 0,005 pour le pire.</p>
+  </div>
   <details class="pq"><summary>Pour aller plus loin : pourquoi ce choix, et les autres possibilités</summary>
-    <p><span class="choix">Choix</span> un individu est tiré avec la probabilité P<sub>i</sub> = f<sub>i</sub> / Σf. On calcule les probabilités cumulées et on prend le premier individu dont le cumul dépasse strictement le tirage.</p>
-    <p><span class="choix">Pourquoi</span> les bons sont favorisés sans éliminer les autres, et le calcul montre bien le lien entre fitness et reproduction.</p>
-    <ul><li>Tournoi : pas de calcul de somme et pression réglable par la taille, mais moins parlant sur une feuille.</li><li>Rang : évite qu'un super-individu écrase les autres, mais demande un tri à chaque génération.</li></ul>
-  </details><p class="retenir"><b>À retenir.</b> plus un chargement a de points, plus sa case est grande, et plus il a de chances d'être choisi comme parent.</p>
+    <p><span class="choix">Choix</span> tournoi de taille <var>k</var> = 2 avec remise : pour chaque parent, deux tirages <var>r</var>, numéros ⌊<var>r</var> × <var>N</var>⌋ + 1, la plus grande fitness gagne, le premier tiré à égalité.</p>
+    <p><span class="choix">Pourquoi</span> on compare seulement des notes : pas de somme, pas de division, rien à recalculer si on ajoute 100 points à tout le monde. La pression de sélection se règle avec <var>k</var> : plus le tournoi est grand, plus le meilleur gagne souvent. Avec <var>k</var> = 2, les faibles gardent une petite chance.</p>
+    <ul><li>Roulette : chance proportionnelle à la note (<var>P<sub>i</sub></var> = <var>f<sub>i</sub></var> ÷ Σ <var>f<sub>j</sub></var>), très parlante, mais demande la somme et les cumuls, ne marche pas si toutes les notes valent 0, et un super-individu peut écraser les autres.</li><li>Rang : on trie et on donne des chances selon la place, mais il faut trier à chaque génération.</li><li>Tournoi de taille 3 ou plus : converge plus vite, au risque de perdre la diversité trop tôt.</li></ul>
+  </details><p class="retenir"><b>À retenir.</b> pour chaque parent, on tire deux chargements au hasard (⌊r × N⌋ + 1) et le meilleur des deux gagne. Plus un chargement a de points, plus il gagne de duels, mais il faut d'abord être tiré.</p>
 </section>
 
 <section id="croisement" class="reveal">
@@ -301,7 +307,7 @@ s.c. 5x_A + 3x_B + 2x_C + 6x_D + 1x_E + 4x_F + 7x_G ≤ 16
     <p class="f">Élitisme : si max(<var>f</var> parents) &gt; max(<var>f</var> enfants), le meilleur parent remplace l'enfant de note min(<var>f</var> enfants)</p>
     <p class="f">Note moyenne : &nbsp;<var>f̄</var> = (<var>f<sub>1</sub></var> + <var>f<sub>2</sub></var> + … + <var>f<sub>N</sub></var>) ÷ <var>N</var></p>
     <p class="f">On continue tant que &nbsp;<var>t</var> &lt; <var>G<sub>max</sub></var> = 30 &nbsp;ET&nbsp; <var>s</var> &lt; <var>S<sub>max</sub></var> = 10 &nbsp;(<var>t</var> = tour, <var>s</var> = tours sans nouveau record)</p>
-    <p class="f-ex"><b>Exemple.</b> Notes 19, 19, 16 et 10 : <var>f̄</var> = (19 + 19 + 16 + 10) ÷ 4 = 64 ÷ 4 = 16. Dans notre exemple, le record 40 apparaît au tour 7. Au tour <var>t</var> = 17, <var>s</var> = 17 − 7 = 10 : 17 &lt; 30 mais 10 n'est pas &lt; 10, on s'arrête.</p>
+    <p class="f-ex"><b>Exemple.</b> Notes 19, 19, 16 et 10 : <var>f̄</var> = (19 + 19 + 16 + 10) ÷ 4 = 64 ÷ 4 = 16. Dans notre exemple, le record 40 apparaît au tour 10. Au tour <var>t</var> = 20, <var>s</var> = 20 − 10 = 10 : 20 &lt; 30 mais 10 n'est pas &lt; 10, on s'arrête.</p>
   </div>
   <h3>Quand est-ce qu'on s'arrête ?</h3>
   <p>On refait la boucle (noter, choisir, croiser, muter, remplacer) encore et encore. On s'arrête dans deux cas : quand on a fait <b>30 tours</b>, ou quand le meilleur score n'a pas progressé depuis <b>10 tours</b>. À la fin, on garde le meilleur chargement vu pendant toute la recherche.</p>
@@ -309,9 +315,10 @@ s.c. 5x_A + 3x_B + 2x_C + 6x_D + 1x_E + 4x_F + 7x_G ≤ 16
   <pre class="algo" data-titre="Toute la boucle">t ← 0 ; stagnation ← 0
 P ← 6 chromosomes aléatoires, réparés et évalués        (étapes 1 et 2)
 TANT QUE t &lt; 30 ET stagnation &lt; 10
-    calculer les probabilités de la roulette               (étape 3)
     RÉPÉTER 3 fois
-        tirer 2 parents ; croiser si tirage &lt; 0,8          (étape 4)
+        2 tournois : pour chacun, tirer 2 chargements        (étape 3)
+            (numéro ⌊r × 6⌋ + 1), le meilleur devient parent
+        croiser les 2 parents si tirage &lt; 0,8              (étape 4)
         muter chaque gène des 2 enfants si tirage &lt; 0,10    (étape 5)
         réparer et évaluer les 2 enfants
     élitisme ; P ← enfants ; t ← t + 1                      (étape 6)
@@ -331,7 +338,7 @@ RENVOYER le meilleur chromosome rencontré</pre></details>
     <h3>Population initiale, réparation et fitness</h3>
     <div class="tab" id="tInit"></div>
     <p id="txtInit" class="note"></p>
-    <h3>Sélection par roulette</h3>
+    <h3>Sélection par tournoi</h3>
     <div class="tab" id="tCouples"></div>
     <h3>Croisement</h3>
     <div class="tab" id="tCrois"></div>
@@ -347,12 +354,13 @@ RENVOYER le meilleur chromosome rencontré</pre></details>
   <p class="eyebrow" data-n="9">Laisser tourner</p>
   <h2>Laisser tourner la boucle</h2>
   <p class="lead">Faire tout ça à la main, c'est long ! Le simulateur fait les tours à ta place, avec exactement les mêmes nombres. Clique sur « Suivante » pour avancer d'un tour : la génération 1, c'est celle que tu viens de calculer.</p>
-  <p>Regarde la courbe : le meilleur score monte jusqu'à 40 au tour 7. Ensuite il ne bouge plus, et l'algorithme s'arrête au tour 17 (10 tours sans progrès).</p>
+  <p>Regarde la courbe : le meilleur score monte par paliers (37, 38, 39) et atteint 40 au tour 10. Ensuite il ne bouge plus, et l'algorithme s'arrête au tour 20 (10 tours sans progrès).</p>
   <div class="card elev sim">
     <div class="sim-side">
       <p class="panel-title">Réglages</p>
       <div class="reg">
         <div><label for="sN">Population N (pair)</label><input id="sN" type="number" min="2" max="60" step="2"></div>
+        <div><label for="sK">Taille du tournoi k</label><input id="sK" type="number" min="1" max="10" step="1"></div>
         <div><label for="sPc">Croisement pc</label><input id="sPc" type="number" min="0" max="1" step="0.05"></div>
         <div><label for="sPm">Mutation pm</label><input id="sPm" type="number" min="0" max="1" step="0.01"></div>
         <div><label for="sG">Gmax</label><input id="sG" type="number" min="1" max="500"></div>
@@ -390,7 +398,7 @@ RENVOYER le meilleur chromosome rencontré</pre></details>
   <p class="lead">Est-ce que 40 est vraiment le meilleur score possible ? Pour le savoir, on compare avec deux autres méthodes. La méthode <b>gourmande</b> (on dit « glouton ») : on prend d'abord les objets qui rapportent le plus par kilo, tant qu'ils rentrent. Et la méthode <b>on teste tout</b> : on essaie les 128 chargements un par un, ce qui donne forcément la bonne réponse.</p>
   <div class="tab" id="tBilan"></div>
   <p>Le glouton s'arrête à 39 : il prend E, A, D et B (15 kg), et le dernier kilo ne sert à rien. L'algorithme génétique trouve 40 en prenant la bouteille d'oxygène à la place de la réserve d'eau, une idée que le glouton ne peut pas avoir. Tester les 128 chargements confirme que 40 est le maximum.</p>
-  <p>Attention, l'algorithme génétique a eu un peu de chance ici. Avec d'autres nombres au hasard (d'autres graines), il trouve 40 dans 620 essais sur 1000. Avec une population plus grande, il réussit plus souvent : 763 fois sur 1000 avec 10 chargements, 940 fois avec 20.</p>
+  <p>Attention, l'algorithme génétique a eu un peu de chance ici. Avec d'autres nombres au hasard (d'autres graines), il trouve 40 dans 570 essais sur 1000. Avec une population plus grande, il réussit plus souvent : 739 fois sur 1000 avec 10 chargements, 939 fois avec 20.</p>
   <div class="card">
     <h3 style="margin-top:0">Vérification avec un outil en ligne</h3>
     <p>L'outil <a href="https://web-apps.thecoatlessprofessor.com/optimization/knapsack-app/" target="_blank" rel="noopener">0/1 Knapsack Problem Solver</a> résout le problème par programmation dynamique, avec un mode pas à pas. Saisis une capacité de 16 et les 7 couples (poids, valeur). Il confirme 40 avec les objets 1, 2, 5 et 7, soit A, B, E et G. Cette méthode exacte sert de référence pour contrôler notre résultat. L'outil ne simule aucun algorithme génétique.</p>
@@ -410,12 +418,12 @@ RENVOYER le meilleur chromosome rencontré</pre></details>
   <p class="eyebrow" data-n="E1">Exercice 1</p>
   <h2>Exercice 1 : la mallette du technicien réseau (15 min)</h2>
   <div class="tab" id="tExo"></div>
-  <p>Capacité : 10 kg. Mêmes choix que le cours (réparation, roulette, 1 point, pc = 0,8, pm = 0,10, élitisme), N = 4. Réalise un cycle complet avec cette population et ces tirages :</p>
+  <p>Capacité : 10 kg. Mêmes choix que le cours (réparation, tournoi de taille 2, 1 point, pc = 0,8, pm = 0,10, élitisme), N = 4, donc numéro tiré = ⌊r × 4⌋ + 1. Réalise un cycle complet avec cette population et ces tirages :</p>
   <div class="grid-2">
     <div class="tab" id="tExoPop" style="margin:0"></div>
     <div class="card" style="margin:0"><p class="panel-title">Tirages</p><ul id="lExoTir" style="margin:0"></ul></div>
   </div>
-  <p>Questions : (1) réparer et évaluer ; (2) calculer P<sub>i</sub> et les cumuls ; (3) identifier les couples ; (4) croiser ; (5) muter et réparer ; (6) appliquer l'élitisme et donner la nouvelle population ; (7) comparer au glouton et à l'optimum.</p>
+  <p>Questions : (1) réparer et évaluer ; (2) donner le numéro de chaque chargement tiré ; (3) faire les tournois et identifier les couples ; (4) croiser ; (5) muter et réparer ; (6) appliquer l'élitisme et donner la nouvelle population ; (7) comparer au glouton et à l'optimum.</p>
   <div class="card ac">
     <p class="panel-title">Vérifie tes réponses avant d'ouvrir la correction</p>
     <p class="note">Saisis les fitness de la question 1 et la nouvelle population de la question 6 (chromosomes de 5 bits, gènes A à E). Le site te dit ce qui est juste et, sinon, où regarder.</p>
@@ -428,39 +436,30 @@ RENVOYER le meilleur chromosome rencontré</pre></details>
 
 <section id="valise" class="reveal">
   <p class="eyebrow" data-n="E2">Exercice 2</p>
-  <h2>Exercice 2 : la valise low cost (15 min)</h2>
+  <h2>Exercice 2 : la valise low cost (20 min)</h2>
   <p class="lead">Tu pars en week-end avec une compagnie low cost : bagage cabine de 10 kg maximum. Six affaires attendent sur le lit, chacune avec son poids et une note d'utilité. Même algorithme que le cours, avec une variante à repérer.</p>
   <div class="tab"><table><thead><tr><th>Gène</th><th>Objet</th><th class="n">Poids (kg)</th><th class="n">Utilité</th><th class="n">Utilité / kg</th></tr></thead><tbody><tr><td>1</td><td>Ordinateur</td><td class="n">4</td><td class="n">10</td><td class="n">2,50</td></tr><tr><td>2</td><td>Chaussures</td><td class="n">3</td><td class="n">4</td><td class="n">1,33</td></tr><tr><td>3</td><td>Pull</td><td class="n">2</td><td class="n">5</td><td class="n">2,50</td></tr><tr><td>4</td><td>Trousse de toilette</td><td class="n">1</td><td class="n">6</td><td class="n">6,00</td></tr><tr><td>5</td><td>Livres</td><td class="n">3</td><td class="n">3</td><td class="n">1,00</td></tr><tr><td>6</td><td>Appareil photo</td><td class="n">2</td><td class="n">7</td><td class="n">3,50</td></tr></tbody></table></div>
   <div class="card feature">
     <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span>
     <div>
       <h3>Variante : pénalité au lieu de réparation</h3>
-      <p>Ici, une valise de plus de 10 kg n'est pas réparée : sa fitness vaut 0 (pénalité de mort). Pas d'élitisme non plus. Le reste ne change pas : roulette, croisement 1 point avec pc = 0,8, mutation pm = 0,10 par gène.</p>
+      <p>Ici, une valise de plus de 10 kg n'est pas réparée : sa fitness vaut 0 (pénalité de mort). Pas d'élitisme non plus. Le reste ne change pas : tournoi de taille 2, croisement 1 point avec pc = 0,8, mutation pm = 0,10 par gène.</p>
     </div>
   </div>
   <div class="grid-2">
-    <div style="margin:0"><div class="tab"><table><thead><tr><th>Individu</th><th>Chromosome</th></tr></thead><tbody><tr><td>I1</td><td><span class="chrom" aria-label="100101"><i class="u">1</i><i>0</i><i>0</i><i class="u">1</i><i>0</i><i class="u">1</i></span></td></tr><tr><td>I2</td><td><span class="chrom" aria-label="011010"><i>0</i><i class="u">1</i><i class="u">1</i><i>0</i><i class="u">1</i><i>0</i></span></td></tr><tr><td>I3</td><td><span class="chrom" aria-label="110110"><i class="u">1</i><i class="u">1</i><i>0</i><i class="u">1</i><i class="u">1</i><i>0</i></span></td></tr><tr><td>I4</td><td><span class="chrom" aria-label="001011"><i>0</i><i>0</i><i class="u">1</i><i>0</i><i class="u">1</i><i class="u">1</i></span></td></tr></tbody></table></div></div>
+    <div style="margin:0"><div class="tab"><table><thead><tr><th>Individu</th><th>Chromosome</th></tr></thead><tbody><tr><td>I1</td><td><span class="chrom" data-g="100101"></span></td></tr><tr><td>I2</td><td><span class="chrom" data-g="011010"></span></td></tr><tr><td>I3</td><td><span class="chrom" data-g="110110"></span></td></tr><tr><td>I4</td><td><span class="chrom" data-g="001011"></span></td></tr></tbody></table></div></div>
     <div class="card" style="margin:14px 0 0"><p class="panel-title">Tirages fournis</p><ul style="margin:0">
-      <li>Roulette : 0,21 ; 0,85 ; 0,55 ; 0,40 (parents 1 et 2 = couple 1, parents 3 et 4 = couple 2)</li>
+      <li>Numéro de l'individu tiré : ⌊r × 4⌋ + 1 (0 ≤ r &lt; 0,25 donne I1, 0,25 ≤ r &lt; 0,50 donne I2, etc.), avec remise</li>
+      <li>Tournoi du parent 1 : 0,62 et 0,10 ; parent 2 : 0,55 et 0,30 (couple 1)</li>
+      <li>Tournoi du parent 3 : 0,80 et 0,45 ; parent 4 : 0,20 et 0,05 (couple 2)</li>
       <li>Test de croisement : 0,35 (couple 1) et 0,62 (couple 2)</li>
       <li>Points de coupure : après le gène 3 (couple 1), après le gène 2 (couple 2)</li>
-      <li>Mutation de l'enfant 2 : 0,07 ; 0,52 ; 0,33 ; 0,91 ; 0,18 ; 0,64</li>
-      <li>Mutation des enfants 1, 3 et 4 : aucun tirage sous 0,10</li>
+      <li>Mutation de l'enfant 4 : 0,52 ; 0,33 ; 0,71 ; 0,04 ; 0,08 ; 0,64</li>
+      <li>Mutation des enfants 1, 2 et 3 : aucun tirage sous 0,10</li>
     </ul></div>
   </div>
-  <p>Questions : (1) que signifie <span class="chrom" data-g="100101"></span> ? (2) calculer poids, utilité et fitness de I1 à I4 ; (3) calculer P<sub>i</sub> et les cumuls, puis former les couples ; (4) croiser et évaluer les enfants ; (5) appliquer la mutation ; (6) comparer le meilleur avant et après, et dire combien de valises il faudrait tester en force brute.</p>
+  <p>Questions : (1) que signifie <span class="chrom" data-g="100101"></span> ? (2) calculer poids, utilité et fitness de I1 à I4 ; (3) faire les quatre tournois et former les couples ; (4) croiser et évaluer les enfants ; (5) appliquer la mutation ; (6) comparer le meilleur avant et après, et dire combien de valises il faudrait tester en force brute ; (7) quelle est la probabilité que I3 soit choisi par un tournoi de taille 2 ? que I1 gagne un tournoi de taille 2 ? de taille 3 ? (8) pourquoi le tournoi va bien avec la pénalité, alors que la roulette pose problème ?</p>
   <details><summary>Voir la correction</summary><div id="valCorr"></div></details>
-  <h3 id="valise-tournoi">Suite : la même valise avec une sélection par tournoi (10 min)</h3>
-  <p>On garde les quatre valises I1 à I4, la pénalité et les points de coupure. Seule la sélection change : à la place de la roulette, on fait un <b>tournoi de taille 2</b>. Pour chaque parent, on tire deux individus au hasard (avec remise : le même peut sortir deux fois) et on garde celui qui a la plus grande fitness. En cas d'égalité, on garde le premier tiré.</p>
-  <div class="card" style="margin:14px 0"><p class="panel-title">Tirages fournis</p><ul style="margin:0">
-    <li>Numéro de l'individu tiré : ⌊r × 4⌋ + 1 (0 ≤ r &lt; 0,25 donne I1, 0,25 ≤ r &lt; 0,50 donne I2, etc.)</li>
-    <li>Tournoi du parent 1 : 0,62 et 0,10 ; parent 2 : 0,55 et 0,30 (couple 1)</li>
-    <li>Tournoi du parent 3 : 0,80 et 0,45 ; parent 4 : 0,20 et 0,05 (couple 2)</li>
-    <li>Test de croisement : 0,35 (couple 1) et 0,62 (couple 2) ; coupures après le gène 3 (couple 1) et le gène 2 (couple 2)</li>
-    <li>Mutation : aucun tirage sous 0,10</li>
-  </ul></div>
-  <p>Questions : (a) pour chaque tournoi, donne les deux individus tirés et le gagnant, puis forme les couples ; (b) croise et donne la fitness des quatre enfants ; (c) quelle est la probabilité que I3 (fitness 0) soit choisi par un tournoi de taille 2 ? Et par la roulette ? (d) quelle est la probabilité que I1 gagne un tournoi de taille 2 ? de taille 3 ? Compare avec sa case de roulette ; (e) donne un avantage du tournoi sur la roulette quand on utilise la pénalité.</p>
-  <details><summary>Voir la correction</summary><div id="valTourCorr"></div></details>
 </section>
 
 <section id="pieges" class="reveal">
@@ -475,7 +474,7 @@ RENVOYER le meilleur chromosome rencontré</pre></details>
 <section id="auto-eval" class="reveal">
   <p class="eyebrow" data-n="E4">Quiz</p>
   <h2>Quiz : est-ce que j'ai compris ?</h2>
-  <p class="lead">Huit questions sur le fil rouge, avec les vrais chiffres du cycle 1. Clique sur une réponse pour voir la correction. Les réponses ne sont enregistrées nulle part.</p>
+  <p class="lead">Dix questions sur le fil rouge, avec les vrais chiffres du cycle 1. Clique sur une réponse pour voir la correction. Les réponses ne sont enregistrées nulle part.</p>
   <div id="quiz"></div>
   <div class="btns"><button id="quizReset" type="button">Recommencer</button></div>
   <p id="quizScore" class="note score" aria-live="polite"></p>

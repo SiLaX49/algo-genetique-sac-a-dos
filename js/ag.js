@@ -61,6 +61,19 @@
     return cumuls.length - 1;
   }
 
+  // Tournoi : on tire k individus (numéro = ⌊r × N⌋, avec remise), le plus fort gagne, le premier tiré à égalité
+  function numero(r, N) { return Math.floor(r * N + 1e-9); }
+  function tournoi(pop, k, tirer) {
+    const tirs = [], idx = [];
+    let g = -1;
+    for (let j = 0; j < k; j++) {
+      const r = tirer(), i = numero(r, pop.length);
+      tirs.push(r); idx.push(i);
+      if (g < 0 || pop[i].f > pop[g].f) g = i;
+    }
+    return { tirs, idx, gagnant: g };
+  }
+
   function initialiser(pb, cfg, tirer) {
     const pop = [], tirages = [];
     for (let k = 0; k < cfg.N; k++) {
@@ -74,15 +87,15 @@
     return { pop, tirages };
   }
 
-  // Un cycle complet : sélection, croisement, mutation, réparation, élitisme
+  // Un cycle complet : sélection par tournoi, croisement, mutation, réparation, élitisme
   function cycle(pop, pb, cfg, tirer) {
     const n = pb.objets.length;
-    const rou = roulette(pop);
+    const taille = cfg.k || 2;
     const couples = [];
     let enfants = [];
     for (let k = 0; k < cfg.N / 2; k++) {
-      const r1 = tirer(), r2 = tirer();
-      const i1 = choisir(rou.cumuls, r1), i2 = choisir(rou.cumuls, r2);
+      const t1 = tournoi(pop, taille, tirer), t2 = tournoi(pop, taille, tirer);
+      const i1 = t1.gagnant, i2 = t2.gagnant;
       const rc = tirer();
       const croise = rc < cfg.pc;
       let rp = null, point = null;
@@ -94,7 +107,7 @@
         e1 = a.slice(0, point).concat(b.slice(point));
         e2 = b.slice(0, point).concat(a.slice(point));
       }
-      couples.push({ r1, r2, i1, i2, rc, croise, rp, point, e1: e1.slice(), e2: e2.slice() });
+      couples.push({ t1, t2, i1, i2, rc, croise, rp, point, e1: e1.slice(), e2: e2.slice() });
       for (const av of [e1, e2]) {
         const tm = [], ap = av.slice(), muts = [];
         for (let i = 0; i < n; i++) {
@@ -119,7 +132,7 @@
       const m = pop[meilleurParent];
       suivante[elitisme.remplace] = { brut: m.g.slice(), poidsBrut: m.p, retires: [], g: m.g.slice(), p: m.p, f: m.f };
     }
-    return { roulette: rou, couples, enfants, elitisme, suivante };
+    return { couples, enfants, elitisme, suivante };
   }
 
   // Exécution complète avec le test de boucle du cours
@@ -177,7 +190,7 @@
     return { g, p, f: poidsValeur(g, pb.objets).v, ordre: dec };
   }
 
-  const AG = { creerTirage, ordreReparation, poidsValeur, evaluer, roulette, choisir, cycle, executer, exact, glouton };
+  const AG = { creerTirage, ordreReparation, poidsValeur, evaluer, roulette, choisir, numero, tournoi, cycle, executer, exact, glouton };
   if (typeof module !== "undefined" && module.exports) module.exports = AG;
   else root.AG = AG;
 })(this);

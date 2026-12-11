@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Entraînement à la main</title>
-<meta name="description" content="S'entraîner à dérouler un algorithme génétique à la main, geste par geste, puis sur un sujet type examen corrigé (sac à dos binaire, ESAIP IRA4, sujet 7).">
+<meta name="description" content="S'entraîner à dérouler un algorithme génétique à la main, geste par geste, puis sur deux sujets type examen corrigés (sac à dos binaire, ESAIP IRA4, sujet 7).">
 <script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")d.dataset.theme=t;}catch(e){}})();</script>
 <link rel="stylesheet" href="style.css">
 <style>
@@ -51,10 +51,10 @@ details.pq > summary{font-weight:650}
 <main class="wrap">
 <header class="en-head">
   <h1>S'entraîner pour l'examen, à la main</h1>
-  <p>À l'examen, tu auras une feuille, un crayon et des nombres tirés au hasard déjà donnés. On te demandera de dérouler un tour de l'algorithme en montrant chaque calcul. Ici, on s'entraîne d'abord geste par geste, avec des petits exercices de 3 à 5 minutes, puis sur un sujet complet comme à l'examen.</p>
+  <p>À l'examen, tu auras une feuille, un crayon et des nombres tirés au hasard déjà donnés. On te demandera de dérouler un tour de l'algorithme en montrant chaque calcul. Ici, on s'entraîne d'abord geste par geste, avec des petits exercices de 3 à 5 minutes, puis sur deux sujets complets comme à l'examen. La sélection se fait par <b>tournoi</b>, comme au contrôle.</p>
   <p>Fais l'exercice sur papier <b>avant</b> d'ouvrir la correction. Les chiffres sont choisis pour se calculer sans calculatrice.</p>
   <nav class="en-sommaire no-print" aria-label="Sur cette page">
-    <a class="btn" href="#methode">La méthode</a><a class="btn" href="#ex1">1 Noter</a><a class="btn" href="#ex2">2 Roulette</a><a class="btn" href="#ex3">3 Croiser</a><a class="btn" href="#ex4">4 Muter</a><a class="btn" href="#ex5">5 Garder et s'arrêter</a><a class="btn p" href="#examen">Sujet type examen</a><a class="btn" href="#grille">Feuille vierge</a>
+    <a class="btn" href="#methode">La méthode</a><a class="btn" href="#ex1">1 Noter</a><a class="btn" href="#ex2">2 Tournoi</a><a class="btn" href="#ex3b">3 Les chances</a><a class="btn" href="#ex4b">4 Taille 3</a><a class="btn" href="#ex3">5 Croiser</a><a class="btn" href="#ex4">6 Muter</a><a class="btn" href="#ex5">7 Garder et s'arrêter</a><a class="btn" href="#ex8">8 Vrai ou faux</a><a class="btn p" href="#examen">Sujet type A</a><a class="btn p" href="#examenB">Sujet type B</a><a class="btn" href="#grille">Feuille vierge</a>
   </nav>
 </header>
 
@@ -64,15 +64,16 @@ details.pq > summary{font-weight:650}
   <ol class="gestes">
     <li><b>Poids et réparation</b>Additionne les poids des objets à 1. Si ça dépasse la capacité, enlève l'objet pris qui rapporte le moins de points par kilo, puis recommence.</li>
     <li><b>Note (fitness)</b>Additionne les points des objets qui restent.</li>
-    <li><b>Roulette</b>Total des notes. Taille de chaque case = note ÷ total. Limite de chaque case = somme des tailles jusqu'à elle.</li>
-    <li><b>Choisir les parents</b>Pour chaque nombre tiré, le parent est le premier chargement dont la limite est <i>strictement plus grande</i> que le nombre.</li>
+    <li><b>Tirer les candidats</b>Pour chaque parent, deux nombres tirés. Numéro du chargement = ⌊r × N⌋ + 1 (avec N = 4 : 0 à 0,25 donne #1, 0,25 à 0,50 donne #2, etc.). Le même peut sortir deux fois.</li>
+    <li><b>Faire le duel</b>Le chargement qui a la plus grande note (après réparation) gagne et devient parent. À égalité, le premier tiré gagne. Deux tournois font un couple.</li>
     <li><b>Croiser puis muter</b>Si le nombre est &lt; 0,8 : coupe après le gène ⌊r × (n − 1)⌋ + 1 et échange les morceaux de droite. Puis chaque gène dont le nombre est &lt; 0,10 change (0 ↔ 1). Répare si besoin.</li>
     <li><b>Garder et décider</b>Si le meilleur parent est strictement meilleur que le meilleur enfant, il remplace le plus mauvais enfant. Puis : t + 1, stagnation à 0 si nouveau record (sinon + 1), on continue si t &lt; Gmax <b>et</b> stagnation &lt; Smax.</li>
   </ol>
   <div class="card">
     <p class="panel-title">Les 4 erreurs qui coûtent le plus de points</p>
     <ul>
-      <li>Calculer la roulette sur les notes <b>avant</b> réparation, ou sur les poids.</li>
+      <li>Faire gagner le premier tiré du tournoi au lieu de la plus grande note, ou comparer les notes <b>avant</b> réparation.</li>
+      <li>Oublier le « + 1 » dans ⌊r × N⌋ + 1, ou se tromper quand r × N tombe pile sur un entier (0,50 × 4 = 2 donne le #3).</li>
       <li>Enlever l'objet le plus lourd au lieu de celui qui rapporte le moins par kilo.</li>
       <li>Oublier de réparer après une mutation.</li>
       <li>Croiser les chromosomes tirés au départ au lieu des chromosomes réparés.</li>
@@ -91,37 +92,57 @@ details.pq > summary{font-weight:650}
 </section>
 
 <section class="en-sec" id="ex2">
-  <h2>Exercice 2 : la roulette<span class="duree">5 min</span></h2>
+  <h2>Exercice 2 : le tournoi<span class="duree">5 min</span></h2>
+  <p>Pour chaque tournoi, donne les numéros des deux chargements tirés, leurs notes et le gagnant.</p>
   <div id="ex2En"></div>
   <details class="pq"><summary>Voir la correction</summary><div id="ex2Co"></div></details>
 </section>
 
+<section class="en-sec" id="ex3b">
+  <h2>Exercice 3 : les chances de chacun<span class="duree">5 min</span></h2>
+  <div id="ex3bEn"></div>
+  <details class="pq"><summary>Voir la correction</summary><div id="ex3bCo"></div></details>
+</section>
+
+<section class="en-sec" id="ex4b">
+  <h2>Exercice 4 : un tournoi de taille 3<span class="duree">4 min</span></h2>
+  <div id="ex4bEn"></div>
+  <details class="pq"><summary>Voir la correction</summary><div id="ex4bCo"></div></details>
+</section>
+
 <section class="en-sec" id="ex3">
-  <h2>Exercice 3 : croiser<span class="duree">5 min</span></h2>
+  <h2>Exercice 5 : croiser<span class="duree">5 min</span></h2>
   <p>5 gènes, donc point de coupure = ⌊r × 4⌋ + 1. On croise seulement si le nombre tiré pour croiser est plus petit que 0,8.</p>
   <div id="ex3En"></div>
   <details class="pq"><summary>Voir la correction</summary><div id="ex3Co"></div></details>
 </section>
 
 <section class="en-sec" id="ex4">
-  <h2>Exercice 4 : muter puis réparer<span class="duree">3 min</span></h2>
+  <h2>Exercice 6 : muter puis réparer<span class="duree">3 min</span></h2>
   <div id="ex4En"></div>
   <details class="pq"><summary>Voir la correction</summary><div id="ex4Co"></div></details>
 </section>
 
 <section class="en-sec" id="ex5">
-  <h2>Exercice 5 : garder le meilleur et décider de s'arrêter<span class="duree">3 min</span></h2>
+  <h2>Exercice 7 : garder le meilleur et décider de s'arrêter<span class="duree">3 min</span></h2>
   <div id="ex5En"></div>
   <details class="pq"><summary>Voir la correction</summary><div id="ex5Co"></div></details>
 </section>
 
+<section class="en-sec" id="ex8">
+  <h2>Exercice 8 : vrai ou faux sur le tournoi<span class="duree">3 min</span></h2>
+  <p>Réponds, puis justifie en une phrase : c'est la justification qui rapporte les points.</p>
+  <div id="ex8En"></div>
+  <details class="pq"><summary>Voir la correction</summary><div id="ex8Co"></div></details>
+</section>
+
 <section class="en-sec" id="examen">
-  <h2>Sujet type examen : un tour complet<span class="duree">20 min, sur 20 points</span></h2>
-  <p>Réglages du cours : réparation, roulette, croisement 1 point avec pc = 0,8, mutation pm = 0,10 par gène, élitisme. Détaille chaque calcul, c'est ce qui est noté.</p>
+  <h2>Sujet type A : un tour complet<span class="duree">20 min, sur 20 points</span></h2>
+  <p>Réglages du cours : réparation, tournoi de taille 2, croisement 1 point avec pc = 0,8, mutation pm = 0,10 par gène, élitisme. Détaille chaque calcul, c'est ce qui est noté.</p>
   <div id="exaEn"></div>
   <ol>
     <li>Calcule le poids de chaque chargement, répare si besoin, donne les notes. (4 pts)</li>
-    <li>Calcule les tailles et limites des cases de la roulette, puis forme les deux couples. (4 pts)</li>
+    <li>Pour chaque parent, donne les deux numéros tirés, le gagnant du tournoi, puis forme les deux couples. (4 pts)</li>
     <li>Réalise les croisements. (3 pts)</li>
     <li>Applique les mutations, répare si besoin, donne la note de chaque enfant. (4 pts)</li>
     <li>Applique l'élitisme, donne la nouvelle population et sa moyenne, et dis si on continue (Gmax = 30, Smax = 10, aucun record avant). (3 pts)</li>
@@ -130,13 +151,31 @@ details.pq > summary{font-weight:650}
   <details class="pq"><summary>Voir la correction détaillée</summary><div id="exaCo"></div></details>
 </section>
 
+<section class="en-sec" id="examenB">
+  <h2>Sujet type B : un autre tour complet<span class="duree">20 min, sur 20 points</span></h2>
+  <p>Mêmes réglages, autre population et autres tirages. Cette fois, regarde bien l'élitisme.</p>
+  <div id="exbEn"></div>
+  <ol>
+    <li>Calcule le poids de chaque chargement, répare si besoin, donne les notes. (4 pts)</li>
+    <li>Fais les quatre tournois et forme les deux couples. (4 pts)</li>
+    <li>Réalise les croisements. (3 pts)</li>
+    <li>Applique les mutations, répare si besoin, donne la note de chaque enfant. (4 pts)</li>
+    <li>Applique l'élitisme, donne la nouvelle population et sa moyenne, et dis si on continue (Gmax = 30, Smax = 10, aucun record avant). (3 pts)</li>
+    <li>(a) Si le #4 avait 190 points au lieu de 19, les tournois changeraient-ils ? Et une roulette ? (b) On passe à un tournoi de taille 3 : quelle chance a le meilleur de devenir parent, et qu'est-ce que ça change ? (2 pts)</li>
+  </ol>
+  <details class="pq"><summary>Voir la correction détaillée</summary><div id="exbCo"></div></details>
+</section>
+
 <section class="en-sec grille" id="grille">
   <h2>Feuille de calcul vierge, à imprimer</h2>
   <p>La même grille sert pour tous les sujets : une ligne par chargement, une colonne par geste.</p>
-  <div class="tab"><table><thead><tr><th>#</th><th>Chromosome</th><th>Poids</th><th>Réparation</th><th>Après</th><th>Note</th><th>Taille de case</th><th>Limite</th></tr></thead><tbody>
-    <tr><td>1</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>2</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>3</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>4</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+  <div class="tab"><table><thead><tr><th>#</th><th>Chromosome</th><th>Poids</th><th>Réparation</th><th>Après</th><th>Note</th></tr></thead><tbody>
+    <tr><td>1</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>2</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>3</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>4</td><td></td><td></td><td></td><td></td><td></td></tr>
   </tbody></table></div>
-  <div class="tab"><table><thead><tr><th>Couple</th><th>Tirages → parents</th><th>Croise ? (r &lt; 0,8)</th><th>Point</th><th>Enfant 1</th><th>Enfant 2</th></tr></thead><tbody>
+  <div class="tab"><table><thead><tr><th>Parent</th><th>Tirages</th><th>Numéros ⌊r × N⌋ + 1</th><th>Notes</th><th>Gagnant</th></tr></thead><tbody>
+    <tr><td>1</td><td></td><td></td><td></td><td></td></tr><tr><td>2</td><td></td><td></td><td></td><td></td></tr><tr><td>3</td><td></td><td></td><td></td><td></td></tr><tr><td>4</td><td></td><td></td><td></td><td></td></tr>
+  </tbody></table></div>
+  <div class="tab"><table><thead><tr><th>Couple</th><th>Parents</th><th>Croise ? (r &lt; 0,8)</th><th>Point</th><th>Enfant 1</th><th>Enfant 2</th></tr></thead><tbody>
     <tr><td>1</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>2</td><td></td><td></td><td></td><td></td><td></td></tr>
   </tbody></table></div>
   <div class="tab"><table><thead><tr><th>Enfant</th><th>Gènes mutés (r &lt; 0,10)</th><th>Après mutation</th><th>Poids</th><th>Réparation</th><th>Final</th><th>Note</th></tr></thead><tbody>

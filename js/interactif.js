@@ -30,7 +30,8 @@
     const src1 = cp.croise ? pa.map((_, i) => (i < cp.point ? 1 : 2)) : s1;
     const src2 = cp.croise ? pa.map((_, i) => (i < cp.point ? 2 : 1)) : s2;
     const E = [];
-    E.push({ t: "Les parents", d: "La roulette a tiré " + virg(cp.r1, 3) + " puis " + virg(cp.r2, 3) + " : ce sont les individus #" + (cp.i1 + 1) + " (fitness " + P0[cp.i1].f + ") et #" + (cp.i2 + 1) + " (fitness " + P0[cp.i2].f + ").",
+    const duel = t => t.idx.map(i => "#" + (i + 1) + " (" + P0[i].f + ")").join(" contre ") + " → #" + (t.gagnant + 1);
+    E.push({ t: "Les parents", d: "Deux tournois : " + duel(cp.t1) + " ; " + duel(cp.t2) + ". Les parents sont les individus #" + (cp.i1 + 1) + " (fitness " + P0[cp.i1].f + ") et #" + (cp.i2 + 1) + " (fitness " + P0[cp.i2].f + ").",
       h: ligne("Parent 1", chrom(pa, { src: s1 })) + ligne("Parent 2", chrom(pb, { src: s2 })) });
     if (cp.croise) {
       E.push({ t: "On croise ?", d: "Tirage " + virg(cp.rc, 3) + " < 0,8 : oui. Point de coupure = ⌊" + virg(cp.rp, 3) + " × 6⌋ + 1 = " + cp.point + ", donc après le gène " + L(cp.point - 1) + ".",
@@ -71,39 +72,46 @@
   rendreAnim();
 
   // ---------- Quiz ----------
-  const rou = c0.roulette;
-  const i2 = 1, pI2 = rou.probas[i2];
+  const fP = P0.map(x => x.f), N = P0.length;
+  const t1 = c0.couples[0].t1, r1 = t1.tirs[0], n1 = AG.numero(r1, N);
+  const tD = c0.couples.flatMap(k => [k.t1, k.t2]).find(t => t.idx[0] !== t.idx[1] && fP[t.idx[0]] < fP[t.idx[1]]);
+  const iPire = fP.indexOf(Math.min(...fP)), iMeil = fP.indexOf(Math.max(...fP));
   const cpA = c0.couples[0], cpB = c0.couples.find(k => k.croise);
-  const parentDe = r => rou.cumuls.findIndex(c => r < c);
-  const eRep = c0.enfants.find(x => x.retires.length);
-  const iRep = c0.enfants.indexOf(eRep);
+  const eRep = P0.filter(x => x.retires.length).slice(-1)[0];
+  const iRep = P0.indexOf(eRep);
   const objetsPris = eRep.brut.map((b, i) => (b ? i : -1)).filter(i => i >= 0);
   const g1 = run.generations[1];
   const pct = x => virg(x * 100, 1) + " %";
   const melange = (bonne, autres) => { const t = [bonne].concat(autres.filter(a => a !== bonne)); return t; };
 
   const Q = [
-    { q: "Population initiale : l'individu #2 a une fitness de " + P0[i2].f + " et la somme des fitness vaut " + rou.somme + ". Quelle est sa probabilité d'être tiré à la roulette ?",
-      c: melange(pct(pI2), [pct(P0[i2].f / 100), pct(1 / P0.length), pct(rou.cumuls[i2])]), ok: 0,
-      e: "P = " + P0[i2].f + " / " + rou.somme + " = " + pct(pI2) + ". " + pct(rou.cumuls[i2]) + " est son cumul, pas sa probabilité, et 1/6 serait un tirage uniforme sans lien avec la fitness." },
-    { q: "Probabilités cumulées : " + rou.cumuls.map(x => virg(x, 3)).join(" ; ") + ". Le tirage vaut " + virg(cpA.r1, 3) + ". Quel parent est choisi ?",
-      c: ["#" + (parentDe(cpA.r1) + 1), "#" + parentDe(cpA.r1), "#" + (parentDe(cpA.r1) + 2)], ok: 0,
-      e: "On prend le premier individu dont le cumul dépasse strictement le tirage : " + virg(rou.cumuls[parentDe(cpA.r1) - 1], 3) + " ≤ " + virg(cpA.r1, 3) + " < " + virg(rou.cumuls[parentDe(cpA.r1)], 3) + ", donc #" + (parentDe(cpA.r1) + 1) + "." },
+    { q: "Tournoi 1 du cycle 1 : N = " + N + " chargements et le nombre tiré vaut " + virg(r1, 3) + ". Quel chargement sort ?",
+      c: melange("#" + (n1 + 1), ["#" + n1, "#" + (n1 + 2), "#" + Math.round(r1 * 10)]), ok: 0,
+      e: "Numéro = ⌊r × N⌋ + 1 = ⌊" + virg(r1, 3) + " × " + N + "⌋ + 1 = ⌊" + virg(r1 * N, 3) + "⌋ + 1 = " + n1 + " + 1 = " + (n1 + 1) + ". Sans le + 1, on tomberait sur un numéro 0 pour les petits tirages." },
+    { q: "Un tournoi met face à face #" + (tD.idx[0] + 1) + " (fitness " + fP[tD.idx[0]] + ", tiré en premier) et #" + (tD.idx[1] + 1) + " (fitness " + fP[tD.idx[1]] + "). Qui devient parent ?",
+      c: ["#" + (tD.idx[1] + 1), "#" + (tD.idx[0] + 1), "Les deux"], ok: 0,
+      e: "La plus grande fitness gagne : " + fP[tD.idx[1]] + " > " + fP[tD.idx[0]] + ". L'ordre de tirage ne compte qu'en cas d'égalité, et un tournoi ne donne qu'un seul parent." },
+    { q: "Dans un tournoi de taille 2, quelle est la chance que le #" + (iPire + 1) + " (" + fP[iPire] + " points, le pire des " + N + ") devienne parent ?",
+      c: ["1 ÷ " + N * N + " ≈ " + pct(1 / (N * N)), "0 %", "1 ÷ " + N + " ≈ " + pct(1 / N), pct(fP[iPire] / fP.reduce((a, x) => a + x, 0))], ok: 0,
+      e: "Il perd contre tous les autres : il ne gagne que s'il est tiré deux fois, (1 ÷ " + N + ") × (1 ÷ " + N + ") = 1 ÷ " + N * N + " ≈ " + pct(1 / (N * N)) + ". " + pct(fP[iPire] / fP.reduce((a, x) => a + x, 0)) + " serait sa case de roulette." },
+    { q: "Dans un tournoi de taille 2, quelle est la chance que le #" + (iMeil + 1) + " (le meilleur) devienne parent ?",
+      c: ["1 − (5 ÷ 6)² = 11 ÷ 36 ≈ 30,6 %", "1 ÷ 6 ≈ 16,7 %", "(1 ÷ 6)² ≈ 2,8 %", "100 %"], ok: 0,
+      e: "Il gagne dès qu'il est tiré au moins une fois. Il n'est jamais tiré avec la chance (5 ÷ 6) × (5 ÷ 6) = 25 ÷ 36, donc il gagne avec la chance 1 − 25 ÷ 36 = 11 ÷ 36 ≈ 30,6 %. Au cycle 1, il a gagné " + c0.couples.flatMap(k => [k.t1, k.t2]).filter(t => t.gagnant === iMeil).length + " tournois sur 6." },
+    { q: "On passe la taille du tournoi de 2 à 4. Que se passe-t-il ?",
+      c: ["Les meilleurs gagnent plus souvent : la population se ressemble plus vite", "Les faibles ont plus de chances", "Rien, seule la note compte"], ok: 0,
+      e: "Plus il y a de candidats par tournoi, plus il y a de chances qu'un très bon y soit : la pression de sélection monte. On converge plus vite, mais on risque de perdre la diversité trop tôt." },
     { q: "Couple 1 : le tirage de croisement vaut " + virg(cpA.rc, 3) + " avec pc = 0,8. Que se passe-t-il ?",
       c: cpA.croise ? ["On croise", "Les enfants sont des copies des parents", "On mute tous les gènes"] : ["Les enfants sont des copies des parents", "On croise", "On mute tous les gènes"], ok: 0,
       e: cpA.croise ? "Le tirage est inférieur à 0,8 : on croise." : "Le croisement n'a lieu que si le tirage est strictement inférieur à 0,8. Ici " + virg(cpA.rc, 3) + " ≥ 0,8 : les enfants copient les parents, mais ils passeront quand même par la mutation." },
     { q: "Le tirage du point de coupure vaut " + virg(cpB.rp, 3) + " (7 gènes). Où coupe-t-on ?",
       c: ["Point " + cpB.point + ", après le gène " + L(cpB.point - 1), "Point " + (cpB.point - 1) + ", après le gène " + L(cpB.point - 2), "Point " + Math.round(cpB.rp * 7) + ", après le gène " + L(Math.min(n - 1, Math.round(cpB.rp * 7) - 1))], ok: 0,
       e: "Point = ⌊r × (n − 1)⌋ + 1 = ⌊" + virg(cpB.rp, 3) + " × 6⌋ + 1 = " + Math.floor(cpB.rp * 6) + " + 1 = " + cpB.point + ". La formule donne toujours un point entre 1 et 6, pour que chaque enfant reçoive au moins un gène de chaque parent." },
-    { q: "Après mutation, l'enfant " + (iRep + 1) + " vaut " + eRep.brut.join("") + " (objets " + lettres(objetsPris) + "), soit " + eRep.poidsBrut + " kg pour 16 kg autorisés. Quel objet la réparation retire-t-elle en premier ?",
+    { q: "Au départ, le chargement #" + (iRep + 1) + " vaut " + eRep.brut.join("") + " (objets " + lettres(objetsPris) + "), soit " + eRep.poidsBrut + " kg pour 16 kg autorisés. Quel objet la réparation retire-t-elle en premier ?",
       c: melange(L(eRep.retires[0]), objetsPris.map(L).concat(["C"])).slice(0, 4), ok: 0,
-      e: "On retire l'objet pris qui a le plus petit rapport utilité/poids : " + objetsPris.map(i => L(i) + " = " + virg(PB.objets[i].v / PB.objets[i].p, 2)).join(", ") + ". C'est " + L(eRep.retires[0]) + ". Il reste " + eRep.p + " kg, fitness " + eRep.f + ". C n'est pas dans le sac, on ne peut pas le retirer." },
+      e: "On retire l'objet pris qui a le plus petit rapport utilité/poids : " + objetsPris.map(i => L(i) + " = " + virg(PB.objets[i].v / PB.objets[i].p, 2)).join(", ") + ". C'est " + L(eRep.retires[0]) + ". Il reste " + eRep.p + " kg, fitness " + eRep.f + ". Ce n'est pas forcément le plus lourd." },
     { q: "Fin du cycle 1 : meilleur parent " + run.generations[0].best + ", meilleur enfant " + g1.best + ". Que fait l'élitisme ?",
       c: c0.elitisme ? ["Le meilleur parent remplace le pire enfant", "Rien", "Il remplace le meilleur enfant"] : ["Rien, l'enfant est déjà meilleur", "Le meilleur parent remplace le pire enfant", "Il remplace le meilleur enfant"], ok: 0,
       e: c0.elitisme ? "Le meilleur parent bat tous les enfants, il prend la place du pire." : "L'élitisme n'agit que si le meilleur parent est strictement meilleur que le meilleur enfant. " + g1.best + " > " + run.generations[0].best + " : on garde les six enfants tels quels." },
-    { q: "On règle pm = 0. Dans toute la population, le gène G vaut 0. Que devient G ensuite ?",
-      c: ["Il reste à 0 pour toujours", "Le croisement peut le remettre à 1", "La réparation peut le remettre à 1"], ok: 0,
-      e: "Le croisement ne fait que recombiner des gènes déjà présents, et la réparation ne fait que retirer des objets. Sans mutation, un 1 disparu ne revient jamais : c'est tout l'intérêt de pm > 0." },
     { q: "L'algorithme s'arrête parce que la stagnation atteint Smax = 10. Qu'est-ce qu'on peut affirmer ?",
       c: ["Le record n'a pas bougé depuis 10 générations", "La solution trouvée est l'optimum", "Toute la population est identique"], ok: 0,
       e: "Le critère dit seulement qu'on ne progresse plus. Un algorithme génétique ne prouve jamais l'optimalité : pour ça, il faut une méthode exacte (énumération, programmation dynamique, branch and bound)." }

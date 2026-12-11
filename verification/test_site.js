@@ -41,18 +41,19 @@ const R = require("./resultats.json");
   const ev = (await p.innerText("#pEval")).replace(/\s/g, "");
   check(G0.every(x => ev.includes(x.g.join("") + x.p + "kg" + x.f)) && (await p.innerText("#pOrdre")).startsWith("C (1,50), F (1,50)"), "parcours : évaluation et réparation");
   await aller(p, "selection");
-  check((await p.$$("#pRoue .seg")).length === 6 && (await p.$$("#pRoue .tick")).length === 6, "parcours : roulette dépliée");
-  const tir = await p.$$eval("#pTirages tbody tr", tr => tr.map(l => l.children[2].innerText.trim()));
-  check(C0.couples.flatMap(k => [k.i1, k.i2]).every((i, j) => tir[j] === "#" + (i + 1)), "parcours : parents tirés");
+  check((await p.$$("#pRoue .seg")).length === 6 && (await p.$$("#pRoue .tick")).length === 12 && (await p.$$("#pRoue .duel")).length === 6, "parcours : règle des tournois et 6 duels");
+  const tir = await p.$$eval("#pTirages tbody tr", tr => tr.map(l => l.children[4].innerText.trim()));
+  check(C0.couples.flatMap(k => [k.i1, k.i2]).every((i, j) => tir[j] === "#" + (i + 1)), "parcours : gagnants des tournois");
+  check((await p.innerText("#selection")).includes("Tirage 1 : r = 0,508 → ⌊0,508 × 6⌋ + 1 = ⌊3,048⌋ + 1 = 3 + 1 = 4 → #4 (f = 28)") && (await p.innerText("#pSelTxt")).includes("gagne 5 tournois sur 6"), "parcours : tournoi ligne par ligne");
   await aller(p, "croisement");
-  check((await p.innerText("#pCrois")).includes("⌊0,794 × 6⌋ + 1 = 5"), "parcours : point de coupure");
+  check((await p.innerText("#pCrois")).includes("⌊0,465 × 6⌋ + 1 = 3"), "parcours : point de coupure");
   check((await p.innerText("#croisement")).includes("Enfant 2 = début du parent 2 + fin du parent 1"), "parcours : croisement ligne par ligne");
   await aller(p, "evaluation");
   check((await p.innerText("#evaluation")).includes("Plus petit rapport : ρF = 1,50") && (await p.innerText("#evaluation")).includes("Fitness : f = 15 + 3 + 16 = 34"), "parcours : réparation ligne par ligne");
   await aller(p, "croisement");
   await aller(p, "mutation");
   const mu = await p.innerText("#pMutEx");
-  check(mu.includes("E (0,080) et G (0,044)") && mu.includes("sa note vaut 29"), "parcours : mutation puis réparation");
+  check(mu.includes("C (0,080) et E (0,044)") && mu.includes("note vaut 34"), "parcours : mutation");
   check((await p.$$eval("#pMutTab tbody tr", tr => tr.map(l => +l.lastElementChild.innerText))).join() === C0.enfants.map(x => x.f).join(), "parcours : fitness des enfants");
   await aller(p, "generation");
   const ge = await p.innerText("#pGen");
@@ -69,15 +70,15 @@ const R = require("./resultats.json");
   await pp.click("#prAuto");
   check(await pp.evaluate(() => window.__PRINCIPE.lecture()) && (await pp.$$("#prVue .pr-sac i.eteint")).length > 0, "principe : relance immédiate de l'étape");
   await pp.click("#prAuto");
-  // 6 étapes, la roulette a 6 parts et tire les couples du moteur, la boucle revient à l'étape 1
+  // 6 étapes, les tournois désignent les couples du moteur, la boucle revient à l'étape 1
   const nE = await pp.evaluate(() => window.__PRINCIPE.etapes.length);
   check(nE === 6, "principe : 6 étapes");
   { const p = pp;
   await p.click('#prBoucle .pr-noeud[data-i="2"]');
-  check((await p.$$("#prVue .pr-parts path")).length === 6 && (await p.$$("#prVue .pr-couples li")).length === 3, "principe : roulette");
-  await p.waitForFunction(() => document.querySelectorAll("#prVue .pr-couples li.ok").length === 3, null, { timeout: 15000 });
+  check((await p.$$("#prVue .pr-cand")).length === 2 && (await p.$$("#prVue .pr-couples li")).length === 3, "principe : tournois");
+  await p.waitForFunction(() => document.querySelectorAll("#prVue .pr-couples li.ok").length === 3, null, { timeout: 20000 });
   const cpl = (await p.innerText("#prVue .pr-couples")).replace(/\s/g, "");
-  check(R.filRouge.run.cycles[0].couples.every((k, j) => cpl.includes("Couple" + (j + 1) + ":#" + (k.i1 + 1) + "×#" + (k.i2 + 1))), "principe : couples tirés par la roulette");
+  check(R.filRouge.run.cycles[0].couples.every((k, j) => cpl.includes("Couple" + (j + 1) + ":#" + (k.i1 + 1) + "×#" + (k.i2 + 1))), "principe : couples désignés par les tournois");
   await p.click('#prBoucle .pr-noeud[data-i="5"]');
   check((await p.innerText("#prVue")).includes(String(J.meilleur.f)), "principe : record final");
   await p.click("#prSuiv");
@@ -95,16 +96,16 @@ const R = require("./resultats.json");
   }
   check(C1.length === 6, "génération 1 présente");
   await aller(p, "auto-eval");
-  // Quiz : 8 questions, cliquer la bonne réponse partout donne 8 / 8
+  // Quiz : 10 questions, cliquer la bonne réponse partout donne 10 / 10
   const nQ = await p.evaluate(() => window.__AG_SITE.quiz.length);
-  check(nQ === 8, "quiz à 8 questions");
+  check(nQ === 10, "quiz à 10 questions");
   for (let i = 0; i < nQ; i++) {
     const ok = await p.evaluate(i => window.__AG_SITE.quiz[i].ok, i);
     await p.click('#quiz button[data-q="' + i + '"][data-c="' + ok + '"]');
   }
-  check((await p.innerText("#quizScore")).includes("8 / 8"), "score du quiz");
+  check((await p.innerText("#quizScore")).includes("10 / 10"), "score du quiz");
   const q1 = await p.innerText("#qz0");
-  check(q1.includes("34 / 146 = 23,3 %"), "correction question 1");
+  check(q1.includes("⌊0,508 × 6⌋ + 1 = ⌊3,048⌋ + 1 = 3 + 1 = 4") && (await p.innerText("#qz3")).includes("11 ÷ 36"), "corrections du quiz");
   await aller(p, "probleme");
   // Défi : A + B + E + G = 16 kg et 40 points (optimum) ; ajouter D fait déborder
   for (const i of [0, 1, 4, 6]) await p.click('#dfObjets .df-o[data-i="' + i + '"]');
@@ -130,16 +131,16 @@ const R = require("./resultats.json");
   check((await p.innerText("#acScore")).startsWith("11 / 12") && (await p.innerText("#acForm")).includes("As-tu réparé"), "auto-correction : erreur de réparation signalée");
   await p.click("#acVider");
   await aller(p, "pieges");
-  // Trouve l'erreur : 4 cas, la bonne ligne donne 4 / 4 et des corrections conformes au moteur
+  // Trouve l'erreur : 5 cas, la bonne ligne donne 5 / 5 et des corrections conformes au moteur
   const nP = await p.evaluate(() => window.__PIEGES.length);
-  check(nP === 4, "trouve l'erreur : 4 cas");
+  check(nP === 5, "trouve l'erreur : 5 cas");
   for (let i = 0; i < nP; i++) {
     const f = await p.evaluate(i => window.__PIEGES[i].faux, i);
     await p.click('#pgListe button[data-c="' + i + '"][data-l="' + f + '"]');
   }
-  check((await p.innerText("#pgScore")).includes("4 / 4"), "trouve l'erreur : score");
+  check((await p.innerText("#pgScore")).includes("5 / 5"), "trouve l'erreur : score");
   const pg = await p.innerText("#pgListe");
-  check(pg.includes("34 / 146 = 23,3 %") && pg.includes("C'est F") && pg.includes("la fitness vaut 29") && pg.includes("mute sur E et G"), "trouve l'erreur : corrections");
+  check(pg.includes("c'est le #2") && pg.includes("c'est le #5") && pg.includes("C'est F") && pg.includes("sa fitness vaut 6") && pg.includes("mute sur C et E"), "trouve l'erreur : corrections");
   // Entraînement à la main : corrigés du moteur identiques au recalcul Python indépendant
   {
     const PY = JSON.parse(require("child_process").execFileSync("python3", [require("path").join(__dirname, "entrainement.py"), "--json"]).toString());
@@ -149,16 +150,23 @@ const R = require("./resultats.json");
     await pe.goto("http://localhost:8123/entrainement.html", { waitUntil: "load" });
     const W = await pe.evaluate(() => window.__ENTRAINEMENT);
     check(JSON.stringify(W.E1) === JSON.stringify(PY.ex1.map(x => ({ final: x.final, f: x.fitness }))), "entraînement : ex 1");
-    check(W.ch2.map(i => i + 1).join() === PY.ex2.choix.join(), "entraînement : ex 2 roulette");
+    check(W.ch2.map(i => i + 1).join() === PY.ex2.choix.join(), "entraînement : ex 2 tournoi");
+    check(W.ch4.map(i => i + 1).join() === PY.ex4b.choix.join(), "entraînement : ex 4 tournoi de taille 3");
     check(JSON.stringify(W.E3) === JSON.stringify(PY.ex3.map(x => [x.e1, x.e2])), "entraînement : ex 3 croisement");
     check(W.ex4.final === PY.ex4.final && W.ex4.f === PY.ex4.fitness, "entraînement : ex 4 mutation");
     check(W.N5.join() === PY.ex5.nouvelle.join(), "entraînement : ex 5 élitisme");
-    const X = PY.examen;
-    check(W.exa.fP.join() === X.pop.map(x => x.f).join() && W.exa.cpl.map(c => c.join("-")).join() === X.couples.map(c => c.i1 + "-" + c.i2).join(), "entraînement : examen Q1 Q2");
-    check(W.exa.fE.join() === X.enfants.map(x => x.f).join() && W.exa.nouv.join() === X.nouvelle.join() && W.exa.opt === X.optimum && W.exa.gl === X.glouton.f, "entraînement : examen Q3 à Q6");
+    for (const [w, X, nom] of [[W.exa, PY.examen, "A"], [W.exb, PY.examenB, "B"]]) {
+      check(w.fP.join() === X.pop.map(x => x.f).join() && w.tours.join() === X.tours.join() && w.cpl.map(c => c.join("-")).join() === X.couples.map(c => c.i1 + "-" + c.i2).join(), "entraînement : sujet " + nom + " Q1 Q2");
+      check(w.fE.join() === X.enfants.map(x => x.f).join() && w.nouv.join() === X.nouvelle.join() && w.elit === X.elitisme, "entraînement : sujet " + nom + " Q3 à Q5");
+    }
+    check(W.exa.opt === PY.examen.optimum && W.exa.gl === PY.examen.glouton.f && !W.exa.elit && W.exb.elit, "entraînement : optimum, glouton et élitisme");
     await pe.$$eval("details", ds => ds.forEach(d => { d.open = true; }));
+    const c3 = await pe.innerText("#ex3bCo");
+    check(c3.includes("16 − 9") && c3.includes("= 0,4375") && c3.includes("= 1"), "entraînement : ex 3 chances");
     const co = await pe.innerText("#exaCo");
-    check(co.includes("16 + 15 + 19 + 10 = 60") && co.includes("0,267 + 0,25 = 0,517") && co.includes("⌊0,40 × 4⌋ + 1 = ⌊1,60⌋ + 1 = 1 + 1 = 2") && co.includes("(19 + 19 + 16 + 10) ÷ 4 = 64 ÷ 4 = 16") && co.includes("pas d'élitisme") && co.includes("E : P = 6 + 4 = 10 kg ≤ 10 → on le prend"), "entraînement : calculs détaillés du corrigé");
+    check(co.includes("⌊0,18 × 4⌋ + 1 = ⌊0,72⌋ + 1 = 0 + 1 = 1") && co.includes("#2 est sorti deux fois") && co.includes("⌊0,86 × 4⌋ + 1 = ⌊3,44⌋ + 1 = 3 + 1 = 4") && co.includes("(21 + 19 + 15 + 19) ÷ 4 = 74 ÷ 4 = 18,50") && co.includes("pas d'élitisme") && co.includes("autant que le glouton") && co.includes("E : P = 6 + 4 = 10 kg ≤ 10 → on le prend"), "entraînement : calculs détaillés du sujet A");
+    const cb = await pe.innerText("#exbCo");
+    check(cb.includes("19 > 16 → élitisme") && cb.includes("Nouvelle population : 13 ; 15 ; 16 ; 19") && cb.includes("on retire D : P = 11 − 5 = 6 kg"), "entraînement : calculs détaillés du sujet B");
     const mob = await b.newPage({ viewport: { width: 390, height: 800 } });
     await mob.goto("http://localhost:8123/entrainement.html", { waitUntil: "load" });
     check(await mob.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 0, "entraînement : pas de débordement mobile");
@@ -185,16 +193,13 @@ const R = require("./resultats.json");
     await aller(p, "exercice");
     await p.$$eval("#exercice details", ds => ds.forEach(d => { d.open = true; }));
     const mc = await p.innerText("#exoCorr");
-    check(mc.includes("10 + 19 + 12 + 20 = 61") && mc.includes("0,164 + 0,311 = 0,475") && mc.includes("r = 0,545 : Q2 = 0,475 ≤ 0,545 < Q3 = 0,672 → #3") && mc.includes("Enfant 1 = début du parent 1 + fin du parent 2") && mc.includes("⌊0,792 × 4⌋ + 1 = ⌊3,168⌋ + 1 = 3 + 1 = 4") && mc.includes("égalité avec E") && mc.includes("15 − 2 = 13 kg"), "mallette : calculs détaillés");
+    check(mc.includes("r = 0,545 → ⌊0,545 × 4⌋ + 1 = ⌊2,18⌋ + 1 = 2 + 1 = 3 → #3 (f = 12)") && mc.includes("#4 est sorti deux fois") && mc.includes("Enfant 1 = début du parent 1 + fin du parent 2") && mc.includes("⌊0,885 × 4⌋ + 1 = ⌊3,54⌋ + 1 = 3 + 1 = 4") && mc.includes("égalité avec E") && mc.includes("16 − 2 = 14 kg"), "mallette : calculs détaillés");
     await aller(p, "valise");
     await p.$$eval("#valise details", ds => ds.forEach(d => { d.open = true; }));
     const vc = await p.innerText("#valCorr");
     const V = await p.evaluate(() => window.__VALISE);
-    check(V.F.join() === "23,12,0,15" && V.par.join() === "0,3,1,0" && V.enfants.join() === "100011,001101,010101,101010" && V.fApres === 28 && V.opt === 28, "valise : résultats");
-    check(vc.includes("4 + 1 + 2 = 7 kg") && vc.includes("10 + 6 + 7 = 23") && vc.includes("11 > 10 : trop lourd") && vc.includes("f = 0") && vc.includes("0,46 + 0,24 = 0,70") && vc.includes("gène 1 : 0,07 < 0,10") && vc.includes("10 + 5 + 6 + 7 = 28"), "valise : calculs détaillés");
-    const VT = V.tournoi, tc = await p.innerText("#valTourCorr");
-    check(VT.par.join() === "0,1,3,0" && VT.enfants.join() === "100010,011101,000101,101011" && VT.fE.join() === "13,22,13,0", "valise tournoi : résultats");
-    check(tc.includes("⌊0,62 × 4⌋ + 1 = ⌊2,48⌋ + 1 = 3 → I3 (f = 0)") && tc.includes("gagne contre lui-même") && tc.includes("0,0625") && tc.includes("0,4375") && tc.includes("≈ 0,578") && tc.includes("= 0,46") && tc.includes("48 ÷ 4 = 12"), "valise tournoi : calculs détaillés");
+    check(V.F.join() === "23,12,0,15" && V.par.join() === "0,1,3,0" && V.enfants.join() === "100010,011101,000101,101011" && V.fE.join() === "13,22,13,28" && V.fApres === 28 && V.opt === 28, "valise : résultats");
+    check(vc.includes("4 + 1 + 2 = 7 kg") && vc.includes("10 + 6 + 7 = 23") && vc.includes("11 > 10 : trop lourd") && vc.includes("f = 0") && vc.includes("⌊0,62 × 4⌋ + 1 = ⌊2,48⌋ + 1 = 2 + 1 = 3 → I3 (f = 0)") && vc.includes("gagne contre lui-même") && vc.includes("0,0625") && vc.includes("0,4375") && vc.includes("≈ 0,578") && vc.includes("gène 4 : 0,04 < 0,10") && vc.includes("10 + 5 + 6 + 7 = 28"), "valise : calculs détaillés");
   }
   // Barre du haut identique sur toutes les pages (Principe était introuvable depuis le cours)
   {

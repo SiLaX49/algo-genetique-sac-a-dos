@@ -263,3 +263,13 @@ Demande : « la correction des exos doit vraiment tout bien expliquer, et les ex
 ## 09/12/2026 : noms du groupe sur le site (demande de Noa)
 
 - « Groupe 2 : Maksim Dudarenka, Hugo Maille, Noa Morisseau, Louis Poirier. » ajouté sur l'accueil (sous les boutons), dans le pied de page de index, principe, entrainement et labo, dans le sous-titre de la fiche mémo (toujours 1 page A4) et sur la page QR code.
+
+## 11/12/2026 : tout le site passe à la sélection par tournoi (demande de Noa, consigne du prof pour le contrôle)
+
+- Moteur (`js/ag.js`) : la roulette est remplacée par un tournoi de taille 2 avec remise. Pour chaque parent, deux tirages, numéro = ⌊r × N⌋ + 1, la plus grande fitness gagne, le premier tiré à égalité. Réglage `k` ajouté (`js/donnees.js`, simulateur, labo réglé par défaut sur tournoi k = 2, roulette gardée en alternative).
+- Fil rouge (graine 1814 inchangée) : même population de départ, puis record 37 dès le cycle 1, paliers 38 et 39, optimum 40 au tour 10, arrêt au tour 20. Sur 1000 graines : 570 réussites (N = 6), 739 (N = 10), 939 (N = 20).
+- Cours : page « Sélectionner » réécrite (règle de 0 à 1 en 6 cases égales, les 6 duels, formules du tournoi et des chances 1 − ((N − 1)/N)^k et (1/N)^k, roulette et rang en alternatives). Boucle, pseudo-code, exemple d'arrêt, simulateur et bilan mis à jour. Animation de la page Principe : six duels à la place de la roue.
+- Exercices : mallette et valise en tournoi (la valise se termine sur deux mutations qui transforment un enfant pénalisé en optimum, 28), quiz à 10 questions (5 sur le tournoi), « Trouve l'erreur » à 5 cas (premier tiré déclaré gagnant, + 1 oublié, mutation qui « met à 1 »).
+- Entraînement : exercices 2 (tournoi avec égalité, frontière 0,50 et même chargement tiré deux fois), 3 (chances de chaque rang pour k = 2 et 3, comparées à la roulette), 4 (tournoi de taille 3), 8 (vrai ou faux), sujet type A (sans élitisme, optimum atteint) et sujet type B (avec élitisme).
+- Vérifications : `verifier.py` et `entrainement.py` recalculent le tournoi indépendamment (avec contrôle des chances par énumération), `test_site.js` OK. Le Word n'est pas concerné (dossier `cours-word` retiré du dépôt).
+
