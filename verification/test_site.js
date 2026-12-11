@@ -192,6 +192,9 @@ const R = require("./resultats.json");
     const V = await p.evaluate(() => window.__VALISE);
     check(V.F.join() === "23,12,0,15" && V.par.join() === "0,3,1,0" && V.enfants.join() === "100011,001101,010101,101010" && V.fApres === 28 && V.opt === 28, "valise : résultats");
     check(vc.includes("4 + 1 + 2 = 7 kg") && vc.includes("10 + 6 + 7 = 23") && vc.includes("11 > 10 : trop lourd") && vc.includes("f = 0") && vc.includes("0,46 + 0,24 = 0,70") && vc.includes("gène 1 : 0,07 < 0,10") && vc.includes("10 + 5 + 6 + 7 = 28"), "valise : calculs détaillés");
+    const VT = V.tournoi, tc = await p.innerText("#valTourCorr");
+    check(VT.par.join() === "0,1,3,0" && VT.enfants.join() === "100010,011101,000101,101011" && VT.fE.join() === "13,22,13,0", "valise tournoi : résultats");
+    check(tc.includes("⌊0,62 × 4⌋ + 1 = ⌊2,48⌋ + 1 = 3 → I3 (f = 0)") && tc.includes("gagne contre lui-même") && tc.includes("0,0625") && tc.includes("0,4375") && tc.includes("≈ 0,578") && tc.includes("= 0,46") && tc.includes("48 ÷ 4 = 12"), "valise tournoi : calculs détaillés");
   }
   // Barre du haut identique sur toutes les pages (Principe était introuvable depuis le cours)
   {

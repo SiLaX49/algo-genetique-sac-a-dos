@@ -450,6 +450,17 @@ RENVOYER le meilleur chromosome rencontré</pre></details>
   </div>
   <p>Questions : (1) que signifie <span class="chrom" data-g="100101"></span> ? (2) calculer poids, utilité et fitness de I1 à I4 ; (3) calculer P<sub>i</sub> et les cumuls, puis former les couples ; (4) croiser et évaluer les enfants ; (5) appliquer la mutation ; (6) comparer le meilleur avant et après, et dire combien de valises il faudrait tester en force brute.</p>
   <details><summary>Voir la correction</summary><div id="valCorr"></div></details>
+  <h3 id="valise-tournoi">Suite : la même valise avec une sélection par tournoi (10 min)</h3>
+  <p>On garde les quatre valises I1 à I4, la pénalité et les points de coupure. Seule la sélection change : à la place de la roulette, on fait un <b>tournoi de taille 2</b>. Pour chaque parent, on tire deux individus au hasard (avec remise : le même peut sortir deux fois) et on garde celui qui a la plus grande fitness. En cas d'égalité, on garde le premier tiré.</p>
+  <div class="card" style="margin:14px 0"><p class="panel-title">Tirages fournis</p><ul style="margin:0">
+    <li>Numéro de l'individu tiré : ⌊r × 4⌋ + 1 (0 ≤ r &lt; 0,25 donne I1, 0,25 ≤ r &lt; 0,50 donne I2, etc.)</li>
+    <li>Tournoi du parent 1 : 0,62 et 0,10 ; parent 2 : 0,55 et 0,30 (couple 1)</li>
+    <li>Tournoi du parent 3 : 0,80 et 0,45 ; parent 4 : 0,20 et 0,05 (couple 2)</li>
+    <li>Test de croisement : 0,35 (couple 1) et 0,62 (couple 2) ; coupures après le gène 3 (couple 1) et le gène 2 (couple 2)</li>
+    <li>Mutation : aucun tirage sous 0,10</li>
+  </ul></div>
+  <p>Questions : (a) pour chaque tournoi, donne les deux individus tirés et le gagnant, puis forme les couples ; (b) croise et donne la fitness des quatre enfants ; (c) quelle est la probabilité que I3 (fitness 0) soit choisi par un tournoi de taille 2 ? Et par la roulette ? (d) quelle est la probabilité que I1 gagne un tournoi de taille 2 ? de taille 3 ? Compare avec sa case de roulette ; (e) donne un avantage du tournoi sur la roulette quand on utilise la pénalité.</p>
+  <details><summary>Voir la correction</summary><div id="valTourCorr"></div></details>
 </section>
 
 <section id="pieges" class="reveal">
