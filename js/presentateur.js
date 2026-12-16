@@ -41,15 +41,15 @@
   aide.hidden = true;
   aide.setAttribute("role", "dialog");
   aide.setAttribute("aria-label", "Raccourcis du mode présentateur");
-  aide.innerHTML = '<div class="pz-aide-c"><h2>Raccourcis du mode présentateur</h2><dl>' +
+  aide.innerHTML = '<div class="pz-aide-c"><h2>Raccourcis</h2><dl>' +
     "<dt><kbd>→</kbd> <kbd>←</kbd></dt><dd>page suivante, page précédente</dd>" +
-    "<dt><kbd>Espace</kbd> <kbd>Page ↓</kbd> <kbd>Page ↑</kbd></dt><dd>descendre ou remonter dans la page, puis changer de page en bout de page (télécommande)</dd>" +
+    "<dt><kbd>Espace</kbd> <kbd>Page ↓</kbd> <kbd>Page ↑</kbd></dt><dd>défiler, puis changer de page</dd>" +
     "<dt><kbd>Début</kbd> <kbd>Fin</kbd></dt><dd>accueil, dernière page</dd>" +
     "<dt><kbd>F</kbd></dt><dd>plein écran</dd>" +
     "<dt><kbd>B</kbd> ou <kbd>.</kbd></dt><dd>écran noir</dd>" +
-    "<dt><kbd>N</kbd></dt><dd>notes dans une autre fenêtre (à garder sur l'écran du portable)</dd>" +
-    "<dt><kbd>T</kbd></dt><dd>remettre le chrono à zéro</dd>" +
-    "<dt><kbd>P</kbd> ou <kbd>Échap</kbd></dt><dd>quitter le mode présentateur</dd>" +
+    "<dt><kbd>N</kbd></dt><dd>notes</dd>" +
+    "<dt><kbd>T</kbd></dt><dd>chrono à zéro</dd>" +
+    "<dt><kbd>P</kbd> ou <kbd>Échap</kbd></dt><dd>quitter</dd>" +
     '</dl><button type="button" class="btn p" data-a="aide">Fermer</button></div>';
   document.body.append(barre, noir, aide);
   const $a = a => barre.querySelector('[data-a="' + a + '"]');

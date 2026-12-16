@@ -5,85 +5,24 @@
   "use strict";
   const $ = id => document.getElementById(id);
 
-  // Notes par page : durée prévue en minutes, points à dire, geste à faire à l'écran
+  // Notes par page, en mots-clés : durée prévue (min), points, geste à l'écran
   const NOTES = {
-    accueil: { min: 1, points: [
-      "Présenter le groupe 2 : Maksim, Hugo, Noa, Louis. Sujet 7, programmation linéaire avancée.",
-      "Annoncer le fil rouge : un drone, 16 kg maximum, 7 objets à choisir.",
-      "Plan : 10 pages pour comprendre l'algorithme (environ 25 min), puis les exercices."],
-      geste: "Montrer le QR code (qr.html) pour que la salle suive sur téléphone." },
-    probleme: { min: 3, points: [
-      "Le randonneur coincé, le drone limité à 16 kg, 7 objets avec un poids et une note d'utilité.",
-      "Modèle : maximiser Σ vi·xi sous Σ pi·xi ≤ 16, avec xi ∈ {0 ; 1}.",
-      "2^7 = 128 chargements possibles, dont 84 pèsent 16 kg ou moins : on peut encore tout tester.",
-      "Avec 60 objets : 2^60 ≈ 1,15 × 10^18. Impossible de tout essayer, d'où une méthode plus maligne."],
-      geste: "Faire jouer la salle au défi : demander les meilleurs scores à main levée." },
-    idee: { min: 3, points: [
-      "Analogie nature / problème : un animal = un chargement, ses gènes = 0 ou 1 par objet, être adapté = la fitness.",
-      "Chromosome = 7 chiffres dans l'ordre A à G. Exemple 1100000 : A + B, 8 kg, 21 points.",
-      "La boucle en six étapes. Le logigramme à gauche suivra chaque page de haut en bas."],
-      geste: "Option : ouvrir principe.html pour l'animation de la boucle (1 min)." },
-    population: { min: 2, points: [
-      "6 chargements au hasard : un gène vaut 1 si le tirage u est plus petit que 0,5.",
-      "La graine 1814 règle le hasard : tout le monde a les mêmes nombres et peut refaire les calculs.",
-      "Certains sacs sont trop lourds (lignes signalées) : on s'en occupe à l'étape suivante.",
-      "Question possible : pourquoi N pair ? Chaque couple donne deux enfants."] },
-    evaluation: { min: 3, points: [
-      "Fitness = somme des points du chargement.",
-      "Trop lourd : on retire l'objet de plus petit rapport ρ = v ÷ p, et on recommence.",
-      "Ordre de retrait : C (1,50), F (1,50), G (2,29), B (2,33), D (2,50), A (2,80), E (3,00).",
-      "Exemple A + D + G : 18 kg, on retire G, il reste 11 kg et f = 14 + 15 = 29.",
-      "Citer les deux autres façons : pénalité drastique (f = 0, utilisée dans la valise) et pénalité progressive."] },
-    selection: { min: 4, points: [
-      "Tournoi de taille 2, avec remise : on tire deux chargements, le meilleur devient parent.",
-      "Numéro tiré : ⌊r × N⌋ + 1. Exemple : 0,508 → #4 (28) et 0,295 → #2 (34), le #2 gagne.",
-      "Bande de 0 à 1 : 12 tirages, deux tirages par tournoi, deux tournois par couple.",
-      "Chances avec N = 6 : le meilleur gagne un tournoi avec 11/36 ≈ 0,306, le pire est choisi avec 1/36 ≈ 0,028.",
-      "Pourquoi pas la roulette : pas de somme à faire, marche même si toutes les notes valent 0. C'est la méthode du contrôle."],
-      geste: "Pointer les traits sur la bande, puis les six duels." },
-    croisement: { min: 3, points: [
-      "On croise si rc < 0,8 ; sinon les enfants sont des copies des parents.",
-      "Point de coupure k = ⌊r × 6⌋ + 1. Exemple r = 0,794 → k = 5.",
-      "On échange les morceaux de droite : chaque enfant a un morceau de chaque parent."],
-      geste: "Lancer « Rejouer un couple au ralenti » avec « Étape suivante »." },
-    mutation: { min: 2, points: [
-      "Chaque gène de chaque enfant bascule si son tirage est plus petit que 0,10.",
-      "En moyenne 6 × 7 × 0,10 = 4,2 mutations par génération.",
-      "Après la mutation, on répare et on note à nouveau.",
-      "Rôle : apporter des nouveautés que le croisement seul ne peut pas créer."] },
-    generation: { min: 3, points: [
-      "Les 6 enfants remplacent les parents.",
-      "Élitisme : si le meilleur parent est strictement meilleur que tous les enfants, il remplace le pire enfant.",
-      "Arrêt : on continue tant que t < 30 et stagnation < 10.",
-      "Fil rouge : le record 40 apparaît au tour 10, arrêt au tour 20 (10 tours sans progrès)."],
-      geste: "Montrer le pseudo-code de la boucle complète." },
-    simulateur: { min: 2, points: [
-      "Le simulateur refait les tours avec exactement les mêmes nombres.",
-      "La courbe monte par paliers (37, 38, 39) et atteint 40 au tour 10, puis l'algorithme s'arrête au tour 20.",
-      "Changer la graine montre qu'un autre hasard donne un autre parcours."],
-      geste: "Cliquer « Fil rouge », puis « Lecture auto »." },
-    bilan: { min: 2, points: [
-      "Glouton : 39 (E, A, D, B, 15 kg). Algorithme génétique : 40 (A, B, E, G). Énumération des 128 : 40.",
-      "L'AG a eu un peu de chance : 570 graines sur 1000 trouvent 40 avec N = 6, 739 avec N = 10, 939 avec N = 20.",
-      "Un algorithme génétique ne prouve jamais qu'il tient l'optimum."] },
-    exercice: { min: 15, points: [
-      "Mallette réseau : 10 kg, N = 4, numéro = ⌊r × 4⌋ + 1. Mêmes réglages que le cours.",
-      "Laisser 15 min. L'auto-correction vérifie les fitness (Q1) et la nouvelle population (Q6).",
-      "Ouvrir la correction seulement après."] },
-    valise: { min: 20, points: [
-      "Variante à faire repérer : pénalité de mort (f = 0 au-dessus de 10 kg) et pas d'élitisme.",
-      "Tirages fournis, numéro = ⌊r × 4⌋ + 1.",
-      "Résultat attendu : le meilleur passe à 28, qui est l'optimum."] },
-    pieges: { min: 5, points: [
-      "Cinq calculs du fil rouge, une seule ligne fausse dans chacun.",
-      "Faire voter la salle avant de cliquer : ce sont les erreurs les plus fréquentes au contrôle."] },
-    "auto-eval": { min: 5, points: [
-      "Dix questions sur les vrais chiffres du cycle 1.",
-      "Réponses à main levée, puis cliquer pour la correction."] },
-    refs: { min: 2, points: [
-      "Sources : Holland 1975, Goldberg 1989, Kellerer, Pferschy et Pisinger 2004.",
-      "Rappeler la fiche mémo et la page Entraînement pour réviser.",
-      "Remercier, puis questions."] }
+    accueil: { min: 1, points: ["Groupe 2, sujet 7", "Drone, 16 kg, 7 objets"], geste: "QR code" },
+    probleme: { min: 3, points: ["128 sacs, 84 possibles", "60 objets : 10^18, impossible"], geste: "Défi à main levée" },
+    idee: { min: 3, points: ["Sac = chromosome de 7 bits", "1100000 = A + B, 21 pts"] },
+    population: { min: 2, points: ["6 sacs, gène = 1 si u < 0,5", "Graine 1814"] },
+    evaluation: { min: 3, points: ["Fitness = somme des points", "Trop lourd : retirer le plus petit v ÷ p"] },
+    selection: { min: 4, points: ["⌊r × N⌋ + 1, le meilleur des deux gagne", "0,508 → #4 contre 0,295 → #2 : #2"], geste: "Les 6 duels" },
+    croisement: { min: 3, points: ["Si rc < 0,8", "k = ⌊r × 6⌋ + 1"], geste: "Couple au ralenti" },
+    mutation: { min: 2, points: ["Gène bascule si u < 0,10", "≈ 4 mutations par génération"] },
+    generation: { min: 3, points: ["Élitisme : garder le meilleur parent", "Arrêt : t = 30 ou 10 tours sans progrès"] },
+    simulateur: { min: 2, points: ["40 au tour 10, arrêt au tour 20"], geste: "Fil rouge, Lecture auto" },
+    bilan: { min: 2, points: ["Glouton 39, AG 40 = optimum", "Pas de preuve d'optimum"] },
+    exercice: { min: 15, points: ["Mallette 10 kg, N = 4", "Correction après"] },
+    valise: { min: 20, points: ["Pénalité f = 0, pas d'élitisme", "Résultat : 28"] },
+    pieges: { min: 5, points: ["Faire voter avant de cliquer"] },
+    "auto-eval": { min: 5, points: ["Main levée, puis correction"] },
+    refs: { min: 2, points: ["Fiche mémo, entraînement", "Questions"] }
   };
 
   const canal = "BroadcastChannel" in window ? new BroadcastChannel("sac-a-dos-presentateur") : null;
