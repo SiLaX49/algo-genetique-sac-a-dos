@@ -201,6 +201,36 @@ const R = require("./resultats.json");
     check(V.F.join() === "23,12,0,15" && V.par.join() === "0,1,3,0" && V.enfants.join() === "100010,011101,000101,101011" && V.fE.join() === "13,22,13,28" && V.fApres === 28 && V.opt === 28, "valise : résultats");
     check(vc.includes("4 + 1 + 2 = 7 kg") && vc.includes("10 + 6 + 7 = 23") && vc.includes("11 > 10 : trop lourd") && vc.includes("f = 0") && vc.includes("⌊0,62 × 4⌋ + 1 = ⌊2,48⌋ + 1 = 2 + 1 = 3 → I3 (f = 0)") && vc.includes("gagne contre lui-même") && vc.includes("0,0625") && vc.includes("0,4375") && vc.includes("≈ 0,578") && vc.includes("gène 4 : 0,04 < 0,10") && vc.includes("10 + 5 + 6 + 7 = 28"), "valise : calculs détaillés");
   }
+  // Mode présentateur : touche P, navigation clavier, fenêtre de notes synchronisée
+  {
+    const ctx = await b.newContext({ viewport: { width: 1600, height: 900 } });
+    const c = await ctx.newPage();
+    c.on("pageerror", e => check(false, "JS présentateur " + e.message));
+    await c.goto("http://localhost:8123/index.html", { waitUntil: "load" });
+    await c.keyboard.press("p");
+    check(await c.evaluate(() => document.documentElement.classList.contains("pz") && getComputedStyle(document.querySelector(".topbar")).display === "none"), "présentateur : activé par P, barre du haut masquée");
+    await c.keyboard.press("ArrowRight");
+    check(await c.evaluate(() => location.hash) === "#probleme", "présentateur : → passe à la page suivante");
+    const n = await ctx.newPage();
+    n.on("pageerror", e => check(false, "JS notes " + e.message));
+    await n.goto("http://localhost:8123/presentateur.html", { waitUntil: "load" });
+    await n.waitForFunction(() => !document.getElementById("nActu").hidden);
+    check((await n.innerText("#nTitre")).includes("Quoi mettre dans le drone"), "notes : suivent la page projetée");
+    await n.click("#nSuiv");
+    await c.waitForFunction(() => location.hash === "#idee");
+    await n.waitForFunction(() => document.getElementById("nTitre").textContent.includes("Copier la nature"));
+    const ids = await c.evaluate(() => window.__PAGES.liste.map(x => x.id));
+    const sansNotes = await n.evaluate(ids => ids.filter(id => !window.__NOTES.NOTES[id]), ids);
+    check(ids.length === 16 && sansNotes.length === 0, "notes : une note par page (" + sansNotes.join(", ") + ")");
+    await c.keyboard.press("End");
+    check(await c.evaluate(() => location.hash) === "#refs", "présentateur : Fin va à la dernière page");
+    await c.keyboard.press("b");
+    check(await c.evaluate(() => !document.querySelector(".pz-noir").hidden), "présentateur : écran noir");
+    await c.keyboard.press("b");
+    await c.keyboard.press("Escape");
+    check(await c.evaluate(() => !document.documentElement.classList.contains("pz")), "présentateur : Échap quitte");
+    await ctx.close();
+  }
   // Barre du haut identique sur toutes les pages (Principe était introuvable depuis le cours)
   {
     const attendu = "index.html|principe.html|entrainement.html|memo.html|labo.html|qr.html";
