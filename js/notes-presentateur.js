@@ -5,24 +5,21 @@
   "use strict";
   const $ = id => document.getElementById(id);
 
-  // Notes par page, en mots-clés : durée prévue (min), points, geste à l'écran
+  // Notes par diapo, en mots-clés (→ = ce qu'une étape fait apparaître) : durée prévue (min), points, geste
   const NOTES = {
-    accueil: { min: 1, points: ["Groupe 2, sujet 7", "Drone, 16 kg, 7 objets"], geste: "QR code" },
-    probleme: { min: 3, points: ["128 sacs, 84 possibles", "60 objets : 10^18, impossible"], geste: "Défi à main levée" },
-    idee: { min: 3, points: ["Sac = chromosome de 7 bits", "1100000 = A + B, 21 pts"] },
-    population: { min: 2, points: ["6 sacs, gène = 1 si u < 0,5", "Graine 1814"] },
-    evaluation: { min: 3, points: ["Fitness = somme des points", "Trop lourd : retirer le plus petit v ÷ p"] },
-    selection: { min: 4, points: ["⌊r × N⌋ + 1, le meilleur des deux gagne", "0,508 → #4 contre 0,295 → #2 : #2"], geste: "Les 6 duels" },
-    croisement: { min: 3, points: ["Si rc < 0,8", "k = ⌊r × 6⌋ + 1"], geste: "Couple au ralenti" },
-    mutation: { min: 2, points: ["Gène bascule si u < 0,10", "≈ 4 mutations par génération"] },
-    generation: { min: 3, points: ["Élitisme : garder le meilleur parent", "Arrêt : t = 30 ou 10 tours sans progrès"] },
-    simulateur: { min: 2, points: ["40 au tour 10, arrêt au tour 20"], geste: "Fil rouge, Lecture auto" },
-    bilan: { min: 2, points: ["Glouton 39, AG 40 = optimum", "Pas de preuve d'optimum"] },
-    exercice: { min: 15, points: ["Faire en groupe au tableau, étape par étape", "Ouvrir la correction à la fin"] },
-    valise: { min: 20, points: ["Faire trouver la différence avec le drone", "Résultat : 28"] },
-    pieges: { min: 5, points: ["Faire voter avant de cliquer"] },
-    "auto-eval": { min: 5, points: ["Main levée, puis correction"] },
-    refs: { min: 2, points: ["Fiche mémo, entraînement", "Questions"] }
+    titre: { min: 1, points: ["Groupe 2, sujet 7", "Fil rouge : le drone"] },
+    probleme: { min: 2, points: ["7 objets, 16 kg max", "→ 128 chargements", "→ 60 objets : impossible"], geste: "Demander à la salle : vous prendriez quoi ?" },
+    idee: { min: 2, points: ["→ A et B passent à 1", "→ l'analogie avec la nature"] },
+    boucle: { min: 2, points: ["→ les 6 étapes une par une", "→ on recommence"] },
+    population: { min: 1, points: ["Tirage au hasard", "Barres rouges = trop lourd"] },
+    noter: { min: 2, points: ["→ réparation : les gènes s'éteignent", "→ les notes, le meilleur en jaune"] },
+    tournoi: { min: 2, points: ["→ 1er tirage", "→ 2e tirage", "→ le meilleur gagne"] },
+    croiser: { min: 2, points: ["→ la coupure", "→ les enfants (couleurs = parent)"] },
+    muter: { min: 2, points: ["→ les tirages, en rouge < 0,10", "→ les gènes basculent", "→ la nouvelle note"] },
+    generation: { min: 2, points: ["→ génération 1", "→ meilleur et moyenne montent"] },
+    tourner: { min: 2, points: ["La courbe se dessine", "→ record", "→ arrêt"] },
+    resultat: { min: 2, points: ["→ ce que l'AG fait de mieux", "→ pas de preuve"] },
+    fin: { min: 2, points: ["Récapituler la boucle", "→ Questions"] }
   };
 
   const canal = "BroadcastChannel" in window ? new BroadcastChannel("sac-a-dos-presentateur") : null;
@@ -48,15 +45,15 @@
     $("nAttente").hidden = true;
     $("nActu").hidden = false;
     const x = E.liste[E.index], n = NOTES[x.id] || { points: [] }, s = E.liste[E.index + 1];
-    $("nPos").textContent = "Page " + (E.index + 1) + " sur " + E.liste.length + (x.partie ? " · " + x.partie : "") + (E.on ? "" : " · mode présentateur fermé sur le cours");
+    $("nPos").textContent = "Diapo " + (E.index + 1) + " sur " + E.liste.length + (E.etapes ? " · étape " + E.pas + " sur " + E.etapes : "") + (E.on ? "" : " · mode présentateur fermé");
     $("nTitre").textContent = x.titre;
     $("nDuree").textContent = n.min ? "Prévu : " + n.min + " min" : "";
     $("nPoints").innerHTML = n.points.map(p => "<li>" + esc(p) + "</li>").join("");
     $("nGeste").hidden = !n.geste;
     $("nGeste").innerHTML = n.geste ? "<b>À l'écran :</b> " + esc(n.geste) : "";
-    $("nSuite").innerHTML = s ? "<b>Ensuite :</b> " + esc(s.titre) : "<b>Dernière page.</b>";
-    $("nPrec").disabled = E.index === 0;
-    $("nSuiv").disabled = E.index === E.liste.length - 1;
+    $("nSuite").innerHTML = s ? "<b>Ensuite :</b> " + esc(s.titre) : "<b>Dernière diapo.</b>";
+    $("nPrec").disabled = E.index === 0 && E.pas === 0;
+    $("nSuiv").disabled = E.index === E.liste.length - 1 && E.pas === E.etapes;
     $("nListe").innerHTML = E.liste.map((y, i) => '<li><button type="button" data-i="' + i + '"' + (i === E.index ? ' aria-current="page"' : "") + ">" + esc(y.titre) + "</button></li>").join("");
     document.title = x.titre.replace(/^[\d.]+\s*/, "") + " · Notes du présentateur";
     horloge();

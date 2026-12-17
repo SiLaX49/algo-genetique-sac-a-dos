@@ -78,8 +78,5 @@
 
   window.addEventListener("hashchange", afficher);
   afficher();
-  // Liste ordonnée des pages (l'accueil d'abord), lue par le mode présentateur
-  const liste = [{ id: "accueil", titre: "Accueil", partie: "" }].concat(infos.map(o => ({ id: o.s.id, titre: o.titre.trim(), partie: o.partie })));
-  const courante = () => { const p = cible().page; return p ? p.s.id : "accueil"; };
-  window.__PAGES = { total, afficher, liste, courante };
+  window.__PAGES = { total, afficher };
 })();

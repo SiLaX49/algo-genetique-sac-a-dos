@@ -201,39 +201,45 @@ const R = require("./resultats.json");
     check(V.F.join() === "23,12,0,15" && V.par.join() === "0,1,3,0" && V.enfants.join() === "100010,011101,000101,101011" && V.fE.join() === "13,22,13,28" && V.fApres === 28 && V.opt === 28, "valise : résultats");
     check(vc.includes("4 + 1 + 2 = 7 kg") && vc.includes("10 + 6 + 7 = 23") && vc.includes("11 > 10 : trop lourd") && vc.includes("f = 0") && vc.includes("⌊0,62 × 4⌋ + 1 = ⌊2,48⌋ + 1 = 2 + 1 = 3 → I3 (f = 0)") && vc.includes("gagne contre lui-même") && vc.includes("0,0625") && vc.includes("0,4375") && vc.includes("≈ 0,578") && vc.includes("gène 4 : 0,04 < 0,10") && vc.includes("10 + 5 + 6 + 7 = 28"), "valise : calculs détaillés");
   }
-  // Mode présentateur : touche P, navigation clavier, fenêtre de notes synchronisée
+  // Mode présentateur : diaporama du principe, étapes au clavier, fenêtre de notes synchronisée
   {
     const ctx = await b.newContext({ viewport: { width: 1600, height: 900 } });
     const c = await ctx.newPage();
     c.on("pageerror", e => check(false, "JS présentateur " + e.message));
     await c.goto("http://localhost:8123/index.html", { waitUntil: "load" });
     await c.keyboard.press("p");
-    check(await c.evaluate(() => document.documentElement.classList.contains("pz") && getComputedStyle(document.querySelector(".topbar")).display === "none"), "présentateur : activé par P, barre du haut masquée");
+    check(await c.evaluate(() => document.documentElement.classList.contains("pz") && getComputedStyle(document.querySelector(".topbar")).display === "none" && getComputedStyle(document.querySelector(".pz-deck")).display !== "none"), "présentateur : P ouvre le diaporama à la place du cours");
+    const ids = await c.evaluate(() => window.__DIAPOS.liste.map(x => x.id));
+    check(ids.length === 13 && ids[0] === "titre" && ids[ids.length - 1] === "fin" && !ids.some(id => /exercice|valise|pieges|quiz/.test(id)), "présentateur : 13 diapos, du titre à la conclusion, sans exercices");
+    const pos = () => c.evaluate(() => window.__DIAPOS.position());
     await c.keyboard.press("ArrowRight");
-    check(await c.evaluate(() => location.hash) === "#probleme", "présentateur : → passe à la page suivante");
-    // Fil rouge : paragraphes masqués, une phrase clé et l'état du drone, calculé par le moteur
-    check(await c.evaluate(() => [...document.querySelectorAll("#probleme > p:not(.eyebrow)")].every(x => getComputedStyle(x).display === "none") && getComputedStyle(document.querySelector("#probleme .pz-fil")).display !== "none"), "présentateur : paragraphes masqués, fil rouge affiché");
-    const fil = await c.evaluate(() => [...document.querySelectorAll(".bloc.p1 .pz-etat")].map(x => x.textContent).join(" | "));
-    check(fil.includes("meilleur sac 0001101 = " + J.generations[0].best + " points") && fil.includes("meilleur 0011101 = " + J.generations[1].best + " points") && fil.includes("Record " + J.meilleur.f + " points à la génération " + J.meilleur.generation) && fil.includes("glouton 39 · optimum 40"), "présentateur : chiffres du fil rouge");
+    check((await pos()).i === 1, "présentateur : → passe à la diapo suivante");
+    await c.keyboard.press("ArrowRight");
+    check((await pos()).i === 1 && (await pos()).pas === 1 && await c.evaluate(() => document.querySelector('.d-slide.on [data-f="1"]').classList.contains("vu")), "présentateur : → dévoile l'étape suivante de la diapo");
+    await c.keyboard.press("ArrowLeft"); await c.keyboard.press("ArrowLeft");
+    check((await pos()).i === 0, "présentateur : ← revient en arrière");
+    // Chiffres des diapos : ceux du moteur
+    const texte = id => c.evaluate(id => document.querySelector('.d-slide[data-id="' + id + '"]').textContent.replace(/\s+/g, " "), id);
+    check((await texte("noter")).includes(J.generations[0].best + " pts") && (await texte("tourner")).includes("Record " + J.meilleur.f + " points à la génération " + J.meilleur.generation) && (await texte("resultat")).includes("AG 40 · glouton 39 · optimum 40"), "présentateur : chiffres du fil rouge");
+    check(await c.evaluate(() => document.querySelectorAll('.d-slide[data-id="noter"] .d-flip').length) === J.generations[0].pop.reduce((n, x) => n + x.retires.length, 0), "présentateur : un gène qui s'éteint par objet retiré");
+    // Fenêtre de notes : suit la diapo et la pilote
     const n = await ctx.newPage();
     n.on("pageerror", e => check(false, "JS notes " + e.message));
     await n.goto("http://localhost:8123/presentateur.html", { waitUntil: "load" });
     await n.waitForFunction(() => !document.getElementById("nActu").hidden);
-    check((await n.innerText("#nTitre")).includes("Quoi mettre dans le drone"), "notes : suivent la page projetée");
+    check((await n.innerText("#nTitre")).includes("Comprendre un algorithme génétique"), "notes : suivent la diapo projetée");
     await n.click("#nSuiv");
-    await c.waitForFunction(() => location.hash === "#idee");
-    await n.waitForFunction(() => document.getElementById("nTitre").textContent.includes("Copier la nature"));
-    const ids = await c.evaluate(() => window.__PAGES.liste.map(x => x.id));
+    await c.waitForFunction(() => window.__DIAPOS.position().i === 1);
+    await n.waitForFunction(() => document.getElementById("nTitre").textContent.includes("Quoi mettre dans le drone"));
     const sansNotes = await n.evaluate(ids => ids.filter(id => !window.__NOTES.NOTES[id]), ids);
-    check(ids.length === 16 && sansNotes.length === 0, "notes : une note par page (" + sansNotes.join(", ") + ")");
-    check(await c.evaluate(() => ["exercice", "valise", "pieges", "auto-eval", "refs"].every(id => document.querySelector("#" + id + " .pz-fil")) && document.querySelectorAll("#exercice .pz-etapes li").length === 6), "présentateur : consigne courte sur les exercices");
+    check(sansNotes.length === 0, "notes : une note par diapo (" + sansNotes.join(", ") + ")");
     await c.keyboard.press("End");
-    check(await c.evaluate(() => location.hash) === "#refs", "présentateur : Fin va à la dernière page");
+    check((await pos()).i === 12, "présentateur : Fin va à la dernière diapo");
     await c.keyboard.press("b");
     check(await c.evaluate(() => !document.querySelector(".pz-noir").hidden), "présentateur : écran noir");
     await c.keyboard.press("b");
     await c.keyboard.press("Escape");
-    check(await c.evaluate(() => !document.documentElement.classList.contains("pz")), "présentateur : Échap quitte");
+    check(await c.evaluate(() => !document.documentElement.classList.contains("pz") && getComputedStyle(document.querySelector(".pz-deck")).display === "none"), "présentateur : Échap revient au cours");
     await ctx.close();
   }
   // Barre du haut identique sur toutes les pages (Principe était introuvable depuis le cours)
