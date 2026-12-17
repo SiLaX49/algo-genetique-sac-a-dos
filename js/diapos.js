@@ -76,15 +76,20 @@
     fil: lourds + " sacs sur " + N + " sont trop lourds"
   });
 
+  // Réparation : classement des objets par points par kilo (le plus petit part en premier)
+  const ordreR = AG.ordreReparation(O), retiresP0 = new Set(P0.flatMap(x => x.retires));
+  const rapport = '<div class="d-rapport" data-f="1"><p class="d-rapport-t">Points par kg</p><ol>' + ordreR.map((j, r) =>
+    '<li class="' + (retiresP0.has(j) ? "retire" : "") + '" data-s="2"><b>' + O[j].id + "</b><span>" + O[j].v + " pts ÷ " + O[j].p + " kg</span><em>" + virg(O[j].v / O[j].p, 2) + "</em></li>").join("") +
+    '</ol><p class="d-rapport-b">↑ retiré en premier</p></div>';
   diapo("noter", "Réparer, puis noter", {
     sur: "Étape 2", etape: 2, phrase: "Trop lourd ? On retire l'objet qui rapporte le moins par kilo.",
-    vis: '<div class="d-sacs">' + P0.map((x, i) => {
-      const fl = {}; x.retires.forEach(j => { fl[j] = 1; });
+    vis: '<div class="d-repar"><div class="d-sacs"><div class="d-sac d-sac-tete"><b></b><span class="d-ch">' + O.map(o => "<i>" + o.id + "</i>").join("") + "</span></div>" + P0.map((x, i) => {
+      const fl = {}; x.retires.forEach(j => { fl[j] = 2; });
       return '<div class="d-sac' + (i === iB0 ? " top" : "") + '"><b>#' + (i + 1) + "</b>" + chrom(x.brut, { flips: fl }) +
-        '<span class="d-jauge d-anim' + (x.poidsBrut > C ? " lourd" : "") + '" data-s="1" style="--w:' + (100 * x.poidsBrut / maxP) + "%;--w2:" + (100 * x.p / maxP) + "%;--c:" + (100 * C / maxP) + '%"><i></i></span>' +
-        '<span class="d-kg">' + (x.retires.length ? '<s data-s="1">' + x.poidsBrut + '</s><em data-f="1">' + x.p + "</em>" : x.p) + " kg</span>" +
-        '<span class="d-note" data-f="2">' + x.f + " pts</span></div>";
-    }).join("") + "</div>",
+        '<span class="d-jauge d-anim' + (x.poidsBrut > C ? " lourd" : "") + '" data-s="2" style="--w:' + (100 * x.poidsBrut / maxP) + "%;--w2:" + (100 * x.p / maxP) + "%;--c:" + (100 * C / maxP) + '%"><i></i></span>' +
+        '<span class="d-kg">' + (x.retires.length ? '<s data-s="2">' + x.poidsBrut + '</s><em data-f="2">' + x.p + "</em>" : x.p) + " kg</span>" +
+        '<span class="d-note" data-f="3">' + x.f + " pts</span></div>";
+    }).join("") + "</div>" + rapport + "</div>",
     fil: "Meilleur sac : " + b0.f + " points"
   });
 

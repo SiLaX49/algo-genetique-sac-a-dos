@@ -887,7 +887,7 @@ kbd{font:600 .82em var(--mono);background:var(--surface-2);border:1px solid var(
 /* sacs */
 .d-sacs{display:grid;grid-template-columns:auto auto minmax(8em,16em) auto auto;gap:.55em 1em;align-items:center;font-size:1.05em;--gs:clamp(26px,5vmin,58px)}
 .d-sac{display:contents}
-.d-sac > b{color:var(--muted)}
+.d-sac > b{color:var(--muted);grid-column:1}
 .d-sac.lourd > span:last-child,.d-sac .d-kg s:not(.apres){color:inherit}
 .d-sac.lourd > span:last-child{color:var(--rouge);font-weight:800}
 .d-jauge{position:relative;display:block;height:.9em;border-radius:4px;background:var(--surface-3)}
@@ -897,10 +897,22 @@ kbd{font:600 .82em var(--mono);background:var(--surface-2);border:1px solid var(
 .d-jauge.d-anim.apres i{width:var(--w2);background:var(--vert)}
 .d-kg{font-weight:700;white-space:nowrap}
 .d-kg s{text-decoration:none}.d-kg s.apres{text-decoration:line-through;opacity:.45;margin-right:.3em}
-.d-kg em{font-style:normal;color:var(--vert)}
+.d-kg em{font-style:normal;color:var(--vert)}.d-kg em:not(.vu){display:none}
 .d-note{display:inline-block;padding:.15em .6em;border-radius:6px;background:var(--surface);border:1px solid var(--border-strong);font-weight:800;white-space:nowrap}
 .d-sac.top .d-note{background:var(--balise);border-color:var(--balise);color:#000}
-.d-sacs .d-sac:not(:has(.d-note)) > span:last-child{grid-column:5}
+.d-sacs .d-sac:not(.d-sac-tete):not(:has(.d-note)) > span:last-child{grid-column:5}
+.d-repar{display:flex;align-items:center;gap:2.5em}
+.d-sac-tete .d-ch i{width:var(--gs);text-align:center;font-style:normal;font-weight:700;color:var(--muted)}
+.d-rapport{padding:.7em 1em;border-radius:10px;background:var(--surface);border:1px solid var(--border-strong)}
+.d-rapport-t{margin:0 0 .4em;font-weight:800}
+.d-rapport ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:auto auto auto;gap:.3em .7em;align-items:center}
+.d-rapport li{display:contents}
+.d-rapport li b{display:grid;place-items:center;width:1.7em;height:1.7em;border-radius:6px;background:var(--accent-soft);color:var(--accent)}
+.d-rapport li span{color:var(--muted);white-space:nowrap}
+.d-rapport li em{font-style:normal;font-weight:800;text-align:right}
+.d-rapport li.retire.apres b{background:var(--balise);color:#000}
+.d-rapport li.retire.apres em{color:var(--balise)}
+.d-rapport-b{margin:.5em 0 0;color:var(--muted);font-size:.85em}
 /* tournoi */
 .d-bande{position:relative;display:flex;width:min(100%,46em);height:3.4em;margin:2.2em 0 .6em;border-radius:6px;overflow:visible}
 .d-bande > span{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid var(--border-strong);background:var(--surface);line-height:1.1}
