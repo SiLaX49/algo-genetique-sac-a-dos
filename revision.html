@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Réviser le contrôle</title>
+<meta name="description" content="Plan de révision jusqu'au contrôle du 15/01/2027, points à maîtriser et trois questions d'examen corrigées sur l'algorithme génétique (sac à dos binaire, ESAIP IRA4, sujet 7).">
+<script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")d.dataset.theme=t;}catch(e){}})();</script>
+<link rel="stylesheet" href="style.css">
+<style>
+.en-head{padding:44px 0 6px}
+.en-head h1{font-size:clamp(1.9rem,4.6vw,2.7rem);letter-spacing:-.03em;line-height:1.1;margin:0 0 12px;font-weight:780}
+.en-head p{color:var(--muted);max-width:68ch}
+.en-sec{padding:30px 0;border-top:1px solid var(--border)}
+.en-sec h2{margin:0 0 8px}
+.en-sec h4{margin:18px 0 6px}
+.duree{display:inline-block;font-size:.78rem;font-weight:700;color:var(--balise-ink);background:var(--balise-soft);border-radius:6px;padding:2px 8px;margin-left:8px;vertical-align:middle}
+.gestes{counter-reset:g;list-style:none;padding:0;display:grid;gap:10px}
+@media (min-width:760px){.gestes{grid-template-columns:1fr 1fr}}
+.gestes li{counter-increment:g;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px 12px 52px;position:relative}
+.gestes li::before{content:counter(g);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:700;font-size:.85rem}
+.gestes li>b:first-child{display:block}
+.trou{display:inline-block;min-width:4.5em;border-bottom:1.5px dotted var(--border-strong)}
+.grille table td{height:34px}
+.en-sommaire{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+details.pq > summary{font-weight:650}
+.plan-rv{list-style:none;padding:0;display:grid;gap:10px}
+@media (min-width:760px){.plan-rv{grid-template-columns:1fr 1fr}}
+.plan-rv li{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px}
+.plan-rv b{display:block;margin-bottom:2px}.plan-rv .quand{font-size:.8rem;font-weight:700;color:var(--balise-ink);background:var(--balise-soft);border-radius:6px;padding:1px 7px;display:inline-block;margin-bottom:6px}
+#rvListe{list-style:none;padding:0;margin:12px 0}#rvListe li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--border)}
+#rvListe input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--accent)}#rvListe label{cursor:pointer}
+.copie{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 16px;font-family:var(--mono);font-size:.88rem;line-height:1.7;overflow-x:auto}
+.copie p{margin:4px 0}.attendu{font-size:.92rem;color:var(--muted)}
+
+@media print{.topbar,.en-sommaire,.no-print{display:none!important}details.pq{border:0;padding:0}details.pq:not([open]){display:none}.en-sec{break-inside:avoid-page}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="bar">
+    <a class="brand" href="index.html" aria-label="Sac à dos génétique, accueil du cours">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i class="o"></i><i class="o"></i><i></i><i class="o"></i><i></i><i class="o"></i><i></i></span>
+      <span>Sac à dos génétique<small>IRA4 ESAIP, sujet 7</small></span>
+    </a>
+    <nav class="top-links" aria-label="Pages">
+      <a href="index.html" class="opt">Cours</a>
+      <a href="principe.html">Principe</a>
+      <a href="entrainement.html">Entraînement</a>
+      <a href="revision.html" class="opt2" aria-current="page">Réviser</a>
+      <a href="memo.html" class="opt2">Fiche mémo</a>
+      <a href="labo.html" class="opt2">Labo</a>
+      <a href="qr.html" class="opt2">QR code</a>
+      <button class="theme-btn" type="button" data-theme-toggle aria-label="Changer de thème">
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<header class="en-head">
+  <h1>Réviser le contrôle du 15 janvier</h1>
+  <p>Le contrôle se fait à la main, sur une feuille, avec la sélection par <b>tournoi</b>. Cette page sert à organiser les révisions : un plan semaine par semaine, la liste de ce qu'il faut savoir faire, puis trois questions d'examen corrigées d'un autre genre que les sujets de la page <a href="entrainement.html">Entraînement</a> : des questions de cours à justifier, une exécution à analyser et une copie à corriger.</p>
+  <nav class="en-sommaire no-print" aria-label="Sur cette page">
+    <a class="btn" href="#plan">Le plan</a><a class="btn" href="#liste">Ce qu'il faut savoir faire</a><a class="btn p" href="#q1">Question 1 : cours</a><a class="btn p" href="#q2">Question 2 : analyse</a><a class="btn p" href="#q3">Question 3 : copie à corriger</a>
+  </nav>
+</header>
+
+<section class="en-sec" id="plan">
+  <h2>Le plan de révision</h2>
+  <p>Quatre étapes, environ une heure chacune. L'idée est de passer de « je comprends quand je lis » à « je sais le refaire seul, en temps limité ».</p>
+  <ol class="plan-rv">
+    <li><span class="quand">Jusqu'au 23/12</span><b>Revoir le principe</b>Le <a href="index.html#probleme">parcours guidé</a> en entier, puis la <a href="principe.html">boucle animée</a>. Fermer le site et réécrire de tête les six étapes et les réglages (N = 6, tournoi k = 2, p<sub>c</sub> = 0,8, p<sub>m</sub> = 0,10, Gmax = 30, Smax = 10).</li>
+    <li><span class="quand">Du 24/12 au 03/01</span><b>Un geste à la fois</b>Les <a href="entrainement.html#ex1">8 exercices courts</a> de l'Entraînement, sans ouvrir la correction avant d'avoir fini. Refaire ceux où il y a eu une erreur deux jours plus tard.</li>
+    <li><span class="quand">Du 04/01 au 10/01</span><b>Des tours complets, chronométrés</b>Les <a href="entrainement.html#examen">sujets type A et B</a> en 20 minutes chacun, puis la <a href="index.html#exercice">mallette</a> (avec auto-correction) et la <a href="index.html#valise">valise</a>.</li>
+    <li><span class="quand">Du 11/01 au 14/01</span><b>Justifier et repérer les erreurs</b>Les trois questions de cette page, le <a href="index.html#pieges">« Trouve l'erreur »</a> et le <a href="index.html#auto-eval">quiz</a>. La veille : relire la <a href="memo.html">fiche mémo</a>, c'est tout.</li>
+  </ol>
+</section>
+
+<section class="en-sec" id="liste">
+  <h2>Ce qu'il faut savoir faire</h2>
+  <p>Coche ce que tu sais faire <b>sans regarder</b>. Les coches restent enregistrées dans ce navigateur uniquement. <span id="rvCompte" class="note"></span></p>
+  <ul id="rvListe">
+    <li><input type="checkbox" id="c1"><label for="c1">Écrire le modèle : max Σ v<sub>i</sub>x<sub>i</sub> sous Σ p<sub>i</sub>x<sub>i</sub> ≤ C, x<sub>i</sub> ∈ {0 ; 1}, et lire un chromosome comme <code>1100101</code>. <a href="index.html#idee">Revoir</a></label></li>
+    <li><input type="checkbox" id="c2"><label for="c2">Calculer un poids, réparer un sac trop lourd (plus petit rapport v ÷ p d'abord, lettre la plus basse à égalité), donner la fitness. <a href="entrainement.html#ex1">S'entraîner</a></label></li>
+    <li><input type="checkbox" id="c3"><label for="c3">Faire un tournoi : numéro = ⌊r × N⌋ + 1, le plus fort gagne, le premier tiré à égalité. <a href="entrainement.html#ex2">S'entraîner</a></label></li>
+    <li><input type="checkbox" id="c4"><label for="c4">Donner les chances au tournoi : le meilleur gagne avec 1 − ((N − 1)/N)<sup>k</sup>, le pire avec (1/N)<sup>k</sup>. <a href="entrainement.html#ex3b">S'entraîner</a></label></li>
+    <li><input type="checkbox" id="c5"><label for="c5">Croiser : on croise si r &lt; 0,8, point k = ⌊r × (n − 1)⌋ + 1, échange des fins, et on croise les chromosomes <b>réparés</b>. <a href="entrainement.html#ex3">S'entraîner</a></label></li>
+    <li><input type="checkbox" id="c6"><label for="c6">Muter gène par gène (tirage &lt; 0,10), puis réparer de nouveau si besoin. <a href="entrainement.html#ex4">S'entraîner</a></label></li>
+    <li><input type="checkbox" id="c7"><label for="c7">Appliquer l'élitisme (seulement si le meilleur parent est <b>strictement</b> meilleur), mettre à jour t et la stagnation, faire le test de boucle. <a href="entrainement.html#ex5">S'entraîner</a></label></li>
+    <li><input type="checkbox" id="c8"><label for="c8">Justifier chaque choix (population, réparation, tournoi, croisement à 1 point, mutation, arrêt) et citer une alternative avec son défaut. <a href="#q1">Question 1</a></label></li>
+    <li><input type="checkbox" id="c9"><label for="c9">Expliquer pourquoi l'algorithme ne prouve pas l'optimum, et comparer avec le glouton et la force brute (2<sup>n</sup> cas). <a href="#q2">Question 2</a></label></li>
+    <li><input type="checkbox" id="c10"><label for="c10">Repérer les erreurs classiques dans un calcul : objet le plus lourd retiré, « + 1 » oublié, comparaison de mutation inversée, élitisme à égalité. <a href="#q3">Question 3</a></label></li>
+  </ul>
+</section>
+
+<section class="en-sec" id="q1">
+  <h2>Question 1 : questions de cours<span class="duree">10 min, 6 pts</span></h2>
+  <p>Réponds en deux ou trois phrases à chaque question.</p>
+  <ol>
+    <li>Pourquoi un chromosome binaire convient-il bien au sac à dos 0/1 ? (1 pt)</li>
+    <li>Un enfant pèse plus que la capacité. Compare la réparation et la pénalité : un avantage et un inconvénient pour chacune. (1,5 pt)</li>
+    <li>Pourquoi peut-on préférer le tournoi à la roulette ? Qu'est-ce que change la taille k du tournoi ? (1,5 pt)</li>
+    <li>À quoi servent p<sub>c</sub> et p<sub>m</sub> ? Que se passerait-il avec p<sub>m</sub> = 0, puis avec p<sub>m</sub> = 0,5 ? (1 pt)</li>
+    <li>Pourquoi deux critères d'arrêt (Gmax et Smax) plutôt qu'un seul ? (1 pt)</li>
+  </ol>
+  <details class="pq"><summary>Voir la correction</summary>
+    <ol>
+      <li>Chaque objet est soit pris, soit laissé : un gène par objet, 1 s'il est dans le sac, 0 sinon. Le chromosome <i>est</i> directement une solution, sans décodage, et le croisement comme la mutation donnent encore des chromosomes valides (toujours des 0 et des 1). <span class="attendu">Attendu : un gène par objet, lien direct avec x<sub>i</sub> ∈ {0 ; 1}.</span></li>
+      <li><b>Réparation</b> : on retire les objets de plus petit rapport v ÷ p jusqu'à respecter la capacité. Avantage : tous les individus sont réalisables, chaque fitness est une vraie valeur de sac. Inconvénient : il faut une règle de plus, et elle pousse tout le monde vers les mêmes objets « rentables ». <b>Pénalité</b> : on garde le sac mais on baisse sa fitness (jusqu'à 0 dans la valise). Avantage : très simple, garde des gènes utiles. Inconvénient : il faut régler la pénalité, et une pénalité drastique (f = 0) élimine le sac de la sélection. <span class="attendu">Attendu : un avantage et un inconvénient de chaque côté.</span></li>
+      <li>Le tournoi ne demande ni somme ni probabilités cumulées : on compare deux notes, c'est rapide à la main. Seul le classement compte, donc un individu très au-dessus des autres n'écrase pas la sélection. La taille k règle la <b>pression de sélection</b> : avec N = 6, le meilleur gagne un tournoi de taille 2 avec 1 − (5/6)<sup>2</sup> = 11/36 ≈ 0,306, et un tournoi de taille 3 avec 1 − (5/6)<sup>3</sup> = 91/216 ≈ 0,421. Plus k est grand, plus on favorise les meilleurs et plus on perd de diversité. <span class="attendu">Attendu : pas de somme, seul le rang compte, k = pression de sélection.</span></li>
+      <li>p<sub>c</sub> = 0,8 est la probabilité qu'un couple se croise : c'est ce qui mélange les bonnes idées des parents. p<sub>m</sub> = 0,10 est la probabilité qu'un gène bascule : c'est ce qui apporte du neuf. Avec p<sub>m</sub> = 0, un objet absent de toute la population ne revient jamais et l'algorithme peut se bloquer sur un palier. Avec p<sub>m</sub> = 0,5, chaque gène change une fois sur deux : les enfants sont tirés presque au hasard et on perd ce qu'on avait appris. <span class="attendu">Attendu : rôle de chacun et les deux cas extrêmes.</span></li>
+      <li>Gmax = 30 garantit que l'algorithme s'arrête toujours, même s'il progresse lentement. Smax = 10 évite de calculer pour rien quand le record ne bouge plus depuis 10 tours. Le premier critère atteint arrête la boucle (sur le fil rouge, c'est Smax, au tour 20). <span class="attendu">Attendu : terminaison garantie et économie de calcul.</span></li>
+    </ol>
+  </details>
+</section>
+
+<section class="en-sec" id="q2">
+  <h2>Question 2 : analyser une exécution<span class="duree">10 min, 7 pts</span></h2>
+  <p>On a lancé l'algorithme sur le fil rouge (drone, 7 objets, C = 16 kg, N = 6, tournoi de taille 2, p<sub>c</sub> = 0,8, p<sub>m</sub> = 0,10, élitisme, Gmax = 30, Smax = 10). Voici la meilleure fitness et la fitness moyenne de chaque génération.</p>
+  <div id="q2Tab"></div>
+  <ol type="a">
+    <li>Calcule la stagnation s à chaque tour. À quel tour l'algorithme s'arrête-t-il, et à cause de quel critère ? (3 pts)</li>
+    <li>Entre t = 2 et t = 3, la moyenne baisse alors qu'il y a de l'élitisme. Est-ce une erreur ? Explique. (2 pts)</li>
+    <li>Le meilleur chargement vaut 40. Peut-on affirmer que c'est l'optimum ? Combien de chargements faudrait-il tester avec 7 objets, puis avec 30 ? (2 pts)</li>
+  </ol>
+  <details class="pq"><summary>Voir la correction détaillée</summary><div id="q2Co"></div></details>
+</section>
+
+<section class="en-sec" id="q3">
+  <h2>Question 3 : corriger une copie<span class="duree">10 min, 7 pts</span></h2>
+  <p>Objets de la page Entraînement, capacité 10 kg : A gourde (2 kg, 6 pts), B pull (3 kg, 6 pts), C lampe frontale (1 kg, 4 pts), D tente (5 kg, 9 pts), E réchaud (4 kg, 5 pts). Voici quatre extraits de la copie d'un élève. Chacun contient <b>une</b> erreur : trouve-la, dis quelle règle n'est pas respectée et refais le calcul juste.</p>
+  <div class="copie">
+    <p><b>1.</b> 01011 → B, D, E : 3 + 5 + 4 = 12 kg &gt; 10. J'enlève D, le plus lourd : 12 − 5 = 7 kg. f = 6 + 5 = 11.</p>
+    <p><b>2.</b> Notes : #1 = 16, #2 = 15, #3 = 19, #4 = 10. Tirages 0,62 et 0,31. ⌊0,62 × 4⌋ = 2 → #2 (15) ; ⌊0,31 × 4⌋ = 1 → #1 (16). 16 &gt; 15 : le gagnant est #1.</p>
+    <p><b>3.</b> Enfant 10100, tirages 0,45 ; 0,91 ; 0,07 ; 0,12 ; 0,03. Les tirages plus grands que 0,10 mutent : A, B et D. On obtient 01110 : 3 + 1 + 5 = 9 kg, f = 6 + 4 + 9 = 19.</p>
+    <p><b>4.</b> Parents : 16 ; 15 ; 19 ; 10. Enfants : 19 ; 12 ; 17 ; 14. Meilleur parent 19, meilleur enfant 19 : le parent remplace le pire enfant. Nouvelle population : 19 ; 19 ; 17 ; 14.</p>
+  </div>
+  <details class="pq"><summary>Voir la correction détaillée</summary><div id="q3Co"></div></details>
+  <p class="no-print"><button type="button" class="btn p" onclick="window.print()">Imprimer cette page</button> <span class="note">Seules les corrections ouvertes sont imprimées.</span></p>
+</section>
+</main>
+<footer class="pied">
+  <div class="wrap">
+    <div><p class="groupe">Groupe 2 : Maksim Dudarenka, Hugo Maille, Noa Morisseau, Louis Poirier.</p>
+    <p>Corrections calculées par le moteur du cours (<code>js/ag.js</code>) et recalculées indépendamment par <code>verification/revision.py</code>.</p></div>
+    <nav aria-label="Pied de page"><a href="index.html">Cours</a><a href="entrainement.html">Entraînement</a><a href="memo.html">Fiche mémo</a><a href="qr.html">QR code</a></nav>
+  </div>
+</footer>
+<script src="js/ag.js"></script>
+<script src="js/donnees.js"></script>
+<script src="js/calculs.js"></script>
+<script src="js/revision.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>

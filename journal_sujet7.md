@@ -273,3 +273,17 @@ Demande : « la correction des exos doit vraiment tout bien expliquer, et les ex
 - Entraînement : exercices 2 (tournoi avec égalité, frontière 0,50 et même chargement tiré deux fois), 3 (chances de chaque rang pour k = 2 et 3, comparées à la roulette), 4 (tournoi de taille 3), 8 (vrai ou faux), sujet type A (sans élitisme, optimum atteint) et sujet type B (avec élitisme).
 - Vérifications : `verifier.py` et `entrainement.py` recalculent le tournoi indépendamment (avec contrôle des chances par énumération), `test_site.js` OK. Le Word n'est pas concerné (dossier `cours-word` retiré du dépôt).
 
+
+## 17/12/2026 : semaine 51 (impaire, pas d'humanisation) : page « Réviser » pour le contrôle
+
+- Lancement hebdomadaire du 10/12 non exécuté (arrivé le 17/12 seulement) : la fiche d'animation orale prévue pour l'oral du 11/12 n'a donc pas été faite. Traité ici : la phase « après le 11/12 » (fiche de révision et questions d'examen corrigées).
+- Pas de nouvelle version Word : le dossier `cours-word` a été retiré du dépôt le 11/12 avec le passage au tournoi. La fiche de révision est publiée sur le site, en page imprimable.
+- Nouvelle page `revision.html` (`js/revision.js`), en lien dans la barre du haut de toutes les pages (« Réviser »), sur l'accueil et sur la page Entraînement :
+  - plan de révision en 4 étapes datées jusqu'au 15/01 ;
+  - 10 points « je sais le faire sans regarder », à cocher (mémorisés dans le navigateur seulement) ;
+  - question 1 (6 pts) : cinq questions de cours à justifier (codage binaire, réparation ou pénalité, tournoi et taille k, rôle de p_c et p_m, deux critères d'arrêt), avec corrigé et ce que le correcteur attend ;
+  - question 2 (7 pts) : analyse de l'exécution du fil rouge (meilleure et moyenne fitness de t = 0 à 20) : stagnation tour par tour et arrêt à t = 20 par Smax, moyenne qui baisse de 31,00 à 26,00 entre t = 2 et t = 3 malgré l'élitisme, pourquoi 40 n'est pas prouvé optimal (2^7 = 128 dont 84 réalisables, 2^30 et 2^60) ;
+  - question 3 (7 pts) : copie d'élève à corriger, quatre erreurs (objet le plus lourd retiré au lieu du plus petit rapport, « + 1 » oublié dans le numéro du tournoi, comparaison de mutation inversée, élitisme appliqué à égalité), chacune refaite ligne par ligne.
+- Accueil : la carte « S'entraîner » annonçait encore « 5 exercices courts et un sujet type » ; corrigé en « 8 exercices courts et deux sujets type ». README mis à jour (page Réviser, plus de commande Word).
+- Vérifications : nouveau `verification/revision.py` (recalcul indépendant des questions 2 et 3, avec énumération des 128 chargements), `test_site.js` compare la page au recalcul Python, contrôle la liste à cocher, l'absence de débordement à 390 px et la barre du haut sur 7 pages. `verifier.py`, `entrainement.py`, `revision.py` et `test_site.js` OK.
+- Point à valider : la réappropriation a lieu demain (18/12) ; la page peut servir de support. Dire si une version Word ou PDF de la fiche est voulue.
