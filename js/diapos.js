@@ -1,4 +1,4 @@
-/* Diaporama du mode présentateur : le principe de l'algorithme génétique expliqué en 13 diapos,
+/* Diaporama du mode présentateur : le principe de l'algorithme génétique expliqué en 14 diapos,
    avec le drone comme fil rouge. Chaque diapo a un grand visuel et se dévoile par étapes
    (→ fait avancer l'étape, puis la diapo). Tous les chiffres viennent du moteur (js/ag.js).
    Attributs utilisés dans les diapos :
@@ -164,6 +164,22 @@
       '<g data-f="2"><line class="d-stop" x1="' + X(nb) + '" x2="' + X(nb) + '" y1="10" y2="' + (H - 40) + '"/><text class="d-pt-t" x="' + (X(nb) - 12) + '" y="' + (Y(15)) + '" text-anchor="end">arrêt : ' + REG.Smax + " tours sans progrès</text></g></svg>" +
       '<p class="d-leg"><span class="b">meilleur sac</span><span class="m">moyenne</span></p>',
     fil: "Record " + M.f + " points à la génération " + M.generation + ", arrêt à la génération " + nb
+  });
+
+  // Les 6 chromosomes : génération 0 face à la dernière génération (la population a convergé)
+  const PF = G[nb].pop, cle = x => x.g.join("");
+  const freq = {}; PF.forEach(x => { freq[cle(x)] = (freq[cle(x)] || 0) + 1; });
+  const dom = Object.keys(freq).reduce((a, k) => (freq[k] > freq[a] ? k : a)), nDom = freq[dom], xDom = PF.find(x => cle(x) === dom);
+  const objDom = O.filter((_, i) => xDom.g[i]).map(o => o.id).join(" + ");
+  const six = (P, cap, f) => '<div class="d-six"' + (f ? ' data-f="' + f + '"' : "") + '><p class="d-cap">' + cap + '</p><div class="d-six-g"><b></b><span class="d-ch">' + O.map(o => "<i>" + o.id + "</i>").join("") + "</span><b></b>" +
+    P.map((x, i) => '<b>#' + (i + 1) + "</b>" + chrom(x.g) + '<span class="d-note' + (x.f === meilleur(P).f ? " top" : "") + '">' + x.f + " pts</span>").join("") + "</div>" +
+    '<p class="d-moy">moyenne ' + virg(P.reduce((s, x) => s + x.f, 0) / P.length, 2) + "</p></div>";
+  diapo("six", "Et les 6 chromosomes ?", {
+    sur: "La population", phrase: "On a suivi un seul sac, mais la boucle fait évoluer les " + N + " ensemble.",
+    vis: '<div class="d-gens">' + six(P0, "Génération 0 (au hasard)") + '<p class="d-fleche-h" data-f="1">→</p>' + six(PF, "Génération " + nb + " (à l'arrêt)", 1) + "</div>" +
+      '<p class="d-gros" data-f="2">' + (nDom > 1 ? nDom + " sacs sur " + N + " ont le même chromosome <code>" + dom + "</code> (" + objDom + ", " + xDom.f + " points) : la population a convergé."
+        : "Les " + N + " sacs sont tous différents.") + "</p>",
+    fil: "Moyenne des " + N + " sacs : " + virg(G[0].moyenne, 2) + " → " + virg(G[nb].moyenne, 2) + " points"
   });
 
   const enPlus = O.map((o, i) => (M.g[i] && !gl.g[i] ? o : null)).filter(Boolean), enMoins = O.map((o, i) => (!M.g[i] && gl.g[i] ? o : null)).filter(Boolean);
