@@ -18,6 +18,7 @@
     muter: { min: 2, points: ["→ les tirages, en rouge < 0,10", "→ les gènes basculent", "→ la nouvelle note"] },
     generation: { min: 2, points: ["→ génération 1", "→ meilleur et moyenne montent"] },
     tourner: { min: 2, points: ["La courbe se dessine", "→ record", "→ arrêt"] },
+    six: { min: 1, points: ["Rappel : il y a 6 chromosomes, pas un seul", "→ la génération finale", "→ ils se ressemblent : convergence"] },
     resultat: { min: 2, points: ["→ ce que l'AG fait de mieux", "→ pas de preuve"] },
     fin: { min: 2, points: ["Récapituler la boucle", "→ Questions"] }
   };

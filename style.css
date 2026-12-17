@@ -964,6 +964,13 @@ kbd{font:600 .82em var(--mono);background:var(--surface-2);border:1px solid var(
 .d-leg{display:flex;gap:1.5em;margin:0;font-weight:700}
 .d-leg span::before{content:"";display:inline-block;width:1.6em;height:.3em;margin-right:.4em;vertical-align:middle;border-radius:2px;background:var(--balise)}
 .d-leg span.m::before{background:var(--muted)}
+/* les 6 chromosomes */
+.d-six{display:flex;flex-direction:column;align-items:center;gap:.5em}
+.d-six-g{display:grid;grid-template-columns:auto auto auto;gap:.4em .8em;align-items:center;--gs:clamp(24px,4.6vmin,52px)}
+.d-six-g > b{color:var(--muted)}
+.d-six-g > .d-ch:first-of-type i{width:var(--gs);text-align:center;font-style:normal;font-weight:700;color:var(--muted)}
+.d-six .d-note.top{background:var(--balise);border-color:var(--balise);color:#000}
+.d-slide[data-id="six"] .d-vis{font-size:1.15em}
 /* résultat */
 .d-res{display:grid;grid-template-columns:auto minmax(10em,30em) auto;gap:.6em 1em;align-items:center;font-size:1.15em}
 .d-res > div{display:contents}
