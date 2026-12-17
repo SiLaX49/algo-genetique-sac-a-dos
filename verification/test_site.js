@@ -242,11 +242,33 @@ const R = require("./resultats.json");
     check(await c.evaluate(() => !document.documentElement.classList.contains("pz") && getComputedStyle(document.querySelector(".pz-deck")).display === "none"), "présentateur : Échap revient au cours");
     await ctx.close();
   }
+  // Page Réviser : réponses identiques au recalcul Python, liste à cocher, pas de débordement
+  {
+    const PYR = JSON.parse(require("child_process").execFileSync("python3", [require("path").join(__dirname, "revision.py"), "--json"]).toString());
+    const pr = await b.newPage({ viewport: { width: 1200, height: 900 } });
+    pr.on("pageerror", e => check(false, "JS révision " + e.message));
+    pr.on("console", m => { if (m.type() === "error") check(false, "console révision " + m.text()); });
+    await pr.goto("http://localhost:8123/revision.html", { waitUntil: "load" });
+    const RV = await pr.evaluate(() => window.__REVISION);
+    check(JSON.stringify(RV.q2) === JSON.stringify(PYR.q2), "révision : question 2 " + JSON.stringify(RV.q2));
+    check(JSON.stringify(RV.q3) === JSON.stringify(PYR.q3), "révision : question 3 " + JSON.stringify(RV.q3));
+    await pr.$$eval("details", ds => ds.forEach(d => { d.open = true; }));
+    const t3 = await pr.innerText("#q3Co"), t2 = await pr.innerText("#q2Co");
+    check(t3.includes("on retire E : P = 12 − 4 = 8 kg") && t3.includes("⌊0,62 × 4⌋ + 1 = ⌊2,48⌋ + 1 = 2 + 1 = 3") && t3.includes("C mute : 1 devient 0") && t3.includes("pas d'élitisme"), "révision : corrections de la copie");
+    check(t2.includes("s < 10 ? 10 < 10 faux") && t2.includes("dont 84 pèsent 16 kg ou moins"), "révision : arrêt expliqué");
+    await pr.click("#c3");
+    check((await pr.innerText("#rvCompte")).startsWith("1 / 10"), "révision : liste à cocher");
+    await pr.close();
+    const mr = await b.newPage({ viewport: { width: 390, height: 800 } });
+    await mr.goto("http://localhost:8123/revision.html", { waitUntil: "load" });
+    check(await mr.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 0, "révision : pas de débordement mobile");
+    await mr.close();
+  }
   // Barre du haut identique sur toutes les pages (Principe était introuvable depuis le cours)
   {
-    const attendu = "index.html|principe.html|entrainement.html|memo.html|labo.html|qr.html";
+    const attendu = "index.html|principe.html|entrainement.html|revision.html|memo.html|labo.html|qr.html";
     const pb = await b.newPage({ viewport: { width: 1280, height: 700 } });
-    for (const f of ["index.html", "principe.html", "labo.html", "memo.html", "qr.html", "entrainement.html"]) {
+    for (const f of ["index.html", "principe.html", "labo.html", "memo.html", "qr.html", "entrainement.html", "revision.html"]) {
       await pb.goto("http://localhost:8123/" + f, { waitUntil: "load" });
       const liens = await pb.$$eval(".top-links a", as => as.map(x => x.getAttribute("href")).join("|"));
       check(liens === attendu, "barre du haut identique sur " + f + " : " + liens);
