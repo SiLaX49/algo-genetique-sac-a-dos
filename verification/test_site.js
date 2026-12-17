@@ -211,6 +211,10 @@ const R = require("./resultats.json");
     check(await c.evaluate(() => document.documentElement.classList.contains("pz") && getComputedStyle(document.querySelector(".topbar")).display === "none"), "présentateur : activé par P, barre du haut masquée");
     await c.keyboard.press("ArrowRight");
     check(await c.evaluate(() => location.hash) === "#probleme", "présentateur : → passe à la page suivante");
+    // Fil rouge : paragraphes masqués, une phrase clé et l'état du drone, calculé par le moteur
+    check(await c.evaluate(() => [...document.querySelectorAll("#probleme > p:not(.eyebrow)")].every(x => getComputedStyle(x).display === "none") && getComputedStyle(document.querySelector("#probleme .pz-fil")).display !== "none"), "présentateur : paragraphes masqués, fil rouge affiché");
+    const fil = await c.evaluate(() => [...document.querySelectorAll(".bloc.p1 .pz-etat")].map(x => x.textContent).join(" | "));
+    check(fil.includes("meilleur sac 0001101 = " + J.generations[0].best + " points") && fil.includes("meilleur 0011101 = " + J.generations[1].best + " points") && fil.includes("Record " + J.meilleur.f + " points à la génération " + J.meilleur.generation) && fil.includes("glouton 39 · optimum 40"), "présentateur : chiffres du fil rouge");
     const n = await ctx.newPage();
     n.on("pageerror", e => check(false, "JS notes " + e.message));
     await n.goto("http://localhost:8123/presentateur.html", { waitUntil: "load" });

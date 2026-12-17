@@ -195,6 +195,45 @@
     finDePage = false; visee = null;
     rafraichir();
   });
+  // ---------- Fil rouge : une phrase par page et l'état du drone à cette étape ----------
+  // En mode présentateur, les paragraphes du cours sont masqués (style.css) : il reste le titre,
+  // cette phrase, les schémas, les tableaux, les formules et « À retenir ».
+  const S = window.__AG_SITE;
+  if (S && window.AG && window.DONNEES) {
+    const PB = DONNEES.FIL_ROUGE, G = S.run.generations, M = S.run.meilleur;
+    const ex = AG.exact(PB), gl = AG.glouton(PB);
+    const v2 = x => x.toFixed(2).replace(".", ",");
+    const bits = g => '<code class="pz-bits">' + g.join("") + "</code>";
+    const meilleurDe = P => P.reduce((a, x) => (x.f > a.f ? x : a));
+    const b0 = meilleurDe(G[0].pop), b1 = meilleurDe(G[1].pop), c0 = S.run.cycles[0];
+    const gagnants = c0.couples.flatMap(k => [k.t1.gagnant, k.t2.gagnant]);
+    const iTop = G[0].pop.indexOf(b0), nTop = gagnants.filter(i => i === iTop).length;
+    const nCrois = c0.couples.filter(k => k.croise).length;
+    const nMut = c0.enfants.reduce((n, x) => n + x.muts.length, 0), bE = meilleurDe(c0.enfants);
+    const FIL = {
+      probleme: ["16 kg maximum, 7 objets : quel chargement rapporte le plus de points ?", PB.C + " kg · " + PB.objets.length + " objets · " + ex.total + " chargements possibles"],
+      idee: ["Un chargement = 7 gènes : 1 on prend l'objet, 0 on le laisse.", bits([1, 1, 0, 0, 0, 0, 0]) + " = A + B : 8 kg, 21 points"],
+      population: ["On part de 6 chargements tirés au hasard.", "Génération 0 : " + G[0].pop.filter(x => x.poidsBrut > PB.C).length + " sacs sur 6 sont trop lourds"],
+      evaluation: ["Un sac trop lourd est réparé, puis chaque sac reçoit sa note.", "Génération 0 : meilleur sac " + bits(b0.g) + " = " + b0.f + " points, moyenne " + v2(G[0].moyenne)],
+      selection: ["Deux sacs tirés au hasard : le meilleur des deux devient parent.", "Le sac #" + (iTop + 1) + " (" + b0.f + " points) gagne " + nTop + " tournois sur " + gagnants.length],
+      croisement: ["Deux parents coupés au même endroit échangent leur fin.", nCrois + (nCrois > 1 ? " couples" : " couple") + " sur " + c0.couples.length + (nCrois > 1 ? " se croisent → " : " se croise → ") + c0.enfants.length + " enfants"],
+      mutation: ["De temps en temps, un gène bascule : c'est la nouveauté.", nMut + " gènes basculent · meilleur enfant " + bits(bE.g) + " = " + bE.f + " points"],
+      generation: ["Les enfants remplacent les parents, et on recommence.", "Génération 1 : meilleur " + bits(b1.g) + " = " + b1.f + " points, moyenne " + v2(G[0].moyenne) + " → " + v2(G[1].moyenne)],
+      simulateur: ["On laisse tourner la boucle jusqu'à l'arrêt.", "Record " + M.f + " points à la génération " + M.generation + ", arrêt à la génération " + (G.length - 1)],
+      bilan: ["L'algorithme génétique trouve l'optimum, le glouton non.", "AG " + M.f + " · glouton " + gl.f + " · optimum " + ex.f + " (" + ex.total + " sacs testés)"]
+    };
+    const h1 = document.querySelector(".hero h1");
+    if (h1) h1.insertAdjacentHTML("afterend", '<div class="pz-fil"><p class="pz-cle">Un drone, 16 kg maximum, 7 objets : lesquels emporter ?</p><p class="pz-etat"><span>Fil rouge</span>On suit ce seul exemple du début à la fin</p></div>');
+    Object.keys(FIL).forEach(id => {
+      const sec = document.getElementById(id), h2 = sec && sec.querySelector("h2");
+      if (!h2) return;
+      const f = document.createElement("div");
+      f.className = "pz-fil";
+      f.innerHTML = '<p class="pz-cle">' + FIL[id][0] + '</p><p class="pz-etat"><span>Fil rouge</span>' + FIL[id][1] + "</p>";
+      h2.after(f);
+    });
+  }
+
   basculer(etat.on);
   window.__PRESENTATEUR = { basculer, actif: () => etat.on, index };
 })();

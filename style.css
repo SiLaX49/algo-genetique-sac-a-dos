@@ -831,3 +831,32 @@ kbd{font:600 .82em var(--mono);background:var(--surface-2);border:1px solid var(
 .pn-liste button:hover{background:var(--surface-2)}
 .pn-liste button[aria-current]{background:var(--balise-soft);border-color:var(--balise);font-weight:700}
 .pn-main{align-content:start}.pn-main>section.pn-actu{padding:0;margin:0;border:0}
+
+/* Mode présentateur : on raconte le fil rouge, le cours écrit reste pour la lecture seule */
+.pz-fil{display:none}
+.pz .pz-fil{display:block;margin:6px 0 26px}
+.pz-cle{font:700 clamp(1.35rem,2.3vw,2.1rem)/1.3 var(--sans);letter-spacing:-.01em;margin:0 0 14px;max-width:none;color:var(--text)}
+.pz-etat{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0;max-width:none;padding:8px 14px 8px 8px;border-radius:6px;background:var(--balise-soft);border-left:4px solid var(--balise);font-weight:600}
+.pz-etat span{font-size:.72em;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--balise-ink);background:var(--surface);border-radius:4px;padding:2px 8px}
+.pz-bits{font-size:1em;letter-spacing:.08em}
+.pz main .bloc.p1 > section > p:not(.eyebrow),
+.pz main .bloc.p1 > section > ol.boucle,
+.pz .hero p.acc,
+.pz main .bloc.p1 > section > .formule ~ .formule,
+.pz #pTirages,.pz #pCroisTab,
+.pz main .bloc.p1 .card.schema > p:not(.panel-title),
+.pz main .bloc.p1 details.calc,
+.pz main .bloc.p1 > section > h3,
+.pz main .bloc.p1 > section > details.pq,
+.pz main .bloc.p1 > section > .card:not(.elev),
+.pz main .bloc.p1 .formule .f-ex,
+.pz main .bloc.p1 .formule .f-d,
+.pz main header.partie p,
+.pz .logi-phrase,
+.pz .page-nav,
+.pz .hero-note:not(.groupe),
+.pz .hero .cta,
+.pz .plan{display:none!important}
+.pz .hero{min-height:100vh;display:grid;align-items:center}
+.pz .hero h1{font-size:clamp(2.4rem,5vw,4.2rem)}
+.pz .hero .pz-fil{margin-top:28px}
