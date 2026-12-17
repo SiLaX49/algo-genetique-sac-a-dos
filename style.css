@@ -867,14 +867,15 @@ kbd{font:600 .82em var(--mono);background:var(--surface-2);border:1px solid var(
 .d-flip.apres > .neuf{visibility:visible;animation:dFlip .6s both;box-shadow:0 0 0 calc(var(--gs) * .07) var(--mut)}
 @keyframes dFlip{0%{transform:rotateY(90deg)}100%{transform:none}}
 .d-cut{width:5px;margin:0 calc(var(--gs) * .08);border-radius:3px;background:var(--rouge);align-self:stretch}
-.d-ch-noms i{width:var(--gs);font:600 calc(var(--gs) * .2)/1.15 var(--sans);font-style:normal;color:var(--muted);text-align:center;align-self:end;overflow-wrap:anywhere}
+.d-ch-noms i{width:var(--gs);font:600 calc(var(--gs) * .2)/1.15 var(--sans);font-style:normal;color:var(--muted);text-align:center;align-self:end;overflow-wrap:normal;hyphens:auto}
 /* problème */
 .d-objets{display:flex;flex-wrap:wrap;justify-content:center;gap:.7em;max-width:60em}
 .d-obj{display:grid;grid-template-columns:auto 1fr;column-gap:.6em;align-items:center;min-width:9.5em;padding:.6em .8em;border-radius:8px;background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow-sm)}
 .d-obj b{grid-row:span 2;display:grid;place-items:center;width:1.8em;height:1.8em;border-radius:6px;background:var(--accent-soft);color:var(--accent);font-size:1.2em}
 .d-obj span{font-weight:700}.d-obj small{color:var(--muted)}
-.d-nature{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:.6em 1.2em;font-size:1.1em}
-.d-nature p{margin:0 0 .2em}.d-nature ul{margin:0;padding-left:1.2em}.d-nature li{margin:.15em 0}
+.d-ch-info{margin-bottom:.6em}
+.d-ch-info i{width:var(--gs);font:500 calc(var(--gs) * .25)/1.25 var(--sans);font-style:normal;color:var(--muted);text-align:center}
+.d-ch-info b{color:var(--text);font-weight:700}
 /* boucle */
 .d-boucle{display:flex;flex-wrap:wrap;justify-content:center;gap:.8em;list-style:none;margin:0;padding:0;max-width:none}
 .d-boucle li{margin:0;display:flex;flex-direction:column;align-items:center;gap:.4em;min-width:7.5em;padding:.9em .8em;border-radius:10px;background:var(--surface);border:1px solid var(--border-strong);font-weight:700;font-size:1.15em}

@@ -59,8 +59,8 @@
     sur: "L'idée", phrase: "1 = je prends l'objet, 0 = je le laisse.",
     vis: '<div class="d-centre">' + '<span class="d-ch d-ch-noms">' + O.map(o => "<i>" + o.nom + "</i>").join("") + "</span>" +
       chrom(O.map(() => 0), { lettres: true, flips: { 0: 1, 1: 1 } }) +
-      '<p class="d-gros" data-f="1"><code>' + ab.join("") + "</code> = A + B : " + pAB + " kg, " + fAB + " points</p>" +
-      '<div class="d-nature" data-f="2"><p><b>Comme dans la nature</b></p><ul><li>les meilleurs ont plus d\'enfants</li><li>un enfant mélange ses deux parents</li><li>parfois, une mutation</li></ul></div></div>'
+      '<span class="d-ch d-ch-info">' + O.map(o => "<i>" + o.p + " kg<br><b>" + o.v + " pts</b></i>").join("") + "</span>" +
+      '<p class="d-gros" data-f="1"><code>' + ab.join("") + "</code> = A + B : " + pAB + " kg, " + fAB + " points</p></div>"
   });
 
   diapo("boucle", "La boucle en 6 étapes", {
