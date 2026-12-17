@@ -226,6 +226,7 @@ const R = require("./resultats.json");
     const ids = await c.evaluate(() => window.__PAGES.liste.map(x => x.id));
     const sansNotes = await n.evaluate(ids => ids.filter(id => !window.__NOTES.NOTES[id]), ids);
     check(ids.length === 16 && sansNotes.length === 0, "notes : une note par page (" + sansNotes.join(", ") + ")");
+    check(await c.evaluate(() => ["exercice", "valise", "pieges", "auto-eval", "refs"].every(id => document.querySelector("#" + id + " .pz-fil")) && document.querySelectorAll("#exercice .pz-etapes li").length === 6), "présentateur : consigne courte sur les exercices");
     await c.keyboard.press("End");
     check(await c.evaluate(() => location.hash) === "#refs", "présentateur : Fin va à la dernière page");
     await c.keyboard.press("b");

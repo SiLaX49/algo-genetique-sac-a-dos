@@ -18,8 +18,8 @@
     generation: { min: 3, points: ["Élitisme : garder le meilleur parent", "Arrêt : t = 30 ou 10 tours sans progrès"] },
     simulateur: { min: 2, points: ["40 au tour 10, arrêt au tour 20"], geste: "Fil rouge, Lecture auto" },
     bilan: { min: 2, points: ["Glouton 39, AG 40 = optimum", "Pas de preuve d'optimum"] },
-    exercice: { min: 15, points: ["Mallette 10 kg, N = 4", "Correction après"] },
-    valise: { min: 20, points: ["Pénalité f = 0, pas d'élitisme", "Résultat : 28"] },
+    exercice: { min: 15, points: ["Faire en groupe au tableau, étape par étape", "Ouvrir la correction à la fin"] },
+    valise: { min: 20, points: ["Faire trouver la différence avec le drone", "Résultat : 28"] },
     pieges: { min: 5, points: ["Faire voter avant de cliquer"] },
     "auto-eval": { min: 5, points: ["Main levée, puis correction"] },
     refs: { min: 2, points: ["Fiche mémo, entraînement", "Questions"] }

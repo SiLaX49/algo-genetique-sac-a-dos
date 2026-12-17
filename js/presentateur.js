@@ -232,6 +232,29 @@
       f.innerHTML = '<p class="pz-cle">' + FIL[id][0] + '</p><p class="pz-etat"><span>Fil rouge</span>' + FIL[id][1] + "</p>";
       h2.after(f);
     });
+
+    // Exercices : la consigne en une phrase, ce qui change par rapport au drone, et les étapes à faire
+    const EX = DONNEES.EXERCICE;
+    const etapes = l => '<ol class="pz-etapes">' + l.map(x => "<li>" + x + "</li>").join("") + "</ol>";
+    const EXOS = {
+      exercice: ["À vous : un cycle complet, à la main, comme pour le drone.",
+        "Même méthode que le drone · " + EX.C + " kg · " + EX.objets.length + " objets · 4 sacs",
+        ["Réparer et noter", "Tournois", "Croiser", "Muter", "Nouvelle population", "Comparer à l'optimum"]],
+      valise: ["Même algorithme, une seule différence : on ne répare plus.",
+        "Valise de plus de 10 kg = 0 point · pas d'élitisme",
+        ["Noter (0 si trop lourd)", "Tournois", "Croiser", "Muter", "Comparer avant / après"]],
+      pieges: ["Dans chaque calcul, une seule ligne est fausse. Laquelle ?", "Les erreurs les plus fréquentes au contrôle"],
+      "auto-eval": ["Dix questions pour vérifier qu'on a compris.", "Réponse à main levée, puis on clique"],
+      refs: ["Pour aller plus loin.", "Fiche mémo et page Entraînement pour réviser"]
+    };
+    Object.keys(EXOS).forEach(id => {
+      const sec = document.getElementById(id), h2 = sec && sec.querySelector("h2");
+      if (!h2) return;
+      const x = EXOS[id], f = document.createElement("div");
+      f.className = "pz-fil";
+      f.innerHTML = '<p class="pz-cle">' + x[0] + '</p><p class="pz-etat"><span>' + (id === "valise" ? "Ce qui change" : "Le principe") + "</span>" + x[1] + "</p>" + (x[2] ? etapes(x[2]) : "");
+      h2.after(f);
+    });
   }
 
   basculer(etat.on);
