@@ -5,7 +5,7 @@ from docx import Document
 R = json.loads((pathlib.Path(__file__).parent / "resultats.json").read_text())
 D = Document(sys.argv[1])
 txt = "\n".join(p.text for p in D.paragraphs) + "\n" + "\n".join(c.text for t in D.tables for r in t.rows for c in r.cells)
-txt += "".join(h.target_ref for h in [])
+txt = txt.replace("\u2019", "'")
 b = lambda g: "".join(map(str, g))
 fr = lambda x: f"{x:.3f}".replace(".", ",")
 err = []
@@ -15,9 +15,10 @@ for nom, X in R.items():
     c = X["run"]["cycles"][0]
     for o in X["pb"]["objets"]: ok(o["nom"] in txt, o["nom"])
     for x in X["run"]["generations"][0]["pop"]: ok(b(x["brut"]) in txt and b(x["g"]) in txt, "pop " + b(x["g"]))
-    for q in c["roulette"]["cumuls"]: ok(fr(q) in txt, "cumul " + fr(q))
     for k in c["couples"]:
-        for r in (k["r1"], k["r2"], k["rc"]): ok(fr(r) in txt, "tirage " + fr(r))
+        for t in (k["t1"], k["t2"]): ok(f'{fr(t["tirs"][0])}\u00a0; {fr(t["tirs"][1])}' in txt, "tournoi " + fr(t["tirs"][0]))
+        for r in (k["rc"],) + ((k["rp"],) if k["croise"] else ()): ok(fr(r) in txt, "tirage " + fr(r))
+    ok("roulette" not in txt.split("Alternatives")[0], "roulette dans le choix")
     for e in c["enfants"]:
         ok(" ".join(fr(r) for r in e["tm"]) in txt or " ; ".join(fr(r) for r in e["tm"]) in txt, "mutations")
         ok(b(e["g"]) in txt, "enfant " + b(e["g"]))
