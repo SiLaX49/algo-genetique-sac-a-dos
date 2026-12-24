@@ -21,9 +21,9 @@
   // ---------- Question 2 : analyser une exécution (fil rouge, graine fixe) ----------
   const { FIL_ROUGE: PB, REGLAGES: REG } = DONNEES;
   const run = AG.executer(PB, REG), G = run.generations, ex = AG.exact(PB);
-  $("q2Tab").innerHTML = '<div class="tab"><table><thead><tr><th>Tour t</th>' + G.map(g => "<th>" + g.t + "</th>").join("") + "</tr></thead><tbody>" +
-    "<tr><td>Meilleure fitness</td>" + G.map(g => "<td>" + g.best + "</td>").join("") + "</tr>" +
-    "<tr><td>Fitness moyenne</td>" + G.map(g => "<td>" + virg(g.moyenne, 2) + "</td>").join("") + "</tr></tbody></table></div>";
+  // Une génération par ligne : le tableau tient en largeur sur une page A4 portrait, avec une colonne à remplir pour s
+  $("q2Tab").innerHTML = '<div class="tab q2-tab"><table><thead><tr><th>Tour t</th><th>Meilleure fitness</th><th>Fitness moyenne</th><th>Stagnation s (à remplir)</th></tr></thead><tbody>' +
+    G.map(g => "<tr><td>" + g.t + "</td><td>" + g.best + "</td><td>" + virg(g.moyenne, 2) + '</td><td><span class="trou"></span></td></tr>').join("") + "</tbody></table></div>";
   // Stagnation recalculée à partir de la seule colonne « meilleure fitness »
   let record = G[0].best, s = 0;
   const lignes = ["t = 0 : record de départ = " + record + ", s = 0"], sTab = [0];
@@ -124,7 +124,14 @@
     const g = 1 + Math.floor(Math.random() * 9999);
     garderGraine(g, "q4"); afficherSujet(g);
   });
-  window.addEventListener("hashchange", () => { if (!/sujet-/.test(location.hash)) return; const g = lireGraine(); garderGraine(g); afficherSujet(g); });
+  // Précédent / Suivant ou changement de section : on relit la graine de l'adresse et on ne recalcule que si elle a changé
+  const synchroniser = () => {
+    if (/sujet-/.test(location.hash)) garderGraine(lireGraine());
+    const g = lireGraine() ?? 2027;
+    if (!window.__SUJET || window.__SUJET.graine !== g) afficherSujet(g);
+  };
+  window.addEventListener("hashchange", synchroniser);
+  window.addEventListener("popstate", synchroniser);
   { const g = lireGraine(); if (g !== null) garderGraine(g); afficherSujet(g ?? 2027); }
 
   window.__REVISION = {

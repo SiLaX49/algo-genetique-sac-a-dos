@@ -272,6 +272,12 @@ const R = require("./resultats.json");
     await pr.click('.en-sommaire a[href="#plan"]');
     await pr.reload({ waitUntil: "load" });
     check((await pr.evaluate(() => window.__SUJET.graine)) === gN && (await pr.evaluate(() => location.hash)) === "#plan", "révision : graine gardée après navigation et rechargement");
+    // Précédent : l'adresse et le sujet affiché restent d'accord
+    await pr.click("#q4Nouveau");
+    await pr.goBack();
+    await pr.waitForTimeout(300);
+    check(await pr.evaluate(() => location.search === "?sujet=" + window.__SUJET.graine && document.getElementById("q4Num").textContent === String(window.__SUJET.graine)), "révision : sujet resynchronisé après Précédent");
+    check((await pr.$$("#q2Tab tbody tr")).length === 21, "révision : tableau de la question 2, une ligne par génération");
     await pr.click("#c3");
     check((await pr.innerText("#rvCompte")).startsWith("1 / 10"), "révision : liste à cocher");
     await pr.close();
