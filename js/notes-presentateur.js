@@ -12,12 +12,13 @@
     idee: { min: 2, points: ["→ A et B passent à 1", "→ l'analogie avec la nature"] },
     boucle: { min: 2, points: ["→ les 6 étapes une par une", "→ on recommence"] },
     population: { min: 1, points: ["Tirage au hasard", "Barres rouges = trop lourd"] },
-    noter: { min: 2, points: ["→ réparation : les gènes s'éteignent", "→ les notes, le meilleur en jaune"] },
+    noter: { min: 2, points: ["→ points par kg : le plus petit est retiré en premier", "→ réparation : les gènes s'éteignent", "→ les notes, le meilleur en jaune"] },
     tournoi: { min: 2, points: ["→ 1er tirage", "→ 2e tirage", "→ le meilleur gagne"] },
     croiser: { min: 2, points: ["→ la coupure", "→ les enfants (couleurs = parent)"] },
     muter: { min: 2, points: ["→ les tirages, en rouge < 0,10", "→ les gènes basculent", "→ la nouvelle note"] },
     generation: { min: 2, points: ["→ génération 1", "→ meilleur et moyenne montent"] },
     tourner: { min: 2, points: ["La courbe se dessine", "→ record", "→ arrêt"] },
+    six: { min: 1, points: ["Rappel : il y a 6 chromosomes, pas un seul", "Les 6 chromosomes de la génération 1", "→ meilleur et moyenne montent"] },
     resultat: { min: 2, points: ["→ ce que l'AG fait de mieux", "→ pas de preuve"] },
     fin: { min: 2, points: ["Récapituler la boucle", "→ Questions"] }
   };

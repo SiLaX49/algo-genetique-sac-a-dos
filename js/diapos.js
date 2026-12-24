@@ -1,4 +1,4 @@
-/* Diaporama du mode présentateur : le principe de l'algorithme génétique expliqué en 13 diapos,
+/* Diaporama du mode présentateur : le principe de l'algorithme génétique expliqué en 14 diapos,
    avec le drone comme fil rouge. Chaque diapo a un grand visuel et se dévoile par étapes
    (→ fait avancer l'étape, puis la diapo). Tous les chiffres viennent du moteur (js/ag.js).
    Attributs utilisés dans les diapos :
@@ -59,8 +59,8 @@
     sur: "L'idée", phrase: "1 = je prends l'objet, 0 = je le laisse.",
     vis: '<div class="d-centre">' + '<span class="d-ch d-ch-noms">' + O.map(o => "<i>" + o.nom + "</i>").join("") + "</span>" +
       chrom(O.map(() => 0), { lettres: true, flips: { 0: 1, 1: 1 } }) +
-      '<p class="d-gros" data-f="1"><code>' + ab.join("") + "</code> = A + B : " + pAB + " kg, " + fAB + " points</p>" +
-      '<div class="d-nature" data-f="2"><p><b>Comme dans la nature</b></p><ul><li>les meilleurs ont plus d\'enfants</li><li>un enfant mélange ses deux parents</li><li>parfois, une mutation</li></ul></div></div>'
+      '<span class="d-ch d-ch-info">' + O.map(o => "<i>" + o.p + " kg<br><b>" + o.v + " pts</b></i>").join("") + "</span>" +
+      '<p class="d-gros" data-f="1"><code>' + ab.join("") + "</code> = A + B : " + pAB + " kg, " + fAB + " points</p></div>"
   });
 
   diapo("boucle", "La boucle en 6 étapes", {
@@ -76,15 +76,20 @@
     fil: lourds + " sacs sur " + N + " sont trop lourds"
   });
 
+  // Réparation : classement des objets par points par kilo (le plus petit part en premier)
+  const ordreR = AG.ordreReparation(O), retiresP0 = new Set(P0.flatMap(x => x.retires));
+  const rapport = '<div class="d-rapport" data-f="1"><p class="d-rapport-t">Points par kg</p><ol>' + ordreR.map((j, r) =>
+    '<li class="' + (retiresP0.has(j) ? "retire" : "") + '" data-s="2"><b>' + O[j].id + "</b><span>" + O[j].v + " pts ÷ " + O[j].p + " kg</span><em>" + virg(O[j].v / O[j].p, 2) + "</em></li>").join("") +
+    '</ol><p class="d-rapport-b">↑ retiré en premier</p></div>';
   diapo("noter", "Réparer, puis noter", {
     sur: "Étape 2", etape: 2, phrase: "Trop lourd ? On retire l'objet qui rapporte le moins par kilo.",
-    vis: '<div class="d-sacs">' + P0.map((x, i) => {
-      const fl = {}; x.retires.forEach(j => { fl[j] = 1; });
+    vis: '<div class="d-repar"><div class="d-sacs"><div class="d-sac d-sac-tete"><b></b><span class="d-ch">' + O.map(o => "<i>" + o.id + "</i>").join("") + "</span></div>" + P0.map((x, i) => {
+      const fl = {}; x.retires.forEach(j => { fl[j] = 2; });
       return '<div class="d-sac' + (i === iB0 ? " top" : "") + '"><b>#' + (i + 1) + "</b>" + chrom(x.brut, { flips: fl }) +
-        '<span class="d-jauge d-anim' + (x.poidsBrut > C ? " lourd" : "") + '" data-s="1" style="--w:' + (100 * x.poidsBrut / maxP) + "%;--w2:" + (100 * x.p / maxP) + "%;--c:" + (100 * C / maxP) + '%"><i></i></span>' +
-        '<span class="d-kg">' + (x.retires.length ? '<s data-s="1">' + x.poidsBrut + '</s><em data-f="1">' + x.p + "</em>" : x.p) + " kg</span>" +
-        '<span class="d-note" data-f="2">' + x.f + " pts</span></div>";
-    }).join("") + "</div>",
+        '<span class="d-jauge d-anim' + (x.poidsBrut > C ? " lourd" : "") + '" data-s="2" style="--w:' + (100 * x.poidsBrut / maxP) + "%;--w2:" + (100 * x.p / maxP) + "%;--c:" + (100 * C / maxP) + '%"><i></i></span>' +
+        '<span class="d-kg">' + (x.retires.length ? '<s data-s="2">' + x.poidsBrut + '</s><em data-f="2">' + x.p + "</em>" : x.p) + " kg</span>" +
+        '<span class="d-note" data-f="3">' + x.f + " pts</span></div>";
+    }).join("") + "</div>" + rapport + "</div>",
     fil: "Meilleur sac : " + b0.f + " points"
   });
 
@@ -159,6 +164,18 @@
       '<g data-f="2"><line class="d-stop" x1="' + X(nb) + '" x2="' + X(nb) + '" y1="10" y2="' + (H - 40) + '"/><text class="d-pt-t" x="' + (X(nb) - 12) + '" y="' + (Y(15)) + '" text-anchor="end">arrêt : ' + REG.Smax + " tours sans progrès</text></g></svg>" +
       '<p class="d-leg"><span class="b">meilleur sac</span><span class="m">moyenne</span></p>',
     fil: "Record " + M.f + " points à la génération " + M.generation + ", arrêt à la génération " + nb
+  });
+
+  // Les 6 chromosomes de la génération 1 : le résultat d'un tour de boucle sur toute la population
+  const P1 = G[1].pop;
+  const six = (P, cap) => '<div class="d-six"><p class="d-cap">' + cap + '</p><div class="d-six-g"><b></b><span class="d-ch">' + O.map(o => "<i>" + o.id + "</i>").join("") + "</span><b></b>" +
+    P.map((x, i) => '<b>#' + (i + 1) + "</b>" + chrom(x.g) + '<span class="d-note' + (x.f === meilleur(P).f ? " top" : "") + '">' + x.f + " pts</span>").join("") + "</div>" +
+    '<p class="d-moy">moyenne ' + virg(P.reduce((s, x) => s + x.f, 0) / P.length, 2) + "</p></div>";
+  diapo("six", "Et les 6 chromosomes ?", {
+    sur: "La population", phrase: "On a suivi un seul sac, mais un tour de boucle produit " + N + " nouveaux chromosomes.",
+    vis: six(P1, "Génération 1") +
+      '<p class="d-gros" data-f="1">Meilleur : ' + b0.f + " → <b>" + b1.f + "</b> · moyenne " + virg(G[0].moyenne, 2) + " → <b>" + virg(G[1].moyenne, 2) + "</b></p>",
+    fil: "Les " + N + " enfants de la génération 1 remplacent les " + N + " parents"
   });
 
   const enPlus = O.map((o, i) => (M.g[i] && !gl.g[i] ? o : null)).filter(Boolean), enMoins = O.map((o, i) => (!M.g[i] && gl.g[i] ? o : null)).filter(Boolean);
