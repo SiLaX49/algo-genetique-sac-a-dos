@@ -256,6 +256,17 @@ const R = require("./resultats.json");
     const t3 = await pr.innerText("#q3Co"), t2 = await pr.innerText("#q2Co");
     check(t3.includes("on retire E : P = 12 − 4 = 8 kg") && t3.includes("⌊0,62 × 4⌋ + 1 = ⌊2,48⌋ + 1 = 2 + 1 = 3") && t3.includes("C mute : 1 devient 0") && t3.includes("pas d'élitisme"), "révision : corrections de la copie");
     check(t2.includes("s < 10 ? 10 < 10 faux") && t2.includes("dont 84 pèsent 16 kg ou moins"), "révision : arrêt expliqué");
+    // Question 4 : sujets tirés au hasard, correction du moteur = recalcul Python à partir de l'énoncé seul
+    for (const g of [2027, 1, 42, 777, 1814, 5000, 9999]) {
+      await pr.evaluate(g => { location.hash = "sujet-" + g; }, g);
+      await pr.waitForFunction(g => window.__SUJET && window.__SUJET.graine === g, g);
+      const S = await pr.evaluate(() => window.__SUJET);
+      const PYS = JSON.parse(require("child_process").execFileSync("python3", [require("path").join(__dirname, "revision.py"), "--sujet"], { input: JSON.stringify(S) }).toString());
+      check(["fP", "parents", "enfants", "fE", "nouv"].every(k => JSON.stringify(S[k]) === JSON.stringify(PYS[k])), "révision : sujet " + g + " " + JSON.stringify(S) + " / " + JSON.stringify(PYS));
+      check((await pr.innerText("#q4Num")) === String(g), "révision : numéro du sujet " + g);
+    }
+    await pr.click("#q4Nouveau");
+    check(/sujet-\d+/.test(await pr.evaluate(() => location.hash)), "révision : bouton nouveau sujet");
     await pr.click("#c3");
     check((await pr.innerText("#rvCompte")).startsWith("1 / 10"), "révision : liste à cocher");
     await pr.close();

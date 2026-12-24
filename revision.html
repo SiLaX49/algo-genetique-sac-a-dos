@@ -6,7 +6,7 @@
 <title>Réviser le contrôle</title>
 <meta name="description" content="Plan de révision jusqu'au contrôle du 15/01/2027, points à maîtriser et trois questions d'examen corrigées sur l'algorithme génétique (sac à dos binaire, ESAIP IRA4, sujet 7).">
 <script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")d.dataset.theme=t;}catch(e){}})();</script>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261224a">
 <style>
 .en-head{padding:44px 0 6px}
 .en-head h1{font-size:clamp(1.9rem,4.6vw,2.7rem);letter-spacing:-.03em;line-height:1.1;margin:0 0 12px;font-weight:780}
@@ -61,15 +61,15 @@ details.pq > summary{font-weight:650}
 <main class="wrap">
 <header class="en-head">
   <h1>Réviser le contrôle du 15 janvier</h1>
-  <p>Le contrôle se fait à la main, sur une feuille, avec la sélection par <b>tournoi</b>. Cette page sert à organiser les révisions : un plan semaine par semaine, la liste de ce qu'il faut savoir faire, puis trois questions d'examen corrigées d'un autre genre que les sujets de la page <a href="entrainement.html">Entraînement</a> : des questions de cours à justifier, une exécution à analyser et une copie à corriger.</p>
+  <p>Le contrôle se fait à la main, sur une feuille, avec la sélection par <b>tournoi</b>. On a mis ici un plan de révision jusqu'au 15 janvier, la liste de ce qu'il faut savoir refaire sans aide et quatre questions corrigées qui complètent les sujets de la page <a href="entrainement.html">Entraînement</a> : des questions de cours, l'analyse d'une exécution du fil rouge, une copie d'élève à corriger et un sujet complet tiré au hasard.</p>
   <nav class="en-sommaire no-print" aria-label="Sur cette page">
-    <a class="btn" href="#plan">Le plan</a><a class="btn" href="#liste">Ce qu'il faut savoir faire</a><a class="btn p" href="#q1">Question 1 : cours</a><a class="btn p" href="#q2">Question 2 : analyse</a><a class="btn p" href="#q3">Question 3 : copie à corriger</a>
+    <a class="btn" href="#plan">Le plan</a><a class="btn" href="#liste">Ce qu'il faut savoir faire</a><a class="btn p" href="#q1">Question 1 : cours</a><a class="btn p" href="#q2">Question 2 : analyse</a><a class="btn p" href="#q3">Question 3 : copie à corriger</a><a class="btn p" href="#q4">Question 4 : sujet au hasard</a>
   </nav>
 </header>
 
 <section class="en-sec" id="plan">
   <h2>Le plan de révision</h2>
-  <p>Quatre étapes, environ une heure chacune. L'idée est de passer de « je comprends quand je lis » à « je sais le refaire seul, en temps limité ».</p>
+  <p>Chaque étape prend environ une heure. Au contrôle, il faut refaire les calculs seul et en temps limité, ce qui demande bien plus d'entraînement que de suivre une correction déjà écrite.</p>
   <ol class="plan-rv">
     <li><span class="quand">Jusqu'au 23/12</span><b>Revoir le principe</b>Le <a href="index.html#probleme">parcours guidé</a> en entier, puis la <a href="principe.html">boucle animée</a>. Fermer le site et réécrire de tête les six étapes et les réglages (N = 6, tournoi k = 2, p<sub>c</sub> = 0,8, p<sub>m</sub> = 0,10, Gmax = 30, Smax = 10).</li>
     <li><span class="quand">Du 24/12 au 03/01</span><b>Un geste à la fois</b>Les <a href="entrainement.html#ex1">8 exercices courts</a> de l'Entraînement, sans ouvrir la correction avant d'avoir fini. Refaire ceux où il y a eu une erreur deux jours plus tard.</li>
@@ -80,7 +80,7 @@ details.pq > summary{font-weight:650}
 
 <section class="en-sec" id="liste">
   <h2>Ce qu'il faut savoir faire</h2>
-  <p>Coche ce que tu sais faire <b>sans regarder</b>. Les coches restent enregistrées dans ce navigateur uniquement. <span id="rvCompte" class="note"></span></p>
+  <p>Coche ce que tu sais faire <b>sans regarder</b>. Les coches sont gardées dans ce navigateur, et nulle part ailleurs. <span id="rvCompte" class="note"></span></p>
   <ul id="rvListe">
     <li><input type="checkbox" id="c1"><label for="c1">Écrire le modèle : max Σ v<sub>i</sub>x<sub>i</sub> sous Σ p<sub>i</sub>x<sub>i</sub> ≤ C, x<sub>i</sub> ∈ {0 ; 1}, et lire un chromosome comme <code>1100101</code>. <a href="index.html#idee">Revoir</a></label></li>
     <li><input type="checkbox" id="c2"><label for="c2">Calculer un poids, réparer un sac trop lourd (plus petit rapport v ÷ p d'abord, lettre la plus basse à égalité), donner la fitness. <a href="entrainement.html#ex1">S'entraîner</a></label></li>
@@ -107,9 +107,9 @@ details.pq > summary{font-weight:650}
   </ol>
   <details class="pq"><summary>Voir la correction</summary>
     <ol>
-      <li>Chaque objet est soit pris, soit laissé : un gène par objet, 1 s'il est dans le sac, 0 sinon. Le chromosome <i>est</i> directement une solution, sans décodage, et le croisement comme la mutation donnent encore des chromosomes valides (toujours des 0 et des 1). <span class="attendu">Attendu : un gène par objet, lien direct avec x<sub>i</sub> ∈ {0 ; 1}.</span></li>
+      <li>Chaque objet est soit pris, soit laissé : on met un gène par objet, 1 s'il est dans le sac et 0 sinon. Le chromosome se lit directement comme une solution, et le croisement comme la mutation redonnent des suites de 0 et de 1, donc des chromosomes valides. <span class="attendu">Attendu : un gène par objet, lien direct avec x<sub>i</sub> ∈ {0 ; 1}.</span></li>
       <li><b>Réparation</b> : on retire les objets de plus petit rapport v ÷ p jusqu'à respecter la capacité. Avantage : tous les individus sont réalisables, chaque fitness est une vraie valeur de sac. Inconvénient : il faut une règle de plus, et elle pousse tout le monde vers les mêmes objets « rentables ». <b>Pénalité</b> : on garde le sac mais on baisse sa fitness (jusqu'à 0 dans la valise). Avantage : très simple, garde des gènes utiles. Inconvénient : il faut régler la pénalité, et une pénalité drastique (f = 0) élimine le sac de la sélection. <span class="attendu">Attendu : un avantage et un inconvénient de chaque côté.</span></li>
-      <li>Le tournoi ne demande ni somme ni probabilités cumulées : on compare deux notes, c'est rapide à la main. Seul le classement compte, donc un individu très au-dessus des autres n'écrase pas la sélection. La taille k règle la <b>pression de sélection</b> : avec N = 6, le meilleur gagne un tournoi de taille 2 avec 1 − (5/6)<sup>2</sup> = 11/36 ≈ 0,306, et un tournoi de taille 3 avec 1 − (5/6)<sup>3</sup> = 91/216 ≈ 0,421. Plus k est grand, plus on favorise les meilleurs et plus on perd de diversité. <span class="attendu">Attendu : pas de somme, seul le rang compte, k = pression de sélection.</span></li>
+      <li>Au tournoi, on compare deux notes, alors que la roulette demande une somme et des probabilités cumulées : à la main, le tournoi va beaucoup plus vite. Seul le classement compte, donc un individu très au-dessus des autres n'écrase pas la sélection. La taille k règle la <b>pression de sélection</b> : avec N = 6, le meilleur gagne un tournoi de taille 2 avec 1 − (5/6)<sup>2</sup> = 11/36 ≈ 0,306, et un tournoi de taille 3 avec 1 − (5/6)<sup>3</sup> = 91/216 ≈ 0,421. Plus k est grand, plus on favorise les meilleurs et plus on perd de diversité. <span class="attendu">Attendu : pas de somme, seul le rang compte, k = pression de sélection.</span></li>
       <li>p<sub>c</sub> = 0,8 est la probabilité qu'un couple se croise : c'est ce qui mélange les bonnes idées des parents. p<sub>m</sub> = 0,10 est la probabilité qu'un gène bascule : c'est ce qui apporte du neuf. Avec p<sub>m</sub> = 0, un objet absent de toute la population ne revient jamais et l'algorithme peut se bloquer sur un palier. Avec p<sub>m</sub> = 0,5, chaque gène change une fois sur deux : les enfants sont tirés presque au hasard et on perd ce qu'on avait appris. <span class="attendu">Attendu : rôle de chacun et les deux cas extrêmes.</span></li>
       <li>Gmax = 30 garantit que l'algorithme s'arrête toujours, même s'il progresse lentement. Smax = 10 évite de calculer pour rien quand le record ne bouge plus depuis 10 tours. Le premier critère atteint arrête la boucle (sur le fil rouge, c'est Smax, au tour 20). <span class="attendu">Attendu : terminaison garantie et économie de calcul.</span></li>
     </ol>
@@ -140,6 +140,14 @@ details.pq > summary{font-weight:650}
   <details class="pq"><summary>Voir la correction détaillée</summary><div id="q3Co"></div></details>
   <p class="no-print"><button type="button" class="btn p" onclick="window.print()">Imprimer cette page</button> <span class="note">Seules les corrections ouvertes sont imprimées.</span></p>
 </section>
+
+<section class="en-sec" id="q4">
+  <h2>Question 4 : un sujet tiré au hasard<span class="duree">20 min, sur 20 points</span></h2>
+  <p>Chaque clic tire un nouveau sujet complet, avec ses chromosomes et ses nombres aléatoires, puis calcule la correction avec le moteur du cours. Le numéro du sujet reste dans l'adresse de la page : on peut l'envoyer à quelqu'un du groupe pour faire le même et comparer.</p>
+  <p class="no-print"><button type="button" class="btn p" id="q4Nouveau">Tirer un nouveau sujet</button> <span class="note">Sujet n° <b id="q4Num"></b></span></p>
+  <div id="q4En"></div>
+  <details class="pq" id="q4Det"><summary>Voir la correction détaillée</summary><div id="q4Co"></div></details>
+</section>
 </main>
 <footer class="pied">
   <div class="wrap">
@@ -148,10 +156,10 @@ details.pq > summary{font-weight:650}
     <nav aria-label="Pied de page"><a href="index.html">Cours</a><a href="entrainement.html">Entraînement</a><a href="memo.html">Fiche mémo</a><a href="qr.html">QR code</a></nav>
   </div>
 </footer>
-<script src="js/ag.js"></script>
-<script src="js/donnees.js"></script>
-<script src="js/calculs.js"></script>
-<script src="js/revision.js"></script>
-<script src="js/ui.js"></script>
+<script src="js/ag.js?v=20261224a"></script>
+<script src="js/donnees.js?v=20261224a"></script>
+<script src="js/calculs.js?v=20261224a"></script>
+<script src="js/revision.js?v=20261224a"></script>
+<script src="js/ui.js?v=20261224a"></script>
 </body>
 </html>

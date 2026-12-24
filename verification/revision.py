@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Recalcul indépendant des questions 2 et 3 de la page revision.html. Usage : revision.py [--json]"""
+"""Recalcul indépendant des questions 2 et 3 de la page revision.html. Usage : revision.py [--json] ; revision.py --sujet < enonce.json"""
 import itertools, json, pathlib, sys
 R = json.loads((pathlib.Path(__file__).parent / "resultats.json").read_text())
 
@@ -38,8 +38,34 @@ mute = [1 - x if r < 0.10 else x for x, r in zip(av, tm)]
 g3, f3 = reparer(mute)
 q3 = {"reparation": "".join(map(str, g1)), "f1": f1, "gagnant": gagnant + 1, "mute": "".join(map(str, mute)), "f3": f3,
       "elitisme": max([16, 15, 19, 10]) > max([19, 12, 17, 14])}
+
+def corriger_sujet(S):
+    """Recalcule un sujet tiré au hasard à partir de son énoncé seul (population et tirages)."""
+    pop = [[int(c) for c in g] for g in S["pop"]]
+    ev = [reparer(g) for g in pop]
+    fP = [f for _, f in ev]
+    num = lambda r: int(r * 4 + 1e-9)
+    gagn = []
+    for a, b in S["tournois"]:
+        i, j = num(a), num(b)
+        gagn.append(j if fP[j] > fP[i] else i)
+    enf = []
+    for k, (rc, rp) in enumerate(S["croisements"]):
+        a, b = ev[gagn[2 * k]][0], ev[gagn[2 * k + 1]][0]
+        if rc < 0.8:
+            q = int(rp * 4 + 1e-9) + 1
+            enf += [a[:q] + b[q:], b[:q] + a[q:]]
+        else:
+            enf += [a[:], b[:]]
+    fin = [reparer([1 - x if r < 0.10 else x for x, r in zip(e, t)]) for e, t in zip(enf, S["mutations"])]
+    fE = [f for _, f in fin]
+    nouv = fE[:]
+    if max(fP) > max(fE): nouv[fE.index(min(fE))] = max(fP)
+    return {"fP": fP, "parents": [i + 1 for i in gagn], "enfants": ["".join(map(str, g)) for g, _ in fin], "fE": fE, "nouv": nouv}
+
 out = {"q2": q2, "q3": q3}
-if "--json" in sys.argv: print(json.dumps(out))
+if "--sujet" in sys.argv: print(json.dumps(corriger_sujet(json.loads(sys.stdin.read()))))
+elif "--json" in sys.argv: print(json.dumps(out))
 else:
     ok = q2["arret"] == 20 and q2["exact"] == 40 and q3 == {"reparation": "01010", "f1": 15, "gagnant": 3, "mute": "10001", "f3": 11, "elitisme": False}
     print("Révision", "OK" if ok else "KO", out); sys.exit(0 if ok else 1)

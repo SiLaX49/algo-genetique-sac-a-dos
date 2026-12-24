@@ -287,3 +287,13 @@ Demande : « la correction des exos doit vraiment tout bien expliquer, et les ex
 - Accueil : la carte « S'entraîner » annonçait encore « 5 exercices courts et un sujet type » ; corrigé en « 8 exercices courts et deux sujets type ». README mis à jour (page Réviser, plus de commande Word).
 - Vérifications : nouveau `verification/revision.py` (recalcul indépendant des questions 2 et 3, avec énumération des 128 chargements), `test_site.js` compare la page au recalcul Python, contrôle la liste à cocher, l'absence de débordement à 390 px et la barre du haut sur 7 pages. `verifier.py`, `entrainement.py`, `revision.py` et `test_site.js` OK.
 - Point à valider : la réappropriation a lieu demain (18/12) ; la page peut servir de support. Dire si une version Word ou PDF de la fiche est voulue.
+
+## 24/12/2026 : semaine 52 (paire, humanisation) : sujets d'examen tirés au hasard
+
+- La PR de la semaine 51 (#20, page « Réviser ») n'était pas fusionnée : travail continué sur sa branche, après fusion de main (diapos du mode présentateur, numéros de version des CSS et JS). Pas de conflit.
+- Site : question 4 de la page « Réviser », un sujet complet tiré au hasard (4 chargements, 4 tournois, 2 croisements, 4 enfants à muter, élitisme et test de boucle, sur 20 points). Chaque clic tire une nouvelle graine, affichée et gardée dans l'adresse (`revision.html#sujet-1234`) pour refaire le même sujet ou l'envoyer au groupe. La correction ligne par ligne est calculée par le moteur avec les mêmes règles que le cours ; le tirage garantit au moins un chargement trop lourd à réparer.
+- Humanisation (semaine paire) appliquée aux textes rédigés de la page « Réviser » uniquement : introduction, plan, consigne de la liste, deux réponses de cours, corrections des questions 2 et 3 (tournures « ce n'est pas une erreur : … », « non, pas avec … », « …, pas plus grand » remplacées par des phrases directes ; « presque tous les gènes changeraient » remplacé par « un gène changerait neuf fois sur dix »). Chiffres, formules, tableaux et chromosomes inchangés.
+- Numéros de version des CSS et JS passés à `20261224a` sur toutes les pages, page « Réviser » comprise.
+- Word : rien à faire, le dossier `cours-word` n'est plus dans le dépôt.
+- Vérifications : `revision.py --sujet` recalcule un sujet à partir de son seul énoncé ; `test_site.js` compare moteur et Python sur 7 graines (2027, 1, 42, 777, 1814, 5000, 9999) et teste le bouton. `verifier.py`, `entrainement.py`, `revision.py` et `test_site.js` OK, aucun débordement à 390 px.
+- Point à valider : fusionner la PR #20 avant les révisions de janvier.
