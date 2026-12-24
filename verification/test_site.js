@@ -266,7 +266,12 @@ const R = require("./resultats.json");
       check((await pr.innerText("#q4Num")) === String(g), "révision : numéro du sujet " + g);
     }
     await pr.click("#q4Nouveau");
-    check(/sujet-\d+/.test(await pr.evaluate(() => location.hash)), "révision : bouton nouveau sujet");
+    const gN = await pr.evaluate(() => window.__SUJET.graine);
+    check((await pr.evaluate(() => location.search)) === "?sujet=" + gN, "révision : bouton nouveau sujet");
+    // Le sommaire change la section, la graine reste dans l'adresse et survit au rechargement
+    await pr.click('.en-sommaire a[href="#plan"]');
+    await pr.reload({ waitUntil: "load" });
+    check((await pr.evaluate(() => window.__SUJET.graine)) === gN && (await pr.evaluate(() => location.hash)) === "#plan", "révision : graine gardée après navigation et rechargement");
     await pr.click("#c3");
     check((await pr.innerText("#rvCompte")).startsWith("1 / 10"), "révision : liste à cocher");
     await pr.close();

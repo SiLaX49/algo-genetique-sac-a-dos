@@ -113,13 +113,19 @@
     window.__SUJET = { graine, pop: S.pop.map(g => g.join("")), tournois: S.tournois, croisements: S.croisements, mutations: S.mutations,
       fP: S.fP, parents: S.gagnants.map(i => i + 1), enfants: S.finaux.map(x => x.g.join("")), fE: S.fE, nouv: S.nouv };
   }
-  const lireGraine = () => { const m = /sujet-(\d{1,4})/.exec(location.hash); return m ? Number(m[1]) : null; };
+  // La graine vit dans le paramètre ?sujet=N, indépendant du fragment de section (#q4, #plan…) que change le sommaire.
+  // Les anciens liens #sujet-N restent acceptés et sont convertis.
+  const lireGraine = () => {
+    const q = /[?&]sujet=(\d{1,4})\b/.exec(location.search), h = /sujet-(\d{1,4})/.exec(location.hash);
+    return h ? Number(h[1]) : q ? Number(q[1]) : null;
+  };
+  const garderGraine = (g, ancre) => history.replaceState(null, "", location.pathname + "?sujet=" + g + (ancre ? "#" + ancre : /sujet-/.test(location.hash) ? "#q4" : location.hash));
   $("q4Nouveau").addEventListener("click", () => {
     const g = 1 + Math.floor(Math.random() * 9999);
-    history.replaceState(null, "", "#sujet-" + g); afficherSujet(g);
+    garderGraine(g, "q4"); afficherSujet(g);
   });
-  window.addEventListener("hashchange", () => { const g = lireGraine(); if (g !== null) afficherSujet(g); });
-  afficherSujet(lireGraine() ?? 2027);
+  window.addEventListener("hashchange", () => { if (!/sujet-/.test(location.hash)) return; const g = lireGraine(); garderGraine(g); afficherSujet(g); });
+  { const g = lireGraine(); if (g !== null) garderGraine(g); afficherSujet(g ?? 2027); }
 
   window.__REVISION = {
     q2: { stagnation: sTab, arret: tFin, meilleur: run.meilleur.f, generation: run.meilleur.generation, total: ex.total, realisables: ex.realisables, exact: ex.f },

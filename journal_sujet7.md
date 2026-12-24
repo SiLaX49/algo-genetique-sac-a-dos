@@ -297,3 +297,6 @@ Demande : « la correction des exos doit vraiment tout bien expliquer, et les ex
 - Word : rien à faire, le dossier `cours-word` n'est plus dans le dépôt.
 - Vérifications : `revision.py --sujet` recalcule un sujet à partir de son seul énoncé ; `test_site.js` compare moteur et Python sur 7 graines (2027, 1, 42, 777, 1814, 5000, 9999) et teste le bouton. `verifier.py`, `entrainement.py`, `revision.py` et `test_site.js` OK, aucun débordement à 390 px.
 - Point à valider : fusionner la PR #20 avant les révisions de janvier.
+- Relecture automatique de la PR #20, deux remarques vérifiées et corrigées :
+  - la graine du sujet passe dans un paramètre (`revision.html?sujet=1234`), séparé du fragment de section : avant, un clic dans le sommaire remplaçait `#sujet-1234` par `#q4` et le rechargement affichait le sujet 2027. Les liens `#sujet-1234` restent acceptés et sont convertis. Test ajouté (navigation dans le sommaire puis rechargement) ;
+  - question 1 : « une pénalité drastique (f = 0) élimine le sac de la sélection » était faux avec un tournoi avec remise. Le texte dit maintenant que le sac perd tous ses duels contre une note positive et ne devient parent que si le tournoi le tire deux fois.
