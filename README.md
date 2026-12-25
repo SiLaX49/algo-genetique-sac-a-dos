@@ -11,7 +11,8 @@ Support de cours alternatif du sujet 7 (programmation linéaire avancée, IRA4 E
 - `qr.html` : QR code à projeter ou imprimer, qui renvoie vers le site.
 - `principe.html`, `js/principe.js` : la boucle de l'algorithme animée en six étapes (population, évaluation, tournoi, croisement, mutation, nouvelle génération) avec les chiffres du cycle 1 ; la lecture démarre à l'ouverture.
 - `entrainement.html`, `js/entrainement.js` : entraînement à l'examen à la main (méthode en 6 gestes, 8 exercices courts dont 4 sur le tournoi, deux sujets type sur 20 points corrigés, feuille vierge à imprimer), recalculé par `verification/entrainement.py`.
-- `js/calculs.js` : écrit chaque nombre des corrections avec son calcul (sommes de poids et d'utilités, réparation pas à pas, numéro tiré et duel de chaque tournoi, cases et limites de la roulette, point de coupure, échange des morceaux, mutation gène par gène, moyenne). Utilisé par le site (`js/site.js`, `js/valise.js`, `js/entrainement.js`) et par le Word (`cours-word/construire_docx.js`).
+- `js/calculs.js` : écrit chaque nombre des corrections avec son calcul (sommes de poids et d'utilités, réparation pas à pas, numéro tiré et duel de chaque tournoi, cases et limites de la roulette, point de coupure, échange des morceaux, mutation gène par gène, moyenne). Utilisé par le site (`js/site.js`, `js/valise.js`, `js/entrainement.js`, `js/revision.js`).
+- `revision.html`, `js/revision.js` : réviser le contrôle du 15/01 (plan en 4 étapes, 10 points à cocher mémorisés dans le navigateur, quatre questions d'examen corrigées : cours à justifier, exécution du fil rouge à analyser, copie d'élève à corriger, sujet complet tiré au hasard à chaque clic, rejouable avec `revision.html?sujet=N`), recalculé par `verification/revision.py` (`--sujet` recalcule un sujet tiré au hasard à partir de son seul énoncé).
 - `memo.html` : fiche mémo imprimable sur une page A4.
 - `labo.html` : grandes instances et alternatives (roulette, pénalité, 2 points, uniforme).
 - `verification/` : recalcul indépendant en Python et tests du site.
@@ -21,6 +22,7 @@ Support de cours alternatif du sujet 7 (programmation linéaire avancée, IRA4 E
 
     node verification/generer.js
     python3 verification/verifier.py
-    python3 verification/verifier_docx.py cours-word/sujet7_cours_v2026-12-07.docx
+    python3 verification/entrainement.py
+    python3 verification/revision.py
 
 Aucune dépendance pour le site : ouvrir `index.html` via un petit serveur local ou GitHub Pages.

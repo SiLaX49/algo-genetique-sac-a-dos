@@ -273,3 +273,31 @@ Demande : « la correction des exos doit vraiment tout bien expliquer, et les ex
 - Entraînement : exercices 2 (tournoi avec égalité, frontière 0,50 et même chargement tiré deux fois), 3 (chances de chaque rang pour k = 2 et 3, comparées à la roulette), 4 (tournoi de taille 3), 8 (vrai ou faux), sujet type A (sans élitisme, optimum atteint) et sujet type B (avec élitisme).
 - Vérifications : `verifier.py` et `entrainement.py` recalculent le tournoi indépendamment (avec contrôle des chances par énumération), `test_site.js` OK. Le Word n'est pas concerné (dossier `cours-word` retiré du dépôt).
 
+
+## 17/12/2026 : semaine 51 (impaire, pas d'humanisation) : page « Réviser » pour le contrôle
+
+- Lancement hebdomadaire du 10/12 non exécuté (arrivé le 17/12 seulement) : la fiche d'animation orale prévue pour l'oral du 11/12 n'a donc pas été faite. Traité ici : la phase « après le 11/12 » (fiche de révision et questions d'examen corrigées).
+- Pas de nouvelle version Word : le dossier `cours-word` a été retiré du dépôt le 11/12 avec le passage au tournoi. La fiche de révision est publiée sur le site, en page imprimable.
+- Nouvelle page `revision.html` (`js/revision.js`), en lien dans la barre du haut de toutes les pages (« Réviser »), sur l'accueil et sur la page Entraînement :
+  - plan de révision en 4 étapes datées jusqu'au 15/01 ;
+  - 10 points « je sais le faire sans regarder », à cocher (mémorisés dans le navigateur seulement) ;
+  - question 1 (6 pts) : cinq questions de cours à justifier (codage binaire, réparation ou pénalité, tournoi et taille k, rôle de p_c et p_m, deux critères d'arrêt), avec corrigé et ce que le correcteur attend ;
+  - question 2 (7 pts) : analyse de l'exécution du fil rouge (meilleure et moyenne fitness de t = 0 à 20) : stagnation tour par tour et arrêt à t = 20 par Smax, moyenne qui baisse de 31,00 à 26,00 entre t = 2 et t = 3 malgré l'élitisme, pourquoi 40 n'est pas prouvé optimal (2^7 = 128 dont 84 réalisables, 2^30 et 2^60) ;
+  - question 3 (7 pts) : copie d'élève à corriger, quatre erreurs (objet le plus lourd retiré au lieu du plus petit rapport, « + 1 » oublié dans le numéro du tournoi, comparaison de mutation inversée, élitisme appliqué à égalité), chacune refaite ligne par ligne.
+- Accueil : la carte « S'entraîner » annonçait encore « 5 exercices courts et un sujet type » ; corrigé en « 8 exercices courts et deux sujets type ». README mis à jour (page Réviser, plus de commande Word).
+- Vérifications : nouveau `verification/revision.py` (recalcul indépendant des questions 2 et 3, avec énumération des 128 chargements), `test_site.js` compare la page au recalcul Python, contrôle la liste à cocher, l'absence de débordement à 390 px et la barre du haut sur 7 pages. `verifier.py`, `entrainement.py`, `revision.py` et `test_site.js` OK.
+- Point à valider : la réappropriation a lieu demain (18/12) ; la page peut servir de support. Dire si une version Word ou PDF de la fiche est voulue.
+
+## 24/12/2026 : semaine 52 (paire, humanisation) : sujets d'examen tirés au hasard
+
+- La PR de la semaine 51 (#20, page « Réviser ») n'était pas fusionnée : travail continué sur sa branche, après fusion de main (diapos du mode présentateur, numéros de version des CSS et JS). Pas de conflit.
+- Site : question 4 de la page « Réviser », un sujet complet tiré au hasard (4 chargements, 4 tournois, 2 croisements, 4 enfants à muter, élitisme et test de boucle, sur 20 points). Chaque clic tire une nouvelle graine, affichée et gardée dans l'adresse (`revision.html#sujet-1234`) pour refaire le même sujet ou l'envoyer au groupe. La correction ligne par ligne est calculée par le moteur avec les mêmes règles que le cours ; le tirage garantit au moins un chargement trop lourd à réparer.
+- Humanisation (semaine paire) appliquée aux textes rédigés de la page « Réviser » uniquement : introduction, plan, consigne de la liste, deux réponses de cours, corrections des questions 2 et 3 (tournures « ce n'est pas une erreur : … », « non, pas avec … », « …, pas plus grand » remplacées par des phrases directes ; « presque tous les gènes changeraient » remplacé par « un gène changerait neuf fois sur dix »). Chiffres, formules, tableaux et chromosomes inchangés.
+- Numéros de version des CSS et JS passés à `20261224a` sur toutes les pages, page « Réviser » comprise.
+- Word : rien à faire, le dossier `cours-word` n'est plus dans le dépôt.
+- Vérifications : `revision.py --sujet` recalcule un sujet à partir de son seul énoncé ; `test_site.js` compare moteur et Python sur 7 graines (2027, 1, 42, 777, 1814, 5000, 9999) et teste le bouton. `verifier.py`, `entrainement.py`, `revision.py` et `test_site.js` OK, aucun débordement à 390 px.
+- Point à valider : fusionner la PR #20 avant les révisions de janvier.
+- Relecture automatique de la PR #20, deux remarques vérifiées et corrigées :
+  - la graine du sujet passe dans un paramètre (`revision.html?sujet=1234`), séparé du fragment de section : avant, un clic dans le sommaire remplaçait `#sujet-1234` par `#q4` et le rechargement affichait le sujet 2027. Les liens `#sujet-1234` restent acceptés et sont convertis. Test ajouté (navigation dans le sommaire puis rechargement) ;
+  - question 1 : « une pénalité drastique (f = 0) élimine le sac de la sélection » était faux avec un tournoi avec remise. Le texte dit maintenant que le sac perd tous ses duels contre une note positive et ne devient parent que si le tournoi le tire deux fois.
+- Deuxième relecture automatique, deux remarques vérifiées et corrigées : le tableau de la question 2 passe à une génération par ligne (avec une colonne « Stagnation s » à remplir), car avec 21 colonnes l'impression A4 coupait les dernières générations ; la page relit le numéro du sujet dans l'adresse à chaque Précédent / Suivant (`popstate`), pour que l'adresse et le sujet affiché restent d'accord. Deux tests ajoutés.
